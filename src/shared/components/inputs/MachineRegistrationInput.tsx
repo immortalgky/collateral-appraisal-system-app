@@ -28,8 +28,8 @@ interface MachineRegistrationInputProps {
   /**
    * The quantity field's current value. A row of a field array has no default values to read by
    * index (removing a row shifts them), so its box keeps the number and quantity it was handed when
-   * it mounted, when the form was last reset (`resetEpoch`), or when the row changed from outside
-   * (not for the status clamp-and-restore), as the ones to give back when the boxes are emptied.
+   * it mounted, when the form was last reset (`resetEpoch`), or when its value last changed from
+   * outside, as the ones to give back when the boxes are emptied.
    */
   quantity?: number | null;
   /** Counts up each time the form is reset: the baseline is taken again from the reset values. */
@@ -40,7 +40,7 @@ interface MachineRegistrationInputProps {
    */
   getBaseline?: () => string;
   getBaselineQuantity?: () => number | null;
-  /** Whether the boxes hold a half-typed number (the value is '' then). Told after every render. */
+  /** Whether the boxes hold a half-typed number (the value stays at its baseline then: the form's defaults for a plain field, the box's own for a row). Told after every render. */
   onPartialChange?: (partial: boolean) => void;
   disabled?: boolean;
   error?: string;
@@ -62,8 +62,10 @@ const toParts = (value: string): MachineRegistrationParts => {
  * shape opens with empty boxes and stays untouched until a complete number is typed over it.
  *
  * Only a complete number replaces the value. While the boxes are empty or half-typed the value
- * is what the form loaded with (`getBaseline`), so nothing stored is lost and no partial text is
- * written; a half-typed number is reported through `onPartialChange` and the schema refuses it.
+ * stays at its baseline (a plain field: the form's default values, `getBaseline`; a field-array
+ * row: the number it mounted with or last read from outside), so nothing stored is lost and no
+ * partial text is written; a half-typed number is reported through `onPartialChange` and the
+ * schema refuses it.
  */
 const MachineRegistrationInput = ({
   id,
@@ -100,10 +102,15 @@ const MachineRegistrationInput = ({
     setSynced(current);
     setSeenEpoch(resetEpoch);
     if (external) setParts(toParts(current));
-    // The status clamping the box to '' (No) and restoring the value (Yes) is not the form changing
-    // the row: what the boxes go back to, and whether this box has set the quantity, stay as they were.
+    // A plain field: the status clamping the box to '' (No) and restoring the value (Yes) is not the
+    // form changing the record, so whether this box has set the quantity stays as it was (what it goes
+    // back to is read from the form's defaults anyway). A field-array row never skips: a row that
+    // moves into this index (an index-keyed removal) is a different row and takes its own baseline.
     const clampStep =
-      external && !reset && ((disabled && current === '') || (clamped && !disabled));
+      !!getBaseline &&
+      external &&
+      !reset &&
+      ((disabled && current === '') || (clamped && !disabled));
     if (clampStep) setClamped(disabled);
     else {
       setClamped(false);

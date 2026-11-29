@@ -262,10 +262,9 @@ describe('MachineRegistrationInput on the machinery form', () => {
   });
 
   it('an untouched record shows no change in the Data Correction diff, and keeps no extra keys', async () => {
-    const { container } = render(
-      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 1 }} />,
-    );
-    await screen.findByLabelText(/Quantity/);
+    render(<Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 1 }} />);
+    // A matching number and quantity: the quantity box is locked, and nothing was written on open.
+    expect(quantity()).toBeDisabled();
     const before = { registrationStatus: true, registrationNumber: '41-310-306-0001', quantity: 1 };
     expect(diffFormValues(before, methods.getValues())).toEqual([]);
     expect(Object.keys(methods.getValues()).sort()).toEqual([
@@ -273,7 +272,6 @@ describe('MachineRegistrationInput on the machinery form', () => {
       'registrationNumber',
       'registrationStatus',
     ]);
-    expect(container).toBeTruthy();
   });
 
   it('clicking the chosen type keeps it', async () => {
@@ -415,33 +413,19 @@ describe('a registration box in a field array row', () => {
     machineInfoFields.find(f => f.name === 'registrationNumber')!,
     { type: 'number-input', label: 'Count', name: 'quantity' } as never,
   ];
-  const statusRowFields = [
-    machineInfoFields.find(f => f.name === 'registrationStatus')!,
-    ...rowFields,
-  ];
   const rows = [
     { registrationStatus: true, registrationNumber: 'AAA/1', quantity: 1 },
     { registrationStatus: true, registrationNumber: 'BBB/2', quantity: 2 },
   ];
   let arr: ReturnType<typeof useForm<{ titles: typeof rows }>>;
-  function ArrayHarness({
-    keyBy = 'id',
-    withStatus = false,
-  }: {
-    keyBy?: 'id' | 'index';
-    withStatus?: boolean;
-  }) {
+  function ArrayHarness({ keyBy = 'id' }: { keyBy?: 'id' | 'index' }) {
     arr = useForm({ defaultValues: { titles: rows } });
     const { fields, remove } = useFieldArray({ control: arr.control, name: 'titles' });
     return (
       <FormProvider methods={arr as never} schema={undefined as never} missingSummary={false}>
         {fields.map((f, i) => (
           <div key={keyBy === 'id' ? f.id : i}>
-            <FormFields
-              fields={withStatus ? statusRowFields : rowFields}
-              namePrefix="titles"
-              index={i}
-            />
+            <FormFields fields={rowFields} namePrefix="titles" index={i} />
           </div>
         ))}
         <button onClick={() => remove(0)}>remove first</button>
@@ -483,28 +467,6 @@ describe('a registration box in a field array row', () => {
       screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
     );
     expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
-    expect(arr.getValues('titles.0.quantity')).toBe(1);
-  });
-
-  it('a field-array row does the same through the status clamp and restore', async () => {
-    const { user } = render(<ArrayHarness keyBy="index" withStatus />);
-    await user.type(
-      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
-      '41310306',
-    );
-    await user.type(screen.getAllByRole('textbox', { name: 'Start number' })[0], '1');
-    await user.tab();
-    expect(arr.getValues('titles.0.quantity')).toBe(1);
-    await user.click(screen.getAllByRole('radio', { name: 'Unregistered' })[0]);
-    expect(arr.getValues('titles.0.registrationNumber')).toBe('');
-    await user.click(screen.getAllByRole('radio', { name: 'Registered' })[0]);
-    expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
-    await user.clear(screen.getAllByRole('textbox', { name: 'Start number' })[0]);
-    await user.clear(
-      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
-    );
-    // Back to the row's own stored text and quantity, not the typed number's.
-    expect(arr.getValues('titles.0.registrationNumber')).toBe('AAA/1');
     expect(arr.getValues('titles.0.quantity')).toBe(1);
   });
 });
