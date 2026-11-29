@@ -834,7 +834,6 @@ const TitleInformationForm = memo(function TitleInformationForm({
           {session && session.index < fields.length && (
             <TitleDrawer
               index={session.index}
-              rowKey={fields[session.index].id}
               position={rankInGroup(typesNow, session.index)}
               total={groupSize(typesNow, session.index)}
               readOnly={isReadOnly}

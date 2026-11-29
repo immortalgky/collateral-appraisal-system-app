@@ -155,12 +155,6 @@ function TitleDrawerBody({ index, readOnly }: { index: number; readOnly: boolean
 export interface TitleDrawerProps {
   /** Index into the `titles` array. */
   index: number;
-  /**
-   * The row's own id (`useFieldArray`'s `field.id`). The body is keyed by it, so a different title
-   * moving into this index (a removal re-indexes the rows) remounts it and drops every per-row ref;
-   * without it the index stands in.
-   */
-  rowKey?: string;
   /** The title's place in its own table and that table's size, for "item i of N". */
   position: number;
   total: number;
@@ -201,7 +195,6 @@ export interface TitleDrawerProps {
  */
 export function TitleDrawer({
   index,
-  rowKey,
   position,
   total,
   onPrev,
@@ -409,7 +402,7 @@ export function TitleDrawer({
           ))}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4">
-          <TitleDrawerBody key={rowKey ?? index} index={index} readOnly={readOnly} />
+          <TitleDrawerBody key={index} index={index} readOnly={readOnly} />
           {/* Not keyed by the title: Prev / Next must not unmount it under an upload in flight */}
           {documents && (
             <div className="mt-6">
