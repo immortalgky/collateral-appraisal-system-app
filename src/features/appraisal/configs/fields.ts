@@ -2850,7 +2850,7 @@ export const machineInfoFields: FormField[] = [
     decimalPlaces: 0,
     maxIntegerDigits: 6,
     // The registration number below it sets the count (one number, or a run) while it gives one.
-    disableWhen: machineQuantityLocked('quantity'),
+    disableWhen: machineQuantityLocked(),
   },
 
   // ── Where it came from ──────────────────────────────────────────────────

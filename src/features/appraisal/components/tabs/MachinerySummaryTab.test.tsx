@@ -115,6 +115,39 @@ describe('MachinerySummaryTab market-demand text', () => {
     expect(box().value).toBe('');
   });
 
+  it('a brand-new summary (never saved) gets the template when Yes is picked', async () => {
+    api.summary = null;
+    const { user } = renderTab();
+    await screen.findByLabelText(LABEL);
+    expect(box().value).toBe('');
+    await user.click(screen.getByRole('radio', { name: /^(Yes|ใช่)/ }));
+    await waitFor(() => expect(box().value).toBe(buildMarketDemandText(null, null, null)));
+    expect(box().value).not.toBe('');
+  });
+
+  it('a saved record with a null text and no answer gets it too, once Yes is picked', async () => {
+    api.summary = saved({
+      marketDemandAvailable: null,
+      marketDemandLevel: null,
+      marketDemand: null,
+    });
+    const { user } = renderTab();
+    await screen.findByLabelText(LABEL);
+    await user.click(screen.getByRole('radio', { name: /^(Yes|ใช่)/ }));
+    await waitFor(() => expect(box().value).not.toBe(''));
+  });
+
+  it('a record that lands as Yes with a saved empty text, then goes No and Yes, is filled by the flip', async () => {
+    api.summary = saved({ marketDemand: '' });
+    const { user } = renderTab();
+    await screen.findByLabelText(LABEL);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(box().value).toBe('');
+    await user.click(screen.getByRole('radio', { name: /^(No|ไม่)/ }));
+    await user.click(screen.getByRole('radio', { name: /^(Yes|ใช่)/ }));
+    await waitFor(() => expect(box().value).not.toBe(''));
+  });
+
   it('fills an empty box when the answer is flipped from No to Yes in the visit', async () => {
     api.summary = saved({
       marketDemandAvailable: false,

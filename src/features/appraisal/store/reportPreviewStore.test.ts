@@ -32,7 +32,10 @@ describe('reportPreviewStore', () => {
   it('is ready, with the encoded file name in the URL path, when the probe succeeds', async () => {
     const path = `/reports/jobs/job-1/download/${encodeURIComponent('สมุด 1.pdf')}?inline=true`;
 
-    expect(await generate('A-1')).toEqual({ status: 'ready', pdfUrl: `https://api.invalid${path}` });
+    expect(await generate('A-1')).toEqual({
+      status: 'ready',
+      pdfUrl: `https://api.invalid${path}`,
+    });
     expect(probe).toHaveBeenCalledWith(path, {
       headers: { Range: 'bytes=0-0' },
       responseType: 'blob',

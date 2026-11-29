@@ -33,6 +33,10 @@ function Harness({ defaults = {} }: { defaults?: Record<string, unknown> }) {
       <form onSubmit={methods.handleSubmit(onValid)}>
         <FormFields fields={fields} />
         <button type="submit">Save</button>
+        {/* What a page does after a save: reset to the values the form holds. */}
+        <button type="button" onClick={() => methods.reset(methods.getValues())}>
+          save-reset
+        </button>
         <output data-testid="dirty">{String(methods.formState.isDirty)}</output>
       </form>
     </FormProvider>
@@ -211,6 +215,47 @@ describe('MachineRegistrationInput on the machinery form', () => {
     expect(methods.getValues('quantity')).toBe(5);
   });
 
+  it('after a save (reset to the held values) emptying the boxes restores the saved number and quantity', async () => {
+    const { user } = render(
+      <Harness defaults={{ registrationNumber: '11-0158/2563', quantity: 1 }} />,
+    );
+    await user.click(mode('Multiple machines'));
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    await user.type(end(), '10');
+    await user.tab();
+    expect(methods.getValues('quantity')).toBe(10);
+
+    await user.click(screen.getByText('save-reset'));
+    await user.clear(end());
+    await user.clear(start());
+    await user.clear(prefix());
+    // The saved run, not the number that was stored before the save.
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0001-0010');
+    expect(methods.getValues('quantity')).toBe(10);
+  });
+
+  it('does not freeze a mismatched quantity when the digits typed happen to equal the count', async () => {
+    const { user } = render(
+      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 5 }} />,
+    );
+    expect(quantity()).toBeEnabled();
+    await user.clear(quantity());
+    await user.type(quantity(), '1');
+    // Typing the count in the quantity box does not lock the box under the user's fingers.
+    expect(quantity()).toBeEnabled();
+    await user.type(quantity(), '2');
+    expect(methods.getValues('quantity')).toBe(12);
+    expect(quantity()).toBeEnabled();
+    // Typing a number into the boxes makes the box own the quantity, and it locks.
+    await user.clear(start());
+    await user.type(start(), '7');
+    await user.tab();
+    expect(methods.getValues('quantity')).toBe(1);
+    expect(quantity()).toBeDisabled();
+  });
+
   it('clicking the chosen type keeps it', async () => {
     const { user } = render(<Harness />);
     await user.click(mode('Single machine'));
@@ -256,6 +301,9 @@ describe('a half-typed number', () => {
     const sent = onValid.mock.calls[0][0];
     expect(sent.registrationNumber).toBe('41-310-306-0001');
     expect(sent).not.toHaveProperty('registrationNumberPartial');
+    // The quantity-lock flag is set by now (the box owns the quantity), and is not submitted either.
+    expect(methods.getValues()).toHaveProperty('registrationNumberQuantityLocked', true);
+    expect(sent).not.toHaveProperty('registrationNumberQuantityLocked');
     expect(methods.getValues()).not.toHaveProperty('registrationNumberPartial');
   });
 
@@ -340,7 +388,7 @@ describe('the request title machine form', () => {
       const lock = list.find(f => f.name === 'numberOfMachine')?.disableWhen as ReturnType<
         typeof machineQuantityLocked
       >;
-      expect(lock.deps).toEqual(machineQuantityLocked('numberOfMachine').deps);
+      expect(lock.deps).toEqual(machineQuantityLocked().deps);
     }
   });
 });
@@ -355,17 +403,18 @@ describe('a registration box in a field array row', () => {
     { registrationStatus: true, registrationNumber: 'BBB/2', quantity: 2 },
   ];
   let arr: ReturnType<typeof useForm<{ titles: typeof rows }>>;
-  function ArrayHarness() {
+  function ArrayHarness({ keyBy = 'id' }: { keyBy?: 'id' | 'index' }) {
     arr = useForm({ defaultValues: { titles: rows } });
     const { fields, remove } = useFieldArray({ control: arr.control, name: 'titles' });
     return (
       <FormProvider methods={arr as never} schema={undefined as never} missingSummary={false}>
         {fields.map((f, i) => (
-          <div key={f.id}>
+          <div key={keyBy === 'id' ? f.id : i}>
             <FormFields fields={rowFields} namePrefix="titles" index={i} />
           </div>
         ))}
         <button onClick={() => remove(0)}>remove first</button>
+        <button onClick={() => arr.reset(arr.getValues())}>save-reset</button>
       </FormProvider>
     );
   }
@@ -387,5 +436,22 @@ describe('a registration box in a field array row', () => {
     // Not the removed row's 'AAA/1' and 1.
     expect(arr.getValues('titles.0.registrationNumber')).toBe('BBB/2');
     expect(arr.getValues('titles.0.quantity')).toBe(2);
+  });
+
+  it('after a save the row (kept mounted by index, as the title drawer is) restores the saved values', async () => {
+    const { user } = render(<ArrayHarness keyBy="index" />);
+    await user.type(
+      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
+      '41310306',
+    );
+    await user.type(screen.getAllByRole('textbox', { name: 'Start number' })[0], '1');
+    await user.tab();
+    await user.click(screen.getByText('save-reset'));
+    await user.clear(screen.getAllByRole('textbox', { name: 'Start number' })[0]);
+    await user.clear(
+      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
+    );
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
+    expect(arr.getValues('titles.0.quantity')).toBe(1);
   });
 });

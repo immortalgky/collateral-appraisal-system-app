@@ -5,7 +5,7 @@ import {
   useFormContext,
   useWatch,
 } from 'react-hook-form';
-import { useContext, useEffect, useId, useMemo, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import type { z } from 'zod';
@@ -28,7 +28,7 @@ import FormSwitch from '../inputs/FormSwitch';
 import AppraisalSelector from '../inputs/AppraisalSelector';
 import LocationSelector from '../inputs/LocationSelector';
 import MachineRegistrationInput from '../inputs/MachineRegistrationInput';
-import { machinePartialKey } from '../../utils/machineRegistration';
+import { machineLockKey, machinePartialKey } from '../../utils/machineRegistration';
 
 import { FieldLabelContext, useFormReadOnly, useFormSchema } from './context';
 import { constraintsToInputProps, getFieldConstraints } from './utils';
@@ -735,6 +735,20 @@ function FieldRenderer({
       ? fullFieldName(field.machineRegistration.quantityField, namePrefix, index)
       : name;
   const quantityValue = useWatch({ control, name: quantityPath });
+  // Counts up when the form is reset (reset() replaces its default values), so a registration box
+  // takes its baseline again from the values the reset landed.
+  const isMachineBox = field.type === 'text-input' && !!field.machineRegistration;
+  const defaultsSeen = useRef(control._defaultValues);
+  const [resetEpoch, setResetEpoch] = useState(0);
+  useEffect(() => {
+    if (!isMachineBox) return;
+    const subscription = watch(() => {
+      if (control._defaultValues === defaultsSeen.current) return;
+      defaultsSeen.current = control._defaultValues;
+      setResetEpoch(n => n + 1);
+    });
+    return () => subscription.unsubscribe();
+  }, [isMachineBox, control, watch]);
   // What the field held just before it was clamped, so a toggle flipped by mistake can be undone.
   const preClampRef = useRef<unknown>(undefined);
   const wasFieldDisabledRef = useRef<boolean | null>(null);
@@ -955,30 +969,13 @@ function FieldRenderer({
               value={fieldProps.value}
               onChange={fieldProps.onChange}
               onBlur={fieldProps.onBlur}
-              // The form's default values, for a plain field. A row of a field array has none to read
-              // by index (removing a row shifts the indexes), so its box keeps its own baseline.
               quantity={typeof quantityValue === 'number' ? quantityValue : null}
-              getBaselineQuantity={
-                index === undefined
-                  ? () => {
-                      const stored = getNestedValue(
-                        control._defaultValues,
-                        fullFieldName(quantityField, namePrefix, index),
-                      );
-                      return typeof stored === 'number' ? stored : null;
-                    }
-                  : undefined
-              }
+              resetEpoch={resetEpoch}
               onQuantityChange={count =>
                 setValue(fullFieldName(quantityField, namePrefix, index), count, {
                   shouldDirty: true,
                   shouldValidate: true,
                 })
-              }
-              getBaseline={
-                index === undefined
-                  ? () => String(getNestedValue(control._defaultValues, name) ?? '')
-                  : undefined
               }
               onPartialChange={partial => {
                 const flag = fullFieldName(machinePartialKey(field.name), namePrefix, index);
@@ -988,6 +985,12 @@ function FieldRenderer({
                 else unregister(flag);
                 // An error already showing follows the number: it clears when the boxes are complete.
                 if (getFieldState(name).error) void trigger(name);
+              }}
+              onLockChange={locked => {
+                const flag = fullFieldName(machineLockKey(field.name), namePrefix, index);
+                if (!!getValues(flag) === locked) return;
+                if (locked) setValue(flag, true);
+                else unregister(flag);
               }}
               disabled={isDisabled}
               error={error?.message}

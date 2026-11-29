@@ -2,7 +2,11 @@ import { z } from 'zod';
 import type { FormField, LocationSelectorField } from './types';
 import { evaluateConditions, getNestedValue } from './conditions';
 import { vmsg } from './validationMessage';
-import { isRangeOutOfOrder, machinePartialKey } from '../../utils/machineRegistration';
+import {
+  isRangeOutOfOrder,
+  machineLockKey,
+  machinePartialKey,
+} from '../../utils/machineRegistration';
 
 // =============================================================================
 // Types
@@ -279,8 +283,10 @@ function buildNestedShape(fields: FormField[]): Record<string, z.ZodTypeAny> {
     }
 
     // The half-typed flag has to be in the shape for the refinement to read it; the refinement removes it
-    if (field.type === 'text-input' && field.machineRegistration)
+    if (field.type === 'text-input' && field.machineRegistration) {
       tree[machinePartialKey(field.name)] = z.boolean().nullable().optional();
+      tree[machineLockKey(field.name)] = z.boolean().nullable().optional();
+    }
 
     if (segments.length === 1) {
       // Flat name — direct assignment
@@ -368,16 +374,18 @@ export function buildConditionalRefinement(
 
   if (conditionalFields.length === 0) return null;
 
-  return (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
-    // Read the form-only half-typed flags; a schema then drops them from the parsed object, which
-    // is the value the form submits (a flag must never reach an API). It is a new object per
-    // parse. A caller that runs this on the live form values keeps them: it must not delete from those.
+  const flagKeys = fields.flatMap(f =>
+    f.type === 'text-input' && f.machineRegistration
+      ? [machinePartialKey(f.name), machineLockKey(f.name)]
+      : [],
+  );
+
+  const check = (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+    // The form-only half-typed flags (the quantity-lock flags are read by `disableWhen` below).
     const partial = new Set<string>();
     for (const field of conditionalFields) {
       if (field.type !== 'text-input' || !field.machineRegistration) continue;
-      const key = machinePartialKey(field.name);
-      if (data[key] === true) partial.add(field.name);
-      if (stripFlags) delete data[key];
+      if (data[machinePartialKey(field.name)] === true) partial.add(field.name);
     }
 
     for (const field of conditionalFields) {
@@ -430,6 +438,14 @@ export function buildConditionalRefinement(
         }
       }
     }
+  };
+
+  // A schema then drops the form-only flags from the parsed object, which is the value the form
+  // submits (a flag must never reach an API). It is a new object per parse. A caller that runs this
+  // on the live form values keeps them: it must not delete from those.
+  return (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+    check(data, ctx);
+    if (stripFlags) for (const key of flagKeys) delete data[key];
   };
 }
 

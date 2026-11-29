@@ -394,15 +394,21 @@ const useMarketDemandPattern = () => {
 const MarketDemandTemplate = ({
   readOnly,
   generated,
+  neverSaved,
+  savedYes,
 }: {
   readOnly: boolean;
   generated: MutableRefObject<string | null>;
+  /** The LOADED record has no market-demand text (null, or no record at all): not the form value, which the disabled box clamps to ''. */
+  neverSaved: boolean;
+  /** The loaded record's answer is Yes. */
+  savedYes: boolean;
 }) => {
   const { getValues, setValue } = useFormContext();
   const { available, current, text } = useMarketDemandPattern();
   const wasYes = useRef(false);
-  // Whether the answer was ever No in this visit: a flip to Yes after that fills an empty box.
-  const sawNo = useRef(false);
+  // Whether the answer has been Yes in this visit: a Yes after that is a flip, not the record landing.
+  const seenYes = useRef(false);
 
   const write = (value: string) => {
     generated.current = value;
@@ -415,15 +421,18 @@ const MarketDemandTemplate = ({
     if (readOnly) return;
     const justEnabled = available === true && !wasYes.current;
     wasYes.current = available === true;
-    if (available === false) sawNo.current = true;
+    const seenBefore = seenYes.current;
+    if (available === true) seenYes.current = true;
     if (available !== true) return;
     const box = getValues('marketDemand') as string | null;
     // Empty is filled once, when the answer turns Yes (or the saved record lands as Yes), never
     // again: an appraiser who clears the box to retype it must not have it come back. A saved
-    // non-empty text never equals `generated` on a fresh mount, so it is left alone. A record that
-    // lands as Yes is filled only if it was never saved (null): a saved '' is the appraiser's
-    // choice and is not refilled on every visit. A flip No -> Yes in this visit fills an empty box.
-    if (justEnabled && (box === null || (!box && sawNo.current))) write(text);
+    // non-empty text never equals `generated` on a fresh mount, so it is left alone. The one-time
+    // fill is for a record that was never saved (loaded null, whatever the clamped form value says),
+    // or for a Yes the appraiser picks in this visit (the record did not land as Yes, or it went
+    // Yes -> not Yes -> Yes). A record that lands as Yes with a saved '' is the appraiser's choice
+    // and is not refilled on every visit.
+    if (justEnabled && !box && (neverSaved || !savedYes || seenBefore)) write(text);
     else if (box && box === generated.current && box !== text) write(text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [available, text, current, readOnly]);
@@ -691,7 +700,12 @@ export const MachinerySummaryTab = ({
               icon="clipboard-check"
             >
               <FormFields fields={descriptiveFields} disabled={readOnly} showCharCount />
-              <MarketDemandTemplate readOnly={readOnly} generated={generatedDemand} />
+              <MarketDemandTemplate
+                readOnly={readOnly}
+                generated={generatedDemand}
+                neverSaved={!isLoading && (data?.marketDemand ?? null) === null}
+                savedYes={data?.marketDemandAvailable === true}
+              />
             </FormSection>
             <MachinerySummaryLegalForm readOnly={readOnly} />
           </FormSheet>
