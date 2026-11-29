@@ -1,0 +1,333 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/i18n';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { render, screen } from '@/test/test-utils';
+import { machineInfoFields } from '@/features/appraisal/configs/fields';
+import { makeTitleMachineFields, titleMachineFields } from '@/features/request/configs/fields';
+import { machineQuantityLocked } from '../../utils/machineRegistration';
+import type { FormField } from '../form/types';
+import { RequestTitleDto, requestTitleDefault } from '@/features/request/schemas/form';
+import { FormFields } from '../form/FormFields';
+import { FormProvider } from '../form/FormProvider';
+import { buildFormSchema } from '../form/schemaBuilder';
+
+const names = ['registrationStatus', 'registrationNumber', 'quantity'];
+const fields = machineInfoFields.filter(f => names.includes(f.name));
+const schema = buildFormSchema(fields);
+
+const onValid = vi.fn();
+let methods: ReturnType<typeof useForm<Record<string, unknown>>>;
+function Harness({ defaults = {} }: { defaults?: Record<string, unknown> }) {
+  methods = useForm<Record<string, unknown>>({
+    resolver: zodResolver(schema) as never,
+    defaultValues: {
+      registrationStatus: true,
+      registrationNumber: '',
+      quantity: null,
+      ...defaults,
+    },
+  });
+  return (
+    <FormProvider methods={methods} schema={schema} missingSummary={false}>
+      <form onSubmit={methods.handleSubmit(onValid)}>
+        <FormFields fields={fields} />
+        <button type="submit">Save</button>
+        <output data-testid="dirty">{String(methods.formState.isDirty)}</output>
+      </form>
+    </FormProvider>
+  );
+}
+
+const prefix = () => screen.getByRole('textbox', { name: 'Registration number, first part' });
+const start = () => screen.getByRole('textbox', { name: 'Start number' });
+const end = () => screen.getByRole('textbox', { name: 'End number' });
+const quantity = () => screen.getByRole('textbox', { name: /Quantity/ });
+const mode = (name: string) => screen.getByRole('radio', { name });
+
+describe('MachineRegistrationInput on the machinery form', () => {
+  beforeEach(() => onValid.mockClear());
+
+  it('opens a stored single number in the boxes, and locks the quantity at 1 once typed', async () => {
+    const { user } = render(<Harness defaults={{ registrationNumber: '41-310-306-0001' }} />);
+    expect(prefix()).toHaveValue('41-310-306');
+    expect(start()).toHaveValue('0001');
+    expect(screen.queryByRole('textbox', { name: 'End number' })).toBeNull();
+    expect(mode('Single machine')).toHaveAttribute('aria-checked', 'true');
+    // Opening a record does not touch the quantity: the lock rules, the value is only set on an edit.
+    expect(methods.getValues('quantity')).toBeNull();
+    expect(quantity()).toBeDisabled();
+
+    await user.clear(start());
+    await user.type(start(), '2');
+    await user.tab();
+    expect(start()).toHaveValue('0002');
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0002');
+    expect(methods.getValues('quantity')).toBe(1);
+  });
+
+  it('a range sets the quantity to end - start + 1 and locks it', async () => {
+    const { user } = render(<Harness />);
+    await user.click(mode('Multiple machines'));
+    await user.type(prefix(), '41310306');
+    expect(prefix()).toHaveValue('41-310-306');
+    await user.type(start(), '1');
+    await user.tab();
+    await user.type(end(), '10');
+    await user.tab();
+
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0001-0010');
+    expect(methods.getValues('quantity')).toBe(10);
+    expect(quantity()).toBeDisabled();
+    expect(screen.getByTestId('machine-registration-summary')).toHaveTextContent(
+      '41-310-306-0001-0010 · Registered: 10 machine(s)',
+    );
+  });
+
+  it('writes nothing while the number is half typed, and leaves the quantity free', async () => {
+    const { user } = render(<Harness defaults={{ quantity: 5 }} />);
+    await user.type(prefix(), '41310306');
+    expect(methods.getValues('registrationNumber')).toBe('');
+    expect(quantity()).toBeEnabled();
+    expect(methods.getValues('quantity')).toBe(5);
+  });
+
+  it('rejects an end that is not above the start, and does not set the quantity', async () => {
+    const { user } = render(<Harness defaults={{ quantity: 5 }} />);
+    await user.click(mode('Multiple machines'));
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '10');
+    await user.tab();
+    await user.type(end(), '2');
+    await user.tab();
+
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0010-0002');
+    expect(methods.getValues('quantity')).toBe(5);
+    expect(quantity()).toBeEnabled();
+    const parsed = schema.safeParse(methods.getValues());
+    expect(parsed.success).toBe(false);
+  });
+
+  it('shows a stored value of another shape in the line, with empty boxes and no extra chip', () => {
+    render(<Harness defaults={{ registrationNumber: '11-0518/2559', quantity: 3 }} />);
+    expect(screen.getAllByRole('radio').map(r => r.textContent)).toEqual(
+      expect.arrayContaining(['Single machine', 'Multiple machines']),
+    );
+    expect(screen.queryByRole('radio', { name: /old|legacy/i })).toBeNull();
+    expect(mode('Single machine')).toHaveAttribute('aria-checked', 'true');
+    expect(prefix()).toHaveValue('');
+    expect(start()).toHaveValue('');
+    // Only the text, no machine count, and the quantity stays free.
+    expect(screen.getByTestId('machine-registration-summary')).toHaveTextContent(/^11-0518\/2559$/);
+    expect(quantity()).toBeEnabled();
+    // Opening it changed nothing.
+    expect(methods.getValues('registrationNumber')).toBe('11-0518/2559');
+    expect(screen.getByTestId('dirty')).toHaveTextContent('false');
+    expect(methods.getValues()).not.toHaveProperty('registrationNumberPartial');
+  });
+
+  it('typing a full number replaces it, and clearing the boxes brings the stored text back', async () => {
+    const { user } = render(<Harness defaults={{ registrationNumber: '11-0518/2559' }} />);
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0001');
+    expect(methods.getValues('quantity')).toBe(1);
+    expect(screen.getByTestId('machine-registration-summary')).toHaveTextContent(
+      '41-310-306-0001 · Registered: 1 machine(s)',
+    );
+
+    await user.clear(start());
+    await user.clear(prefix());
+    expect(methods.getValues('registrationNumber')).toBe('11-0518/2559');
+    expect(screen.getByTestId('machine-registration-summary')).toHaveTextContent(/^11-0518\/2559$/);
+  });
+
+  it('emptying the boxes gives back the stored quantity along with the stored text', async () => {
+    const { user } = render(
+      <Harness defaults={{ registrationNumber: '11-0158/2563', quantity: 1 }} />,
+    );
+    await user.click(mode('Multiple machines'));
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    await user.type(end(), '10');
+    await user.tab();
+    expect(methods.getValues('quantity')).toBe(10);
+    expect(quantity()).toBeDisabled();
+
+    await user.clear(end());
+    await user.clear(start());
+    await user.clear(prefix());
+    expect(methods.getValues('registrationNumber')).toBe('11-0158/2563');
+    expect(methods.getValues('quantity')).toBe(1);
+    expect(quantity()).toBeEnabled();
+  });
+
+  it('does not touch a quantity it never set, and clears one that had no stored value', async () => {
+    const first = render(
+      <Harness defaults={{ registrationNumber: '11-0158/2563', quantity: 7 }} />,
+    );
+    await first.user.type(prefix(), '41310');
+    await first.user.clear(prefix());
+    expect(methods.getValues('quantity')).toBe(7);
+    first.unmount();
+
+    const { user } = render(<Harness />);
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    expect(methods.getValues('quantity')).toBe(1);
+    await user.clear(start());
+    await user.clear(prefix());
+    expect(methods.getValues('quantity')).toBeNull();
+  });
+
+  it('a record with nothing stored goes back to blank when the boxes are cleared', async () => {
+    const { user } = render(<Harness />);
+    expect(screen.queryByTestId('machine-registration-summary')).toBeNull();
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    await user.clear(start());
+    await user.clear(prefix());
+    expect(methods.getValues('registrationNumber')).toBe('');
+  });
+
+  it('half-typing over a stored text keeps the text, and still blocks the save', async () => {
+    const { user } = render(<Harness defaults={{ registrationNumber: '11-0518/2559' }} />);
+    await user.type(prefix(), '41310');
+    expect(methods.getValues('registrationNumber')).toBe('11-0518/2559');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onValid).not.toHaveBeenCalled();
+    expect(await screen.findByText('Complete the registration number')).toBeVisible();
+  });
+
+  it('clicking the chosen type keeps it', async () => {
+    const { user } = render(<Harness />);
+    await user.click(mode('Single machine'));
+    expect(mode('Single machine')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('unregistered disables the boxes and clears the number, and the quantity unlocks', async () => {
+    const { user } = render(<Harness defaults={{ registrationNumber: '41-310-306-0001' }} />);
+    expect(quantity()).toBeDisabled();
+    await user.click(screen.getByRole('radio', { name: 'Unregistered' }));
+    expect(methods.getValues('registrationNumber')).toBe('');
+    expect(prefix()).toBeDisabled();
+    expect(prefix()).toHaveValue('');
+    expect(quantity()).toBeEnabled();
+  });
+});
+
+describe('a half-typed number', () => {
+  beforeEach(() => onValid.mockClear());
+  const save = (user: { click: (e: HTMLElement) => Promise<void> }) =>
+    user.click(screen.getByRole('button', { name: 'Save' }));
+
+  it('blocks the save with an error, and no partial string is written', async () => {
+    const { user } = render(<Harness />);
+    await user.type(prefix(), '41310');
+    await save(user);
+    expect(onValid).not.toHaveBeenCalled();
+    expect(await screen.findByText('Complete the registration number')).toBeVisible();
+    expect(methods.getValues('registrationNumber')).toBe('');
+  });
+
+  it('lets go once the number is complete, and the submit carries no flag', async () => {
+    const { user } = render(<Harness />);
+    await user.type(prefix(), '41310306');
+    await save(user);
+    expect(onValid).not.toHaveBeenCalled();
+    await user.type(start(), '1');
+    await user.tab();
+    await save(user);
+    expect(onValid).toHaveBeenCalledTimes(1);
+    const sent = onValid.mock.calls[0][0];
+    expect(sent.registrationNumber).toBe('41-310-306-0001');
+    expect(sent).not.toHaveProperty('registrationNumberPartial');
+    expect(methods.getValues()).not.toHaveProperty('registrationNumberPartial');
+  });
+
+  it('an empty number saves as blank on the appraisal form', async () => {
+    const { user } = render(<Harness />);
+    await save(user);
+    expect(onValid).toHaveBeenCalledTimes(1);
+    expect(onValid.mock.calls[0][0].registrationNumber).toBe('');
+  });
+
+  it('an older format never blocks, even one of only digits and dashes', async () => {
+    for (const old of ['41-310-306-1', '11-0518/2559']) {
+      onValid.mockClear();
+      const { user, unmount } = render(<Harness defaults={{ registrationNumber: old }} />);
+      await save(user);
+      expect(onValid).toHaveBeenCalledTimes(1);
+      expect(onValid.mock.calls[0][0].registrationNumber).toBe(old);
+      unmount();
+    }
+  });
+
+  it('unregistered lets it save, boxes cleared', async () => {
+    const { user } = render(<Harness />);
+    await user.type(prefix(), '41310');
+    await user.click(screen.getByRole('radio', { name: 'Unregistered' }));
+    await save(user);
+    expect(onValid).toHaveBeenCalledTimes(1);
+  });
+
+  it('the real request title schema refuses it and returns no flag', () => {
+    const row = {
+      ...structuredClone(requestTitleDefault),
+      collateralType: '11',
+      registrationStatus: true,
+      registrationNumber: '',
+    };
+    const bad = RequestTitleDto.safeParse({ ...row, registrationNumberPartial: true });
+    expect(!bad.success && bad.error.issues.map(i => i.path.join('.'))).toContain(
+      'registrationNumber',
+    );
+    const ok = RequestTitleDto.safeParse({
+      ...row,
+      registrationNumber: '41-310-306-0001',
+      registrationNumberPartial: false,
+    });
+    expect(ok.success && ok.data).not.toHaveProperty('registrationNumberPartial');
+  });
+
+  it('refuses a request title row, and the row that is returned has no flag', () => {
+    const titles: FormField = {
+      type: 'field-array',
+      name: 'titles',
+      fields: makeTitleMachineFields(((k: string) => k) as never),
+    };
+    const rowSchema = buildFormSchema([titles]);
+    const row = {
+      registrationStatus: true,
+      registrationNumber: '',
+      registrationNumberPartial: true,
+    };
+    const bad = rowSchema.safeParse({ titles: [row] });
+    expect(bad.success).toBe(false);
+    expect(!bad.success && bad.error.issues.map(i => i.path.join('.'))).toContain(
+      'titles.0.registrationNumber',
+    );
+    const ok = rowSchema.safeParse({
+      titles: [{ ...row, registrationNumber: '41-310-306-0001', registrationNumberPartial: false }],
+    });
+    expect(ok.success).toBe(true);
+    expect(ok.success && ok.data.titles[0]).not.toHaveProperty('registrationNumberPartial');
+  });
+});
+
+describe('the request title machine form', () => {
+  it('uses the same input, over its own quantity field', () => {
+    for (const list of [makeTitleMachineFields(((k: string) => k) as never), titleMachineFields]) {
+      const number = list.find(f => f.name === 'registrationNumber');
+      expect(number).toMatchObject({
+        type: 'text-input',
+        machineRegistration: { quantityField: 'numberOfMachine' },
+      });
+      expect(list.find(f => f.name === 'numberOfMachine')?.disableWhen).toBe(machineQuantityLocked);
+    }
+  });
+});

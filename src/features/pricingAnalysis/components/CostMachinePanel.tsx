@@ -33,6 +33,7 @@ import { MethodTopBarPortal } from './MethodTopBarPortal';
 import { MethodTabs } from './MethodTabs';
 import { DenseProvider } from './table/RHFInputCell';
 import { fmt } from '../domain/formatters';
+import { compareMachines } from '../utils/machineOrder';
 
 interface CostMachinePanelProps {
   activeMethod?: {
@@ -93,8 +94,11 @@ export function CostMachinePanel({
   // Build machinery items from propertiesMap (all MAC-type properties in the group)
   const machineryItems: MachineryItem[] = useMemo(() => {
     if (!propertiesMap) return [];
+    // In the book's order (registered first, then the group's sequence): the ลำดับ column reads
+    // 1..N and a save writes displaySequence in that order.
     return Object.entries(propertiesMap)
       .filter(([, detail]) => (detail as any).propertyType === 'MAC')
+      .sort(([, a], [, b]) => compareMachines(a, b))
       .map(([propertyId, detail]) => {
         const d = detail as Record<string, any>;
         return {
@@ -219,6 +223,9 @@ export function CostMachinePanel({
       // server sums only items whose FairMarketValue has a value (MachineryCostCalculationService),
       // so a null here drops the machine out of the group total while leaving its inputs intact.
       fairMarketValue: isMachineRowLocked(row.machine) ? null : (row.fmv ?? null),
+      // null is "use FMV": a cleared box is sent as null, never 0. A locked row is not valued, so
+      // like its FMV it goes as null.
+      insuranceValue: isMachineRowLocked(row.machine) ? null : (row.insuranceValue ?? null),
       marketDemandAvailable: row.marketDemand === 'Y',
       notes: row.notes || null,
     }));

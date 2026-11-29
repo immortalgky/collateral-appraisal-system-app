@@ -14,7 +14,7 @@ import {
   allLeaseAgreementFields,
   allMachineryFields,
   allMachinerySummaryFields,
-  machineryBookSection1Fields,
+  reportIntroFields,
   rentalScheduleField,
 } from '../configs/fields';
 
@@ -1325,6 +1325,8 @@ export const machinerySummaryFormDefault: machinerySummaryFormType = {
   performance: null,
   marketDemandAvailable: null,
   marketDemand: null,
+  marketDemandLevel: null,
+  marketDemandLevelOther: null,
   // Section 3.3 — rights & legal
   proprietor: null,
   owner: null,
@@ -1336,16 +1338,15 @@ export const machinerySummaryFormDefault: machinerySummaryFormType = {
 };
 
 // =============================================================================
-// Machinery Book Section 1 (วัตถุประสงค์และที่ตั้งเครื่องจักร) — same appraisal-level record as
-// the machinery summary above, but a distinct, report-only form shown in the Appraisal Book
-// Builder. Saves only these 3 fields (see MachineryBookSection1Tab.tsx) so Section 3.1/3.3
-// (edited on Property Information) are never clobbered.
+// Report intro (วัตถุประสงค์) — the 1.1 / 1.2 / 1.4 texts of the appraisal book, one record per
+// appraisal for every appraisal type. A report-only form shown in the Appraisal Book Builder
+// (see ReportIntroTab.tsx).
 // =============================================================================
 
-export const machineryBookSection1Form = buildFormSchema(machineryBookSection1Fields);
-export type machineryBookSection1FormType = z.infer<typeof machineryBookSection1Form>;
+export const reportIntroForm = buildFormSchema(reportIntroFields);
+export type reportIntroFormType = z.infer<typeof reportIntroForm>;
 
-export const machineryBookSection1FormDefault: machineryBookSection1FormType = {
+export const reportIntroFormDefault: reportIntroFormType = {
   assignment: null,
   valuationPurpose: null,
   propertyCharacteristics: null,

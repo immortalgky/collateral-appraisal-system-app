@@ -27,6 +27,8 @@ import FormRadioGroup from '../inputs/FormRadioGroup';
 import FormSwitch from '../inputs/FormSwitch';
 import AppraisalSelector from '../inputs/AppraisalSelector';
 import LocationSelector from '../inputs/LocationSelector';
+import MachineRegistrationInput from '../inputs/MachineRegistrationInput';
+import { machinePartialKey } from '../../utils/machineRegistration';
 
 import { FieldLabelContext, useFormReadOnly, useFormSchema } from './context';
 import { constraintsToInputProps, getFieldConstraints } from './utils';
@@ -699,7 +701,7 @@ function FieldRenderer({
   const isDisabled = fieldDisabled || (globalDisabled ?? false);
   const pageReadOnly = useFormReadOnly();
   const { t: tUnit } = useTranslation('common');
-  const { setValue, getValues, watch } = useFormContext();
+  const { setValue, getValues, watch, unregister, trigger, getFieldState } = useFormContext();
   const uid = useId();
   const controlId = `${uid}-control`;
   const labelId = `${uid}-label`;
@@ -708,6 +710,8 @@ function FieldRenderer({
   // A chip, checkbox or radio group takes a row of its own, unless the form keeps its span
   // (`keepSpan`: the house number and its status chips stay side by side).
   const choiceGroup = !!choice && !choice.keepSpan;
+  // The machinery registration number is a radio and several boxes: a Compact pair of its own.
+  const multiBox = field.type === 'text-input' && !!field.machineRegistration;
 
   const filterWatchValues = useFilterWatchValues(
     field.type === 'dropdown' ? (field as any).filterOptions : undefined,
@@ -908,6 +912,7 @@ function FieldRenderer({
     formatPattern: _fp,
     formatPatternMessage: _fpm,
     help: _help,
+    labelAction: _la,
     hint,
     disabledHint,
     inputMask,
@@ -936,6 +941,43 @@ function FieldRenderer({
   const renderFieldComponent = () => {
     switch (passedField.type) {
       case 'text-input': {
+        if (passedField.machineRegistration) {
+          const { quantityField } = passedField.machineRegistration;
+          return (
+            <MachineRegistrationInput
+              id={controlId}
+              value={fieldProps.value}
+              onChange={fieldProps.onChange}
+              onBlur={fieldProps.onBlur}
+              getBaselineQuantity={() => {
+                const stored = getNestedValue(
+                  control._defaultValues,
+                  fullFieldName(quantityField, namePrefix, index),
+                );
+                return typeof stored === 'number' ? stored : null;
+              }}
+              onQuantityChange={count =>
+                setValue(fullFieldName(quantityField, namePrefix, index), count, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              getBaseline={() => String(getNestedValue(control._defaultValues, name) ?? '')}
+              onPartialChange={partial => {
+                const flag = fullFieldName(machinePartialKey(field.name), namePrefix, index);
+                if (!!getValues(flag) === partial) return;
+                // Not set while it is false: the flag is no form value until a half-typed number exists.
+                if (partial) setValue(flag, true);
+                else unregister(flag);
+                // An error already showing follows the number: it clears when the boxes are complete.
+                if (getFieldState(name).error) void trigger(name);
+              }}
+              disabled={isDisabled}
+              error={error?.message}
+              label={field.label}
+            />
+          );
+        }
         // Merge schema constraints with field overrides (field overrides take precedence)
         const textProps = {
           ...schemaProps,
@@ -1302,11 +1344,15 @@ function FieldRenderer({
       labelId={!read && LABELLED_BY_TYPES.has(passedField.type) ? labelId : undefined}
       required={isRequired}
       addon={labelAddon}
+      action={read ? undefined : field.labelAction}
       wrapperClassName={field.wrapperClassName}
       full={
-        FULL_PAIR_TYPES.has(passedField.type) || choiceGroup || COMPACT_FULL_ROW.has(field.name)
+        FULL_PAIR_TYPES.has(passedField.type) ||
+        choiceGroup ||
+        COMPACT_FULL_ROW.has(field.name) ||
+        multiBox
       }
-      tall={FULL_PAIR_TYPES.has(passedField.type) || !!choice}
+      tall={FULL_PAIR_TYPES.has(passedField.type) || !!choice || multiBox}
       rowGroup={rowGroup}
       chips={isChipGroup(field)}
       narrowSpan={field.narrowSpan}

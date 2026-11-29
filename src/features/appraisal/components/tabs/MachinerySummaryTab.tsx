@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type SubmitHandler, useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import clsx from 'clsx';
@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import Icon from '@shared/components/Icon';
 import Button from '@shared/components/Button';
+import TextActionButton from '@shared/components/TextActionButton';
 import ActionBar from '@/shared/components/ActionBar';
 import CancelButton from '@/shared/components/buttons/CancelButton';
 import { FormProvider } from '@/shared/components/form/FormProvider';
@@ -42,6 +43,7 @@ import {
   machinerySummaryLegalFields,
 } from '../../configs/fields';
 import { mapMachinerySummaryResponseToForm } from '../../utils/mappers';
+import { buildMarketDemandText } from '../../utils/machineryMarketDemandText';
 import { MapLocationPicker, MapPickerTriggerIcon } from '@/shared/components/MapLocationPicker';
 
 // Literal key map — the strictly-typed `t()` rejects a dynamically-concatenated key
@@ -61,6 +63,8 @@ const FIELD_LABEL_KEYS = {
   performance: 'propertyInfo.machinerySummary.fields.performance',
   marketDemandAvailable: 'propertyInfo.machinerySummary.fields.marketDemandAvailable',
   marketDemand: 'propertyInfo.machinerySummary.fields.marketDemand',
+  marketDemandLevel: 'propertyInfo.machinerySummary.fields.marketDemandLevel',
+  marketDemandLevelOther: 'propertyInfo.machinerySummary.fields.marketDemandLevelOther',
   proprietor: 'propertyInfo.machinerySummary.fields.proprietor',
   owner: 'propertyInfo.machinerySummary.fields.owner',
   machineAddress: 'propertyInfo.machinerySummary.fields.machineAddress',
@@ -68,6 +72,14 @@ const FIELD_LABEL_KEYS = {
   longitude: 'propertyInfo.machinerySummary.fields.longitude',
   obligation: 'propertyInfo.machinerySummary.fields.obligation',
   other: 'propertyInfo.machinerySummary.fields.other',
+} as const;
+
+// Captions of the market-demand level chips, by saved code (same literal-key reason as above).
+const MARKET_DEMAND_LEVEL_KEYS = {
+  '01': 'propertyInfo.machinerySummary.marketDemandLevels.01',
+  '02': 'propertyInfo.machinerySummary.marketDemandLevels.02',
+  '03': 'propertyInfo.machinerySummary.marketDemandLevels.03',
+  '99': 'propertyInfo.machinerySummary.marketDemandLevels.99',
 } as const;
 
 // The Section 3.1 counts every machine on the appraisal already answers. The backend derives them
@@ -355,6 +367,84 @@ const CountsTable = ({
   );
 };
 
+/** What the market-demand text depends on, and its current pattern. Only these five fields: a page-root watch() would re-render the whole form. */
+const useMarketDemandPattern = () => {
+  const { control } = useFormContext();
+  const [available, industry, level, levelOther, current] = useWatch({
+    control,
+    name: [
+      'marketDemandAvailable',
+      'inIndustrial',
+      'marketDemandLevel',
+      'marketDemandLevelOther',
+      'marketDemand',
+    ],
+  }) as [boolean | null, string | null, string | null, string | null, string | null];
+  return { available, current, text: buildMarketDemandText(industry, level, levelOther) };
+};
+
+/**
+ * Starts the market-demand textarea from the Thai pattern text, and keeps it in step with the
+ * industry / level while the appraiser has not touched it. Draws nothing. Rendered AFTER the
+ * textarea's FormFields so its effect runs after the field's own restore-on-enable effect (a
+ * Yes -> No -> Yes flip hands back the old text first, and only a still-empty box is then filled).
+ * `generated` is the last text written, shared with the reset link: the box counts as untouched
+ * only while it still equals it.
+ */
+const MarketDemandTemplate = ({
+  readOnly,
+  generated,
+}: {
+  readOnly: boolean;
+  generated: MutableRefObject<string | null>;
+}) => {
+  const { getValues, setValue } = useFormContext();
+  const { available, current, text } = useMarketDemandPattern();
+  const wasYes = useRef(false);
+
+  const write = (value: string) => {
+    generated.current = value;
+    setValue('marketDemand', value, { shouldDirty: true });
+  };
+
+  useEffect(() => {
+    // Read-only first, so a record that lands as Yes while the page is still read-only does not
+    // use up the one-time fill before the page becomes editable.
+    if (readOnly) return;
+    const justEnabled = available === true && !wasYes.current;
+    wasYes.current = available === true;
+    if (available !== true) return;
+    const box = getValues('marketDemand') as string | null;
+    // Empty is filled once, when the answer turns Yes (or the saved record lands as Yes), never
+    // again: an appraiser who clears the box to retype it must not have it come back. A saved
+    // non-empty text never equals `generated` on a fresh mount, so it is left alone.
+    if (!box && justEnabled) write(text);
+    else if (box && box === generated.current && box !== text) write(text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [available, text, current, readOnly]);
+
+  return null;
+};
+
+/** "Use template" for the market-demand textarea, on that field's label row (`labelAction`; both layouts). */
+const MarketDemandResetLink = ({ generated }: { generated: MutableRefObject<string | null> }) => {
+  const { t } = useTranslation('appraisal');
+  const { setValue } = useFormContext();
+  const { available, text } = useMarketDemandPattern();
+  if (available !== true) return null;
+  return (
+    <TextActionButton
+      icon="rotate-left"
+      onClick={() => {
+        generated.current = text;
+        setValue('marketDemand', text, { shouldDirty: true, shouldValidate: true });
+      }}
+    >
+      {t('propertyInfo.machinerySummary.resetToTemplate')}
+    </TextActionButton>
+  );
+};
+
 const MachinerySummaryLegalForm = ({ readOnly }: { readOnly: boolean }) => {
   const { t } = useTranslation('appraisal');
   const { watch, setValue } = useFormContext();
@@ -467,6 +557,9 @@ export const MachinerySummaryTab = ({
     });
   };
 
+  // The last text MarketDemandTemplate / MarketDemandResetLink wrote into the market-demand box.
+  const generatedDemand = useRef<string | null>(null);
+
   // The six counts are rendered by CountsTable, not FormFields: side by side with what the system
   // derived they read as a reconciliation rather than six more boxes to fill. Everything else on
   // this section stays on FormFields, translated the usual way.
@@ -476,9 +569,26 @@ export const MachinerySummaryTab = ({
         .filter(field => !(field.name in SUGGESTED_COUNT_RULE_KEYS))
         .map(field => {
           const key = FIELD_LABEL_KEYS[field.name as keyof typeof FIELD_LABEL_KEYS];
-          return key ? { ...field, label: t(key) } : field;
+          const translated = key ? { ...field, label: t(key) } : field;
+          // The template button sits on this field's label row (not drawn when read-only).
+          if (translated.name === 'marketDemand' && !readOnly)
+            return {
+              ...translated,
+              labelAction: <MarketDemandResetLink generated={generatedDemand} />,
+            };
+          if (translated.type === 'radio-group' && translated.name === 'marketDemandLevel')
+            return {
+              ...translated,
+              options: (translated.options ?? []).map(o => ({
+                ...o,
+                label: t(
+                  MARKET_DEMAND_LEVEL_KEYS[o.value as keyof typeof MARKET_DEMAND_LEVEL_KEYS],
+                ),
+              })),
+            };
+          return translated;
         }),
-    [t],
+    [t, readOnly],
   );
 
   const onSubmit: SubmitHandler<machinerySummaryFormType> = values => {
@@ -576,6 +686,7 @@ export const MachinerySummaryTab = ({
               icon="clipboard-check"
             >
               <FormFields fields={descriptiveFields} disabled={readOnly} showCharCount />
+              <MarketDemandTemplate readOnly={readOnly} generated={generatedDemand} />
             </FormSection>
             <MachinerySummaryLegalForm readOnly={readOnly} />
           </FormSheet>

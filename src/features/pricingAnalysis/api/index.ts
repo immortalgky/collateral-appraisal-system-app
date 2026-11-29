@@ -684,6 +684,8 @@ export interface MachineCostItemResponse {
   functionalObsolescence: number;
   economicObsolescence: number;
   fairMarketValue: number | null;
+  /** Typed by the appraiser; null/absent means "use FMV". */
+  insuranceValue?: number | null;
   marketDemandAvailable: boolean;
   notes: string | null;
 }
@@ -707,6 +709,8 @@ export interface SaveMachineCostItemInput {
   functionalObsolescence: number;
   economicObsolescence: number;
   fairMarketValue: number | null;
+  /** null = use FMV. Never 0 for a cleared box. */
+  insuranceValue: number | null;
   marketDemandAvailable: boolean;
   notes: string | null;
 }

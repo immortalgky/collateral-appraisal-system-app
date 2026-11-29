@@ -114,6 +114,10 @@ export type DecisionSummaryData = GetDecisionSummaryResponse & {
    * decision-summary form edits; POSTing null clears the override.
    */
   forceSellingRateOverride: number | null;
+  /** Machinery insurance, computed live (typed ?? FMV); null when the appraisal has no machinery to insure. */
+  machineryInsurance?: number | null;
+  /** The stored (review) figure, as `buildingInsuranceReview` is for buildings. Not shown yet. */
+  machineryInsuranceReview?: number | null;
   /** Non-missing land area the AVG Baht/Sq.Wa is computed over (govTotalArea includes missing). */
   governmentPriceSurveyedArea: number;
   /** Condo government appraisal prices (Sq.M.) — separate from the land list above. */

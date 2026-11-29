@@ -199,7 +199,9 @@
     "dateTooSoon": "必须选择至少 {{days}} 天之后的日期",
     "maxBelowMin": "最大值不能小于最小值",
     "invalidEmailList": "必须是有效的邮箱地址（多个地址用 , 或 ; 分隔）",
-    "recipientRequired": "至少需要一位收件人（To、Cc 或 Bcc）"
+    "recipientRequired": "至少需要一位收件人（To、Cc 或 Bcc）",
+    "machineRangeOrder": "结束号必须大于起始号",
+    "machineIncomplete": "请填写完整的登记号"
   },
   "hint": {
     "scrollWithArrowKeys": "使用方向键滚动表格"
@@ -346,5 +348,14 @@
     "cm": "厘米",
     "be": "佛历",
     "machine": "台"
+  },
+  "machineRegistration": {
+    "type": "登记类型",
+    "single": "单台",
+    "multiple": "多台",
+    "prefix": "登记号前段",
+    "start": "起始号",
+    "end": "结束号",
+    "count": "登记数量 {{n}} 台"
   }
 }
