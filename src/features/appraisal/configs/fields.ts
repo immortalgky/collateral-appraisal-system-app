@@ -2850,7 +2850,7 @@ export const machineInfoFields: FormField[] = [
     decimalPlaces: 0,
     maxIntegerDigits: 6,
     // The registration number below it sets the count (one number, or a run) while it gives one.
-    disableWhen: machineQuantityLocked,
+    disableWhen: machineQuantityLocked('quantity'),
   },
 
   // ── Where it came from ──────────────────────────────────────────────────
@@ -2929,8 +2929,9 @@ export const machineInfoFields: FormField[] = [
     name: 'registrationNumber',
     wrapperClassName: 'col-span-6',
     maxLength: 50,
-    // Boxes for a single machine or a run; sets and locks `quantity`. Numbers stored in any older
-    // format open in a plain "old format" box and save unchanged.
+    // Boxes for a single machine or a run; sets and locks `quantity`. A stored number in any other
+    // shape opens with empty boxes, shows as text in the summary line under them, and saves
+    // unchanged until a complete number is typed over it.
     machineRegistration: { quantityField: 'quantity' },
     // An unregistered machine has no registration number, so the field empties as well as greying
     // out. Without this the old number stayed in the box — and went on printing as

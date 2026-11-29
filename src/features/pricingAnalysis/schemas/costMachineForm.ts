@@ -115,7 +115,8 @@ const MachineryRowSchema = z
 
 /**
  * What a row insures: the typed figure, else its FMV. A locked row is not valued, so it insures
- * nothing — whatever was typed against it before it was locked is not counted (and is not sent).
+ * nothing: whatever was typed against it is not counted while it is locked (it is kept, and sent, so
+ * unlocking brings it back).
  */
 export function rowInsuranceValue(row: {
   machine: { conditionUse: string | null; isPriceCertified: boolean | null };

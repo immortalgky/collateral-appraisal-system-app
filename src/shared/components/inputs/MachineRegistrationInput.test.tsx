@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { render, screen } from '@/test/test-utils';
 import { machineInfoFields } from '@/features/appraisal/configs/fields';
 import { makeTitleMachineFields, titleMachineFields } from '@/features/request/configs/fields';
@@ -49,13 +49,15 @@ describe('MachineRegistrationInput on the machinery form', () => {
   beforeEach(() => onValid.mockClear());
 
   it('opens a stored single number in the boxes, and locks the quantity at 1 once typed', async () => {
-    const { user } = render(<Harness defaults={{ registrationNumber: '41-310-306-0001' }} />);
+    const { user } = render(
+      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 1 }} />,
+    );
     expect(prefix()).toHaveValue('41-310-306');
     expect(start()).toHaveValue('0001');
     expect(screen.queryByRole('textbox', { name: 'End number' })).toBeNull();
     expect(mode('Single machine')).toHaveAttribute('aria-checked', 'true');
-    // Opening a record does not touch the quantity: the lock rules, the value is only set on an edit.
-    expect(methods.getValues('quantity')).toBeNull();
+    // Opening a record does not touch the quantity; it is locked because it already is the count.
+    expect(methods.getValues('quantity')).toBe(1);
     expect(quantity()).toBeDisabled();
 
     await user.clear(start());
@@ -203,6 +205,12 @@ describe('MachineRegistrationInput on the machinery form', () => {
     expect(await screen.findByText('Complete the registration number')).toBeVisible();
   });
 
+  it('a stored quantity that disagrees with its number is not frozen', () => {
+    render(<Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 5 }} />);
+    expect(quantity()).toBeEnabled();
+    expect(methods.getValues('quantity')).toBe(5);
+  });
+
   it('clicking the chosen type keeps it', async () => {
     const { user } = render(<Harness />);
     await user.click(mode('Single machine'));
@@ -210,7 +218,9 @@ describe('MachineRegistrationInput on the machinery form', () => {
   });
 
   it('unregistered disables the boxes and clears the number, and the quantity unlocks', async () => {
-    const { user } = render(<Harness defaults={{ registrationNumber: '41-310-306-0001' }} />);
+    const { user } = render(
+      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 1 }} />,
+    );
     expect(quantity()).toBeDisabled();
     await user.click(screen.getByRole('radio', { name: 'Unregistered' }));
     expect(methods.getValues('registrationNumber')).toBe('');
@@ -327,7 +337,55 @@ describe('the request title machine form', () => {
         type: 'text-input',
         machineRegistration: { quantityField: 'numberOfMachine' },
       });
-      expect(list.find(f => f.name === 'numberOfMachine')?.disableWhen).toBe(machineQuantityLocked);
+      const lock = list.find(f => f.name === 'numberOfMachine')?.disableWhen as ReturnType<
+        typeof machineQuantityLocked
+      >;
+      expect(lock.deps).toEqual(machineQuantityLocked('numberOfMachine').deps);
     }
+  });
+});
+
+describe('a registration box in a field array row', () => {
+  const rowFields = [
+    machineInfoFields.find(f => f.name === 'registrationNumber')!,
+    { type: 'number-input', label: 'Count', name: 'quantity' } as never,
+  ];
+  const rows = [
+    { registrationStatus: true, registrationNumber: 'AAA/1', quantity: 1 },
+    { registrationStatus: true, registrationNumber: 'BBB/2', quantity: 2 },
+  ];
+  let arr: ReturnType<typeof useForm<{ titles: typeof rows }>>;
+  function ArrayHarness() {
+    arr = useForm({ defaultValues: { titles: rows } });
+    const { fields, remove } = useFieldArray({ control: arr.control, name: 'titles' });
+    return (
+      <FormProvider methods={arr as never} schema={undefined as never} missingSummary={false}>
+        {fields.map((f, i) => (
+          <div key={f.id}>
+            <FormFields fields={rowFields} namePrefix="titles" index={i} />
+          </div>
+        ))}
+        <button onClick={() => remove(0)}>remove first</button>
+      </FormProvider>
+    );
+  }
+
+  it('after a row is removed, the row that moved up gives back its own text and quantity', async () => {
+    const { user } = render(<ArrayHarness />);
+    await user.click(screen.getByText('remove first'));
+    expect(arr.getValues('titles')).toHaveLength(1);
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('BBB/2');
+
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
+    await user.tab();
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
+    expect(arr.getValues('titles.0.quantity')).toBe(1);
+
+    await user.clear(start());
+    await user.clear(prefix());
+    // Not the removed row's 'AAA/1' and 1.
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('BBB/2');
+    expect(arr.getValues('titles.0.quantity')).toBe(2);
   });
 });

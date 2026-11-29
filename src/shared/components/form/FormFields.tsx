@@ -729,6 +729,12 @@ function FieldRenderer({
   // field, and a page that is read-only only until its menu tree loads would otherwise rewrite
   // values on a form nobody is allowed to edit.
   const watchedValue = useWatch({ control, name });
+  // The quantity a machine registration box sets, for the box to take as its baseline.
+  const quantityPath =
+    field.type === 'text-input' && field.machineRegistration
+      ? fullFieldName(field.machineRegistration.quantityField, namePrefix, index)
+      : name;
+  const quantityValue = useWatch({ control, name: quantityPath });
   // What the field held just before it was clamped, so a toggle flipped by mistake can be undone.
   const preClampRef = useRef<unknown>(undefined);
   const wasFieldDisabledRef = useRef<boolean | null>(null);
@@ -949,20 +955,31 @@ function FieldRenderer({
               value={fieldProps.value}
               onChange={fieldProps.onChange}
               onBlur={fieldProps.onBlur}
-              getBaselineQuantity={() => {
-                const stored = getNestedValue(
-                  control._defaultValues,
-                  fullFieldName(quantityField, namePrefix, index),
-                );
-                return typeof stored === 'number' ? stored : null;
-              }}
+              // The form's default values, for a plain field. A row of a field array has none to read
+              // by index (removing a row shifts the indexes), so its box keeps its own baseline.
+              quantity={typeof quantityValue === 'number' ? quantityValue : null}
+              getBaselineQuantity={
+                index === undefined
+                  ? () => {
+                      const stored = getNestedValue(
+                        control._defaultValues,
+                        fullFieldName(quantityField, namePrefix, index),
+                      );
+                      return typeof stored === 'number' ? stored : null;
+                    }
+                  : undefined
+              }
               onQuantityChange={count =>
                 setValue(fullFieldName(quantityField, namePrefix, index), count, {
                   shouldDirty: true,
                   shouldValidate: true,
                 })
               }
-              getBaseline={() => String(getNestedValue(control._defaultValues, name) ?? '')}
+              getBaseline={
+                index === undefined
+                  ? () => String(getNestedValue(control._defaultValues, name) ?? '')
+                  : undefined
+              }
               onPartialChange={partial => {
                 const flag = fullFieldName(machinePartialKey(field.name), namePrefix, index);
                 if (!!getValues(flag) === partial) return;

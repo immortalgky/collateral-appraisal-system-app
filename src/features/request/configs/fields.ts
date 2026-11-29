@@ -980,7 +980,7 @@ export function makeTitleMachineFields(t: TFunction<'request'>): FormField[] {
       decimalPlaces: 0,
       maxIntegerDigits: 5,
       // The registration number sets the count (one number, or a run) while it gives one.
-      disableWhen: machineQuantityLocked,
+      disableWhen: machineQuantityLocked('numberOfMachine'),
     },
     {
       type: 'dropdown',
@@ -1687,7 +1687,7 @@ export const titleMachineFields: FormField[] = [
     requiredWhen: { field: 'collateralType', is: '11' },
     decimalPlaces: 0,
     maxIntegerDigits: 5,
-    disableWhen: machineQuantityLocked,
+    disableWhen: machineQuantityLocked('numberOfMachine'),
   },
 ];
 

@@ -105,6 +105,30 @@ describe('MachinerySummaryTab market-demand text', () => {
     ).toBeTruthy();
   });
 
+  it('does not refill a saved empty text on load (only a never-saved null is filled)', async () => {
+    api.summary = saved({ marketDemand: '' });
+    renderTab();
+    await screen.findByLabelText(LABEL);
+    await screen.findByRole('button', { name: RESET });
+    // Give the fill effect every chance to run.
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(box().value).toBe('');
+  });
+
+  it('fills an empty box when the answer is flipped from No to Yes in the visit', async () => {
+    api.summary = saved({
+      marketDemandAvailable: false,
+      marketDemandLevel: null,
+      marketDemand: '',
+    });
+    const { user } = renderTab();
+    await screen.findByLabelText(LABEL);
+    expect(box().value).toBe('');
+    await user.click(screen.getByRole('radio', { name: /^(Yes|ใช่)/ }));
+    await pickLevel(user, /สูง|High/);
+    await waitFor(() => expect(box().value).toBe(text('01')));
+  });
+
   it('offers no reset and no fill when the answer is not Yes', async () => {
     api.summary = saved({ marketDemandAvailable: false, marketDemandLevel: null });
     renderTab();

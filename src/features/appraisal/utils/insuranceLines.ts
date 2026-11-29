@@ -1,5 +1,8 @@
-/** Property type codes (see propertyTypeConfig) that carry a building: B, L+B, condo unit, and the lease-building types. */
-const BUILDING_TYPES = new Set(['B', 'LB', 'U', 'LSB', 'LS']);
+/**
+ * Property type codes (see propertyTypeConfig) that carry a building or condo: B, L+B, the condo
+ * unit (U) and its lease twin (LSU, which writes the same condo detail row), and the lease-building types.
+ */
+const BUILDING_TYPES = new Set(['B', 'LB', 'U', 'LSU', 'LSB', 'LS']);
 /** Machinery, vehicles and vessels are insured as machinery. */
 const MACHINERY_TYPES = new Set(['MAC', 'VEH', 'VES']);
 

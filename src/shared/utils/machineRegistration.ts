@@ -64,18 +64,30 @@ export const isRangeOutOfOrder = (value: string | null | undefined): boolean => 
 export const digitsOnly = (raw: string, max: number) => raw.replace(/\D/g, '').slice(0, max);
 
 /**
- * `disableWhen` for the quantity field: locked while a registered machine's number gives the count
- * (a single number is 1, a valid run is end - start + 1). Unregistered, blank, legacy or a run out
- * of order leave it free to type.
+ * `disableWhen` for the quantity field (`quantityField`: `quantity`, or `numberOfMachine` on a
+ * request title): locked while a registered machine's number gives the count AND the quantity is
+ * that count (a single number is 1, a valid run is end - start + 1). A stored quantity that
+ * disagrees with its number (older data) stays free to correct, instead of being frozen at a wrong
+ * figure the locked box would skip validating. Unregistered, blank, a non-standard number or a run
+ * out of order leave it free to type.
  */
-export const machineQuantityLocked: ConditionFn = Object.assign(
-  (values: Record<string, unknown>) =>
-    values.registrationStatus === true &&
-    countMachines(
-      typeof values.registrationNumber === 'string' ? values.registrationNumber : '',
-    ) !== null,
-  { deps: ['registrationStatus', 'registrationNumber'] },
-);
+export const machineQuantityLocked = (quantityField: string): ConditionFn =>
+  Object.assign(
+    (values: Record<string, unknown>) => {
+      const count = countMachines(
+        typeof values.registrationNumber === 'string' ? values.registrationNumber : '',
+      );
+      const stored = values[quantityField];
+      return (
+        values.registrationStatus === true &&
+        count !== null &&
+        stored != null &&
+        stored !== '' &&
+        Number(stored) === count
+      );
+    },
+    { deps: ['registrationStatus', 'registrationNumber', quantityField] },
+  );
 
 /**
  * The form-only flag beside a registration number field: set while the boxes hold a half-typed

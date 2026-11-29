@@ -43,7 +43,7 @@ describe('InsuranceFigures', () => {
 describe('insuranceLinesFor', () => {
   it('reads building and machinery off the property type codes', () => {
     expect(insuranceLinesFor(['L'])).toEqual({ hasBuilding: false, hasMachinery: false });
-    for (const code of ['B', 'LB', 'U', 'LSB', 'LS'])
+    for (const code of ['B', 'LB', 'U', 'LSU', 'LSB', 'LS'])
       expect(insuranceLinesFor([code]).hasBuilding).toBe(true);
     for (const code of ['MAC', 'VEH', 'VES'])
       expect(insuranceLinesFor([code])).toEqual({ hasBuilding: false, hasMachinery: true });

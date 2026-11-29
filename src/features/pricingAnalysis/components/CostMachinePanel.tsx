@@ -3,11 +3,7 @@ import { useController, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormProvider } from '@/shared/components/form/FormProvider';
 import MissingFieldsChip from '@/shared/components/form/missing/MissingFieldsChip';
-import {
-  CostMachineFormSchema,
-  isMachineRowLocked,
-  type CostMachineFormType,
-} from '../schemas/costMachineForm';
+import { CostMachineFormSchema, type CostMachineFormType } from '../schemas/costMachineForm';
 import {
   CostMachineSection,
   type MachineryItem,
@@ -25,6 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useGetMachineCostItems, useResetMethod, useSaveMachineCostItems } from '../api';
 import type { SaveMachineCostItemInput } from '../api';
 import { pricingAnalysisKeys } from '../api/queryKeys';
+import { toSaveMachineCostItem } from '../utils/machineCostItem';
 import DataErrorState from '@/shared/components/DataErrorState';
 import type { MarketComparableDetailType } from '../schemas';
 import type { TemplateDtoType } from '@/shared/schemas/v1';
@@ -207,28 +204,7 @@ export function CostMachinePanel({
     const data = getValues();
 
     // Map form rows to API request format
-    const items: SaveMachineCostItemInput[] = data.machineryCosts.map((row, idx) => ({
-      id: row.id ?? null,
-      appraisalPropertyId: row.appraisalPropertyId,
-      displaySequence: idx + 1,
-      // `?? null` so an empty cell is sent as an explicit null rather than dropped from the JSON.
-      // RCN and life span are sent as they are even on a locked row: those are the appraiser's own
-      // figures and re-certifying the price should find them still there.
-      rcnReplacementCost: row.rcn ?? null,
-      lifeSpanYears: row.lifeSpan ?? null,
-      conditionFactor: row.conditionFactor ?? 0,
-      functionalObsolescence: row.functionalObsolescence ?? 1,
-      economicObsolescence: row.economicObsolescence ?? 1,
-      // The value, though, is null for a locked row — that is the whole point of the lock. The
-      // server sums only items whose FairMarketValue has a value (MachineryCostCalculationService),
-      // so a null here drops the machine out of the group total while leaving its inputs intact.
-      fairMarketValue: isMachineRowLocked(row.machine) ? null : (row.fmv ?? null),
-      // null is "use FMV": a cleared box is sent as null, never 0. A locked row is not valued, so
-      // like its FMV it goes as null.
-      insuranceValue: isMachineRowLocked(row.machine) ? null : (row.insuranceValue ?? null),
-      marketDemandAvailable: row.marketDemand === 'Y',
-      notes: row.notes || null,
-    }));
+    const items: SaveMachineCostItemInput[] = data.machineryCosts.map(toSaveMachineCostItem);
 
     try {
       const result = await saveMutation.mutateAsync({

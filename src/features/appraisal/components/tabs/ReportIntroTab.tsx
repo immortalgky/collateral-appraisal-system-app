@@ -62,7 +62,10 @@ export const ReportIntroTab = () => {
   // template is dirty on purpose (nothing is saved until Save), and this is what keeps the
   // "complete" chip from looking like a saved page.
   const hasUnsaved = !readOnly && Object.values(methods.formState.dirtyFields).some(Boolean);
-  const { blocker } = useUnsavedChangesWarning(hasUnsaved);
+  const { blocker } = useUnsavedChangesWarning(hasUnsaved, {
+    // The Documents page switches its tabs through ?tab=: that is not leaving the page.
+    pathnameOnly: true,
+  });
 
   // Seed the form once the intro loads (nothing saved → null fields).
   const prefilled = useRef(false);

@@ -401,6 +401,8 @@ const MarketDemandTemplate = ({
   const { getValues, setValue } = useFormContext();
   const { available, current, text } = useMarketDemandPattern();
   const wasYes = useRef(false);
+  // Whether the answer was ever No in this visit: a flip to Yes after that fills an empty box.
+  const sawNo = useRef(false);
 
   const write = (value: string) => {
     generated.current = value;
@@ -413,12 +415,15 @@ const MarketDemandTemplate = ({
     if (readOnly) return;
     const justEnabled = available === true && !wasYes.current;
     wasYes.current = available === true;
+    if (available === false) sawNo.current = true;
     if (available !== true) return;
     const box = getValues('marketDemand') as string | null;
     // Empty is filled once, when the answer turns Yes (or the saved record lands as Yes), never
     // again: an appraiser who clears the box to retype it must not have it come back. A saved
-    // non-empty text never equals `generated` on a fresh mount, so it is left alone.
-    if (!box && justEnabled) write(text);
+    // non-empty text never equals `generated` on a fresh mount, so it is left alone. A record that
+    // lands as Yes is filled only if it was never saved (null): a saved '' is the appraiser's
+    // choice and is not refilled on every visit. A flip No -> Yes in this visit fills an empty box.
+    if (justEnabled && (box === null || (!box && sawNo.current))) write(text);
     else if (box && box === generated.current && box !== text) write(text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [available, text, current, readOnly]);

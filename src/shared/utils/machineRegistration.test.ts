@@ -89,14 +89,40 @@ describe('countMachines and range order', () => {
 });
 
 describe('machineQuantityLocked', () => {
-  it('locks only a registered machine whose number gives a count', () => {
-    const locked = (registrationStatus: boolean, registrationNumber: string) =>
-      machineQuantityLocked({ registrationStatus, registrationNumber });
-    expect(locked(true, '41-310-306-0001')).toBe(true);
-    expect(locked(true, '41-310-306-0001-0010')).toBe(true);
-    expect(locked(false, '41-310-306-0001')).toBe(false);
-    expect(locked(true, '')).toBe(false);
-    expect(locked(true, '11-0518/2559')).toBe(false);
-    expect(locked(true, '41-310-306-0010-0002')).toBe(false);
+  const locked = (
+    registrationStatus: boolean,
+    registrationNumber: string,
+    quantity: unknown,
+    field = 'quantity',
+  ) =>
+    (machineQuantityLocked(field) as (v: Record<string, unknown>) => boolean)({
+      registrationStatus,
+      registrationNumber,
+      [field]: quantity,
+    });
+
+  it('locks a registered machine whose quantity is the count its number gives', () => {
+    expect(locked(true, '41-310-306-0001', 1)).toBe(true);
+    expect(locked(true, '41-310-306-0001-0010', 10)).toBe(true);
+    expect(locked(true, '41-310-306-0001-0010', '10')).toBe(true);
+  });
+
+  it('leaves a stored quantity that disagrees with its number free to correct', () => {
+    expect(locked(true, '41-310-306-0001', 5)).toBe(false);
+    expect(locked(true, '41-310-306-0001-0010', 3)).toBe(false);
+    expect(locked(true, '41-310-306-0001', null)).toBe(false);
+    expect(locked(true, '41-310-306-0001', '')).toBe(false);
+  });
+
+  it('is free when unregistered, blank, non-standard or out of order', () => {
+    expect(locked(false, '41-310-306-0001', 1)).toBe(false);
+    expect(locked(true, '', 1)).toBe(false);
+    expect(locked(true, '11-0518/2559', 1)).toBe(false);
+    expect(locked(true, '41-310-306-0010-0002', 1)).toBe(false);
+  });
+
+  it('reads the quantity field it is given, and re-evaluates when it changes', () => {
+    expect(locked(true, '41-310-306-0001', 1, 'numberOfMachine')).toBe(true);
+    expect(machineQuantityLocked('numberOfMachine').deps).toContain('numberOfMachine');
   });
 });

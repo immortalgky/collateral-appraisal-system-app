@@ -27,6 +27,12 @@ interface MachineRegistrationInputProps {
   onQuantityChange?: (count: number | null) => void;
   /** The quantity the form loaded or was last reset with. */
   getBaselineQuantity?: () => number | null;
+  /**
+   * The quantity field's current value. Where there is no `getBaseline` / `getBaselineQuantity` (a
+   * row of a field array, whose index shifts when a row is removed) the box keeps the number and
+   * quantity it was handed when it mounted, or last read from outside, as the ones to give back.
+   */
+  quantity?: number | null;
   /** Whether the boxes hold a half-typed number (the value is '' then). Told after every render. */
   onPartialChange?: (partial: boolean) => void;
   /** The value the form loaded or was last reset with: what the box goes back to when emptied. */
@@ -61,6 +67,7 @@ const MachineRegistrationInput = ({
   onBlur,
   onQuantityChange,
   getBaselineQuantity,
+  quantity,
   onPartialChange,
   getBaseline,
   disabled = false,
@@ -75,15 +82,17 @@ const MachineRegistrationInput = ({
   const [synced, setSynced] = useState(current);
   // Whether this box has set the quantity since the form loaded, and so has one to give back.
   const [setQuantity, setSetQuantity] = useState(false);
+  const [baseline, setBaseline] = useState({ text: current, quantity: quantity ?? null });
   if (current !== synced) {
     setSynced(current);
     setParts(toParts(current));
     setSetQuantity(false);
+    setBaseline({ text: current, quantity: quantity ?? null });
   }
 
   const update = (next: MachineRegistrationParts) => {
     const composed = composeMachineRegistration(next);
-    const written = composed || (getBaseline?.() ?? '');
+    const written = composed || (getBaseline ? getBaseline() : baseline.text);
     setParts(next);
     setSynced(written);
     onChange(written);
@@ -92,7 +101,7 @@ const MachineRegistrationInput = ({
       onQuantityChange?.(count);
       setSetQuantity(true);
     } else if (!composed && setQuantity) {
-      onQuantityChange?.(getBaselineQuantity?.() ?? null);
+      onQuantityChange?.(getBaselineQuantity ? getBaselineQuantity() : baseline.quantity);
       setSetQuantity(false);
     }
   };
