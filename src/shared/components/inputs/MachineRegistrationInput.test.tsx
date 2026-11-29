@@ -6,6 +6,7 @@ import { render, screen } from '@/test/test-utils';
 import { machineInfoFields } from '@/features/appraisal/configs/fields';
 import { makeTitleMachineFields, titleMachineFields } from '@/features/request/configs/fields';
 import { machineQuantityLocked } from '../../utils/machineRegistration';
+import { diffFormValues } from '@/features/appraisalDataCorrection/utils/formDiff';
 import type { FormField } from '../form/types';
 import { RequestTitleDto, requestTitleDefault } from '@/features/request/schemas/form';
 import { FormFields } from '../form/FormFields';
@@ -236,24 +237,43 @@ describe('MachineRegistrationInput on the machinery form', () => {
     expect(methods.getValues('quantity')).toBe(10);
   });
 
-  it('does not freeze a mismatched quantity when the digits typed happen to equal the count', async () => {
+  it('stored A/1, a typed run, status No then Yes, then emptied: back to A and 1', async () => {
     const { user } = render(
-      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 5 }} />,
+      <Harness defaults={{ registrationNumber: '11-0158/2563', quantity: 1 }} />,
     );
-    expect(quantity()).toBeEnabled();
-    await user.clear(quantity());
-    await user.type(quantity(), '1');
-    // Typing the count in the quantity box does not lock the box under the user's fingers.
-    expect(quantity()).toBeEnabled();
-    await user.type(quantity(), '2');
-    expect(methods.getValues('quantity')).toBe(12);
-    expect(quantity()).toBeEnabled();
-    // Typing a number into the boxes makes the box own the quantity, and it locks.
-    await user.clear(start());
-    await user.type(start(), '7');
+    await user.click(mode('Multiple machines'));
+    await user.type(prefix(), '41310306');
+    await user.type(start(), '1');
     await user.tab();
+    await user.type(end(), '10');
+    await user.tab();
+    expect(methods.getValues('quantity')).toBe(10);
+
+    await user.click(screen.getByRole('radio', { name: 'Unregistered' }));
+    expect(methods.getValues('registrationNumber')).toBe('');
+    await user.click(screen.getByRole('radio', { name: 'Registered' }));
+    expect(methods.getValues('registrationNumber')).toBe('41-310-306-0001-0010');
+
+    await user.clear(end());
+    await user.clear(start());
+    await user.clear(prefix());
+    expect(methods.getValues('registrationNumber')).toBe('11-0158/2563');
     expect(methods.getValues('quantity')).toBe(1);
-    expect(quantity()).toBeDisabled();
+  });
+
+  it('an untouched record shows no change in the Data Correction diff, and keeps no extra keys', async () => {
+    const { container } = render(
+      <Harness defaults={{ registrationNumber: '41-310-306-0001', quantity: 1 }} />,
+    );
+    await screen.findByLabelText(/Quantity/);
+    const before = { registrationStatus: true, registrationNumber: '41-310-306-0001', quantity: 1 };
+    expect(diffFormValues(before, methods.getValues())).toEqual([]);
+    expect(Object.keys(methods.getValues()).sort()).toEqual([
+      'quantity',
+      'registrationNumber',
+      'registrationStatus',
+    ]);
+    expect(container).toBeTruthy();
   });
 
   it('clicking the chosen type keeps it', async () => {
@@ -301,9 +321,6 @@ describe('a half-typed number', () => {
     const sent = onValid.mock.calls[0][0];
     expect(sent.registrationNumber).toBe('41-310-306-0001');
     expect(sent).not.toHaveProperty('registrationNumberPartial');
-    // The quantity-lock flag is set by now (the box owns the quantity), and is not submitted either.
-    expect(methods.getValues()).toHaveProperty('registrationNumberQuantityLocked', true);
-    expect(sent).not.toHaveProperty('registrationNumberQuantityLocked');
     expect(methods.getValues()).not.toHaveProperty('registrationNumberPartial');
   });
 
@@ -388,7 +405,7 @@ describe('the request title machine form', () => {
       const lock = list.find(f => f.name === 'numberOfMachine')?.disableWhen as ReturnType<
         typeof machineQuantityLocked
       >;
-      expect(lock.deps).toEqual(machineQuantityLocked().deps);
+      expect(lock.deps).toEqual(machineQuantityLocked('numberOfMachine').deps);
     }
   });
 });
@@ -398,19 +415,33 @@ describe('a registration box in a field array row', () => {
     machineInfoFields.find(f => f.name === 'registrationNumber')!,
     { type: 'number-input', label: 'Count', name: 'quantity' } as never,
   ];
+  const statusRowFields = [
+    machineInfoFields.find(f => f.name === 'registrationStatus')!,
+    ...rowFields,
+  ];
   const rows = [
     { registrationStatus: true, registrationNumber: 'AAA/1', quantity: 1 },
     { registrationStatus: true, registrationNumber: 'BBB/2', quantity: 2 },
   ];
   let arr: ReturnType<typeof useForm<{ titles: typeof rows }>>;
-  function ArrayHarness({ keyBy = 'id' }: { keyBy?: 'id' | 'index' }) {
+  function ArrayHarness({
+    keyBy = 'id',
+    withStatus = false,
+  }: {
+    keyBy?: 'id' | 'index';
+    withStatus?: boolean;
+  }) {
     arr = useForm({ defaultValues: { titles: rows } });
     const { fields, remove } = useFieldArray({ control: arr.control, name: 'titles' });
     return (
       <FormProvider methods={arr as never} schema={undefined as never} missingSummary={false}>
         {fields.map((f, i) => (
           <div key={keyBy === 'id' ? f.id : i}>
-            <FormFields fields={rowFields} namePrefix="titles" index={i} />
+            <FormFields
+              fields={withStatus ? statusRowFields : rowFields}
+              namePrefix="titles"
+              index={i}
+            />
           </div>
         ))}
         <button onClick={() => remove(0)}>remove first</button>
@@ -452,6 +483,28 @@ describe('a registration box in a field array row', () => {
       screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
     );
     expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
+    expect(arr.getValues('titles.0.quantity')).toBe(1);
+  });
+
+  it('a field-array row does the same through the status clamp and restore', async () => {
+    const { user } = render(<ArrayHarness keyBy="index" withStatus />);
+    await user.type(
+      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
+      '41310306',
+    );
+    await user.type(screen.getAllByRole('textbox', { name: 'Start number' })[0], '1');
+    await user.tab();
+    expect(arr.getValues('titles.0.quantity')).toBe(1);
+    await user.click(screen.getAllByRole('radio', { name: 'Unregistered' })[0]);
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('');
+    await user.click(screen.getAllByRole('radio', { name: 'Registered' })[0]);
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('41-310-306-0001');
+    await user.clear(screen.getAllByRole('textbox', { name: 'Start number' })[0]);
+    await user.clear(
+      screen.getAllByRole('textbox', { name: 'Registration number, first part' })[0],
+    );
+    // Back to the row's own stored text and quantity, not the typed number's.
+    expect(arr.getValues('titles.0.registrationNumber')).toBe('AAA/1');
     expect(arr.getValues('titles.0.quantity')).toBe(1);
   });
 });

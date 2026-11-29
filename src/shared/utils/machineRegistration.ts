@@ -64,17 +64,29 @@ export const isRangeOutOfOrder = (value: string | null | undefined): boolean => 
 export const digitsOnly = (raw: string, max: number) => raw.replace(/\D/g, '').slice(0, max);
 
 /**
- * `disableWhen` for the quantity field: locked while the registration box says it owns the quantity
- * (the `machineLockKey` flag: the box set the quantity from a typed number, or the stored quantity
- * is the count its number gives) and the machine is registered. A stored quantity that disagrees with
- * its number (older data) stays free to correct and is not frozen mid-typing when the digits happen
- * to match: the flag is decided when the number is typed or the record loads, not per keystroke.
+ * `disableWhen` for the quantity field (`quantityField`: `quantity`, or `numberOfMachine` on a
+ * request title): locked while a registered machine's number gives the count AND the quantity is
+ * that count (a single number is 1, a valid run is end - start + 1). A stored quantity that
+ * disagrees with its number (older data) stays free to correct, instead of being frozen at a wrong
+ * figure the locked box would skip validating. Unregistered, blank, a non-standard number or a run
+ * out of order leave it free to type.
  */
-export const machineQuantityLocked = (registrationField = 'registrationNumber'): ConditionFn =>
+export const machineQuantityLocked = (quantityField: string): ConditionFn =>
   Object.assign(
-    (values: Record<string, unknown>) =>
-      values.registrationStatus === true && values[machineLockKey(registrationField)] === true,
-    { deps: ['registrationStatus', machineLockKey(registrationField)] },
+    (values: Record<string, unknown>) => {
+      const count = countMachines(
+        typeof values.registrationNumber === 'string' ? values.registrationNumber : '',
+      );
+      const stored = values[quantityField];
+      return (
+        values.registrationStatus === true &&
+        count !== null &&
+        stored != null &&
+        stored !== '' &&
+        Number(stored) === count
+      );
+    },
+    { deps: ['registrationStatus', 'registrationNumber', quantityField] },
   );
 
 /**
@@ -83,6 +95,3 @@ export const machineQuantityLocked = (registrationField = 'registrationNumber'):
  * from what the form submits, so it never reaches an API.
  */
 export const machinePartialKey = (fieldName: string) => `${fieldName}Partial`;
-
-/** The form-only flag beside a registration number field: the box owns the quantity, so it is locked. Stripped like the partial flag. */
-export const machineLockKey = (fieldName: string) => `${fieldName}QuantityLocked`;

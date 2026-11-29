@@ -26,21 +26,22 @@ interface MachineRegistrationInputProps {
    */
   onQuantityChange?: (count: number | null) => void;
   /**
-   * The quantity field's current value. The box keeps the number and quantity it was handed when it
-   * mounted, when the value last changed from outside, or when the form was last reset
-   * (`resetEpoch`), as the ones to give back when the boxes are emptied.
+   * The quantity field's current value. A row of a field array has no default values to read by
+   * index (removing a row shifts them), so its box keeps the number and quantity it was handed when
+   * it mounted, when the form was last reset (`resetEpoch`), or when the row changed from outside
+   * (not for the status clamp-and-restore), as the ones to give back when the boxes are emptied.
    */
   quantity?: number | null;
   /** Counts up each time the form is reset: the baseline is taken again from the reset values. */
   resetEpoch?: number;
+  /**
+   * A plain field's baseline, read from the form's default values when the boxes are emptied: the
+   * value and quantity the form loaded or was last reset with. Without them the box keeps its own.
+   */
+  getBaseline?: () => string;
+  getBaselineQuantity?: () => number | null;
   /** Whether the boxes hold a half-typed number (the value is '' then). Told after every render. */
   onPartialChange?: (partial: boolean) => void;
-  /**
-   * Whether this box owns the quantity, so it is locked: the box set it from a typed number, or the
-   * stored quantity already is the count of the stored number. Decided when the number is typed or
-   * the record loads, never per keystroke in the quantity box. Told after every render.
-   */
-  onLockChange?: (locked: boolean) => void;
   disabled?: boolean;
   error?: string;
   label?: string;
@@ -72,8 +73,9 @@ const MachineRegistrationInput = ({
   onQuantityChange,
   quantity,
   resetEpoch = 0,
+  getBaseline,
+  getBaselineQuantity,
   onPartialChange,
-  onLockChange,
   disabled = false,
   error,
   label,
@@ -86,30 +88,33 @@ const MachineRegistrationInput = ({
   const [synced, setSynced] = useState(current);
   // Whether this box has set the quantity since the form loaded, and so has one to give back.
   const [setQuantity, setSetQuantity] = useState(false);
-  // What the boxes go back to when emptied: the value and quantity at mount, at the last change from
-  // outside (a reset, a row moving up after a removal), or at the last reset of the form.
+  // What a field-array row goes back to when emptied (a plain field reads the form's defaults).
   const takeBaseline = () => ({ text: current, quantity: quantity ?? null });
   const [baseline, setBaseline] = useState(takeBaseline);
-  // Whether the quantity agrees with the number: the lock is decided from this, not from each key.
-  const agrees = (b: { text: string; quantity: number | null }) => {
-    const n = countMachines(b.text);
-    return n !== null && b.quantity === n;
-  };
-  const [agreed, setAgreed] = useState(() => agrees(takeBaseline()));
   const [seenEpoch, setSeenEpoch] = useState(resetEpoch);
+  // True while the status has the box clamped to '' (disabled): its value is not the row's own.
+  const [clamped, setClamped] = useState(false);
   if (current !== synced || resetEpoch !== seenEpoch) {
-    const fresh = takeBaseline();
+    const external = current !== synced;
+    const reset = resetEpoch !== seenEpoch;
     setSynced(current);
     setSeenEpoch(resetEpoch);
-    if (current !== synced) setParts(toParts(current));
-    setSetQuantity(false);
-    setBaseline(fresh);
-    setAgreed(agrees(fresh));
+    if (external) setParts(toParts(current));
+    // The status clamping the box to '' (No) and restoring the value (Yes) is not the form changing
+    // the row: what the boxes go back to, and whether this box has set the quantity, stay as they were.
+    const clampStep =
+      external && !reset && ((disabled && current === '') || (clamped && !disabled));
+    if (clampStep) setClamped(disabled);
+    else {
+      setClamped(false);
+      setSetQuantity(false);
+      setBaseline(takeBaseline());
+    }
   }
 
   const update = (next: MachineRegistrationParts) => {
     const composed = composeMachineRegistration(next);
-    const written = composed || baseline.text;
+    const written = composed || (getBaseline ? getBaseline() : baseline.text);
     setParts(next);
     setSynced(written);
     onChange(written);
@@ -117,13 +122,9 @@ const MachineRegistrationInput = ({
     if (count !== null) {
       onQuantityChange?.(count);
       setSetQuantity(true);
-      setAgreed(true);
-    } else if (!composed) {
-      if (setQuantity) {
-        onQuantityChange?.(baseline.quantity);
-        setSetQuantity(false);
-      }
-      setAgreed(agrees(baseline));
+    } else if (!composed && setQuantity) {
+      onQuantityChange?.(getBaselineQuantity ? getBaselineQuantity() : baseline.quantity);
+      setSetQuantity(false);
     }
   };
   const setMode = (mode: 'single' | 'multiple') => {
@@ -133,16 +134,13 @@ const MachineRegistrationInput = ({
   const composed = composeMachineRegistration(parts);
   const partial = !composed && !!(parts.prefix || parts.start || parts.end);
   const count = countMachines(current);
-  const locked = agreed && count !== null;
-  useEffect(() => onLockChange?.(locked));
   // Every render, not on a change of `partial`: a form reset can drop the flag while the boxes
   // still hold their half-typed text, and the form has to hear it again.
   useEffect(() => onPartialChange?.(partial));
-  // A form that drops this box (the title's type changed) must not keep a refusal or a lock for it.
+  // A form that drops this box (the title's type changed) must not keep a refusal for it.
   useEffect(
     () => () => {
       onPartialChange?.(false);
-      onLockChange?.(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

@@ -2,11 +2,7 @@ import { z } from 'zod';
 import type { FormField, LocationSelectorField } from './types';
 import { evaluateConditions, getNestedValue } from './conditions';
 import { vmsg } from './validationMessage';
-import {
-  isRangeOutOfOrder,
-  machineLockKey,
-  machinePartialKey,
-} from '../../utils/machineRegistration';
+import { isRangeOutOfOrder, machinePartialKey } from '../../utils/machineRegistration';
 
 // =============================================================================
 // Types
@@ -283,10 +279,8 @@ function buildNestedShape(fields: FormField[]): Record<string, z.ZodTypeAny> {
     }
 
     // The half-typed flag has to be in the shape for the refinement to read it; the refinement removes it
-    if (field.type === 'text-input' && field.machineRegistration) {
+    if (field.type === 'text-input' && field.machineRegistration)
       tree[machinePartialKey(field.name)] = z.boolean().nullable().optional();
-      tree[machineLockKey(field.name)] = z.boolean().nullable().optional();
-    }
 
     if (segments.length === 1) {
       // Flat name — direct assignment
@@ -375,13 +369,11 @@ export function buildConditionalRefinement(
   if (conditionalFields.length === 0) return null;
 
   const flagKeys = fields.flatMap(f =>
-    f.type === 'text-input' && f.machineRegistration
-      ? [machinePartialKey(f.name), machineLockKey(f.name)]
-      : [],
+    f.type === 'text-input' && f.machineRegistration ? [machinePartialKey(f.name)] : [],
   );
 
   const check = (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
-    // The form-only half-typed flags (the quantity-lock flags are read by `disableWhen` below).
+    // The form-only half-typed flags.
     const partial = new Set<string>();
     for (const field of conditionalFields) {
       if (field.type !== 'text-input' || !field.machineRegistration) continue;

@@ -28,7 +28,7 @@ import FormSwitch from '../inputs/FormSwitch';
 import AppraisalSelector from '../inputs/AppraisalSelector';
 import LocationSelector from '../inputs/LocationSelector';
 import MachineRegistrationInput from '../inputs/MachineRegistrationInput';
-import { machineLockKey, machinePartialKey } from '../../utils/machineRegistration';
+import { machinePartialKey } from '../../utils/machineRegistration';
 
 import { FieldLabelContext, useFormReadOnly, useFormSchema } from './context';
 import { constraintsToInputProps, getFieldConstraints } from './utils';
@@ -971,6 +971,24 @@ function FieldRenderer({
               onBlur={fieldProps.onBlur}
               quantity={typeof quantityValue === 'number' ? quantityValue : null}
               resetEpoch={resetEpoch}
+              // A plain field gives back the form's default values (the value and quantity it
+              // loaded or was last reset with); a row of a field array has none to read by index.
+              getBaseline={
+                index === undefined
+                  ? () => String(getNestedValue(control._defaultValues, name) ?? '')
+                  : undefined
+              }
+              getBaselineQuantity={
+                index === undefined
+                  ? () => {
+                      const stored = getNestedValue(
+                        control._defaultValues,
+                        fullFieldName(quantityField, namePrefix, index),
+                      );
+                      return typeof stored === 'number' ? stored : null;
+                    }
+                  : undefined
+              }
               onQuantityChange={count =>
                 setValue(fullFieldName(quantityField, namePrefix, index), count, {
                   shouldDirty: true,
@@ -985,12 +1003,6 @@ function FieldRenderer({
                 else unregister(flag);
                 // An error already showing follows the number: it clears when the boxes are complete.
                 if (getFieldState(name).error) void trigger(name);
-              }}
-              onLockChange={locked => {
-                const flag = fullFieldName(machineLockKey(field.name), namePrefix, index);
-                if (!!getValues(flag) === locked) return;
-                if (locked) setValue(flag, true);
-                else unregister(flag);
               }}
               disabled={isDisabled}
               error={error?.message}
