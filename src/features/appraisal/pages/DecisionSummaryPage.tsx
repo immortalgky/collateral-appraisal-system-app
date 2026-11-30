@@ -18,7 +18,6 @@ import {
   useIsCiAppraisal,
 } from '@/features/appraisal/context/AppraisalContext';
 import { isTerminalStatus } from '@shared/config/navigationTypes';
-import { HistorySearchMapDrawer } from '@/features/common/historySearch/HistorySearchMapDrawer';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
@@ -550,7 +549,6 @@ const DecisionSummaryPage = () => {
   // sends nothing more (no second submit or save, no approval-list polling).
   const [isSubmitted, setIsSubmitted] = useState(false);
   const submitIconRef = useRef<HTMLSpanElement>(null);
-  const [isHistorySearchOpen, setIsHistorySearchOpen] = useState(false);
   const [isAssetSummaryOpen, setIsAssetSummaryOpen] = useState(false);
   const [failures, setFailures] = useState<StructuredValidationError[]>([]);
   const [warnings, setWarnings] = useState<StructuredWarning[]>([]);
@@ -1548,17 +1546,6 @@ const DecisionSummaryPage = () => {
                     {t('decisionSummaryPageExtra.cancelButton')}
                   </Button>
                   <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
-                  {/* History Search map icon — opens nearby appraisal/MC map */}
-                  <button
-                    type="button"
-                    onClick={() => setIsHistorySearchOpen(true)}
-                    title={t('decisionSummary.historySearchTitle')}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded text-(--palette-gray-500) hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors text-xs"
-                  >
-                    <Icon name="map-location-dot" style="solid" className="w-4 h-4" />
-                    <span className="hidden sm:inline">{t('decisionSummary.historySearch')}</span>
-                  </button>
-                  <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
                   {isDirty && (
                     <span
                       className="flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400"
@@ -1621,12 +1608,6 @@ const DecisionSummaryPage = () => {
           )}
         </form>
       </FormProvider>
-
-      {/* History Search map drawer */}
-      <HistorySearchMapDrawer
-        isOpen={isHistorySearchOpen}
-        onClose={() => setIsHistorySearchOpen(false)}
-      />
 
       {/* Asset Summary drawer */}
       <AssetSummaryDrawer

@@ -1,6 +1,7 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import Icon from '@shared/components/Icon';
 import { useSearchParams } from 'react-router-dom';
 import type {
   AppraisalPinDto,
@@ -22,6 +23,7 @@ import { buildPinIcon } from './icons';
 import type { AnyPin } from './types';
 import { isAppraisalPin } from './types';
 import { formValuesToParams, paramsToFormValues } from './urlState';
+import { resolvePeriod } from './utils';
 import { useAddressStore } from '@/shared/store';
 import { findAddressBySubDistrictCode, findProvinceNameByCode } from '@/shared/data/thaiAddresses';
 import { useGeolocation } from '@/shared/hooks/useGeolocation';
@@ -220,7 +222,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
       setMovedCenter(null);
 
       search({
-        period: values.period,
+        ...resolvePeriod(values),
         ...(hasCenter && {
           centerLat: lat,
           centerLon: lon,
@@ -242,7 +244,6 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
         ...(values.province && { province: values.province }),
         ...(values.valueFrom && { valueFrom: parseFloat(values.valueFrom) }),
         ...(values.valueTo && { valueTo: parseFloat(values.valueTo) }),
-        ...(values.dateFrom && { dateFrom: values.dateFrom }),
         ...(values.dateTo && { dateTo: values.dateTo }),
         pagination: { pageNumber: page, pageSize: PAGE_SIZE },
       });
@@ -266,7 +267,10 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
       fireSearch(values, 0);
       // Auto-close the popover on submit in standalone mode so the map is
       // immediately visible. User can reopen via the toggle button at any time.
-      if (mode === 'standalone') setSearchOpen(false);
+      if (mode === 'standalone') {
+        setSearchOpen(false);
+        setResultsOpen(true);
+      }
     },
     [fireSearch, mode],
   );
@@ -316,6 +320,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
     };
     fireSearch(newQuery, 0);
     setSearchOpen(false);
+    setResultsOpen(true);
   }, [movedCenter, lastQuery, fireSearch]);
 
   // ── "My location" ──────────────────────────────────────────────────────────
@@ -328,6 +333,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
         ({ ...ATTRIBUTE_DEFAULTS, ...buildFormDefaults(props) } as HistorySearchFormValues);
       fireSearch({ ...base, centerLat: String(coords.lat), centerLon: String(coords.lon) }, 0);
       setSearchOpen(false);
+      setResultsOpen(true);
     },
     [lastQuery, fireSearch, props],
   );
@@ -352,7 +358,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
       }
       // Period is mandatory → removing it resets to the default window.
       if (field === 'period') {
-        fireSearch({ ...lastQuery, period: 'Past3y' }, 0);
+        fireSearch({ ...lastQuery, period: 'Past3y', periodYears: '' }, 0);
         return;
       }
       const cleared: HistorySearchFormValues = {
@@ -468,16 +474,31 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
 
   // In mcOnly mode, suppress green pins the same way external users see them.
   const suppressAppraisalPins = isExternal || mcOnly;
-  const visibleAppraisalPins =
-    pinFilters.showCollateral && !suppressAppraisalPins ? (result?.appraisals.items ?? []) : [];
+  const visibleAppraisalPins = useMemo(
+    () =>
+      pinFilters.showCollateral && !suppressAppraisalPins ? (result?.appraisals.items ?? []) : [],
+    [pinFilters.showCollateral, suppressAppraisalPins, result],
+  );
   // An MC that belongs to THIS appraisal (an appraising/red pin) should not also
   // render as an existing/blue search-result pin — show it red only.
-  const appraisingMcIds = new Set((appraisingMcPins ?? []).map(p => p.marketComparableId));
-  const visibleMcPins = pinFilters.showMarketComparables
-    ? (result?.marketComparables.items ?? []).filter(
-        p => !appraisingMcIds.has(p.marketComparableId),
-      )
-    : [];
+  const appraisingMcIds = useMemo(
+    () => new Set((appraisingMcPins ?? []).map(p => p.marketComparableId)),
+    [appraisingMcPins],
+  );
+  const visibleMcPins = useMemo(() => {
+    if (!pinFilters.showMarketComparables) return [];
+    return (result?.marketComparables.items ?? []).filter(
+      p => !appraisingMcIds.has(p.marketComparableId),
+    );
+  }, [pinFilters.showMarketComparables, appraisingMcIds, result]);
+
+  const [renderedResult, setRenderedResult] = useState(result);
+  const resultRef = useRef(result);
+  useEffect(() => {
+    resultRef.current = result;
+  }, [result]);
+  const handleMarkersRendered = useCallback(() => setRenderedResult(resultRef.current), []);
+  const isMapLoading = isPending || (!!mapInstance && !!result && renderedResult !== result);
 
   // Radius (km) shown by the on-map slider and drawn as the circle. `sliderRadiusKm`
   // is the numeric truth (drives the circle + search); `radiusText` mirrors it for
@@ -551,7 +572,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
       // Dropdowns/comboboxes that render their menu in a Headless UI portal at
       // document.body (building-type MultiSelectDropdown) — clicking an option must NOT
       // be treated as an outside click.
-      if (target.closest('[data-headlessui-portal]')) return;
+      if (target.closest('[data-headlessui-portal], [data-floating-ui-portal]')) return;
       if (searchOpen && searchPopoverRef.current && !searchPopoverRef.current.contains(target)) {
         setSearchOpen(false);
       }
@@ -593,7 +614,21 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
             appraisingMcPins={appraisingMcPins}
             cluster={mode === 'standalone'}
             onMapReady={setMapInstance}
+            onMarkersRendered={handleMarkersRendered}
           />
+
+          {isMapLoading && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-(--palette-surface)/40"
+            >
+              <div className="flex items-center gap-2 rounded-full border border-(--palette-line) bg-(--palette-surface) px-4 py-2 text-sm font-medium text-(--palette-ink) shadow-md">
+                <Icon style="solid" name="spinner" className="animate-spin text-primary-700" />
+                {t('map.loading')}
+              </div>
+            </div>
+          )}
 
           {/* Bottom-left control cluster: satellite⇄map toggle + "My location"
               button (recenters + searches near the user's current position;
@@ -810,6 +845,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
                 data-popover-toggle
                 onClick={() => {
                   // One popover at a time: the search form needs the row's width
+                  if (!searchOpen) setResultsOpen(false);
                   setSearchOpen(o => !o);
                   setPinLayersOpen(false);
                 }}
@@ -857,10 +893,14 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
                 {t('pinFilter.title')}
               </button>
               {/* Reopen results toggle — only shown when results exist, panel is closed, and no pin is selected */}
-              {!resultsOpen && !selectedPin && (result || isPending || isError) && (
+              {(!resultsOpen || searchOpen) && !selectedPin && (result || isPending || isError) && (
                 <button
                   type="button"
-                  onClick={() => setResultsOpen(true)}
+                  data-popover-toggle
+                  onClick={() => {
+                    setResultsOpen(true);
+                    setSearchOpen(false);
+                  }}
                   className="flex items-center gap-2 px-3 py-2 rounded-md shadow-md text-xs font-medium transition-colors bg-white text-gray-700 hover:bg-gray-50"
                   title={t('resultsList.title')}
                 >
@@ -953,8 +993,8 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
             })()}
 
           {/* Results overlay — floats over the (full-width) map on the right.
-              Hidden while a pin detail is open or the user has closed it. */}
-          {!selectedPin && resultsOpen && (result || isPending || isError) && (
+              Hidden while a pin detail is open, the search panel is open, or the user has closed it. */}
+          {!selectedPin && resultsOpen && !searchOpen && (result || isPending || isError) && (
             <div className="absolute top-3 right-3 bottom-3 z-20 w-[680px] max-w-[calc(100vw-2rem)] bg-(--palette-surface) rounded-lg shadow-xl border border-(--palette-line) flex flex-col overflow-hidden">
               {/* Overlay header: counts + close button */}
               <div className="shrink-0 flex items-center justify-between px-3 py-2 border-b border-(--palette-line) bg-(--palette-surface-2)">
