@@ -476,7 +476,36 @@
       "computedHint": "= ผลรวม FMV ทุกเครื่อง",
       "remarkTitle": "หมายเหตุ",
       "baht": "บาท"
-    }
+    },
+    "table": {
+      "no": "ลำดับ",
+      "machineryName": "ชื่อเครื่องจักร",
+      "qty": "จำนวน",
+      "machineryInformation": "ข้อมูลเครื่องจักร",
+      "registrationNumber": "หมายเลขทะเบียน",
+      "countryOfManufacturer": "ประเทศผู้ผลิต",
+      "conditionUse": "สภาพการใช้งาน",
+      "year": "ปีที่ผลิต",
+      "rcnSub": "ต้นทุนทดแทนใหม่ (บาท)",
+      "lifeSpanSub": "อายุใช้งานทางกายภาพ (ปี)",
+      "durationSub": "อายุผ่านงานจริง (ปี)",
+      "residualSub": "อายุคงเหลือ (ปี)",
+      "depreciation": "ค่าเสื่อมราคา",
+      "conditionSub": "ปัจจัยทางสภาพ",
+      "physicalSub": "การเสื่อมราคาทางกายภาพ",
+      "functionalSub": "การเสื่อมราคาทางประโยชน์ใช้สอย",
+      "economicSub": "การเสื่อมราคาทางเศรษฐกิจ / ปัจจัยภายนอก",
+      "fmvSub": "มูลค่าตลาด (บาท)",
+      "marketDemand": "ความต้องการตลาด",
+      "marketDemandSub": "ใช้งานได้ / ใช้งานไม่ได้",
+      "demandYes": "มี",
+      "demandNo": "ไม่มี",
+      "notes": "หมายเหตุ",
+      "total": "รวม",
+      "noData": "ไม่มีข้อมูล"
+    },
+    "insuranceValue": "ทุนประกันภัย",
+    "insuranceValueSub": "ว่าง = ใช้ FMV (บาท)"
   },
   "costBuilding": {
     "title": "ต้นทุนอาคาร",

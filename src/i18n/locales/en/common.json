@@ -199,7 +199,9 @@
     "dateTooSoon": "Must select a date at least {{days}} day(s) in the future",
     "maxBelowMin": "Max must be at least the min",
     "invalidEmailList": "Must contain valid email address(es)",
-    "recipientRequired": "At least one recipient (To, Cc, or Bcc) is required"
+    "recipientRequired": "At least one recipient (To, Cc, or Bcc) is required",
+    "machineRangeOrder": "The end number must be greater than the start number",
+    "machineIncomplete": "Complete the registration number"
   },
   "hint": {
     "scrollWithArrowKeys": "Scroll table with arrow keys"
@@ -346,5 +348,14 @@
     "cm": "cm",
     "be": "B.E.",
     "machine": "units"
+  },
+  "machineRegistration": {
+    "type": "Registration type",
+    "single": "Single machine",
+    "multiple": "Multiple machines",
+    "prefix": "Registration number, first part",
+    "start": "Start number",
+    "end": "End number",
+    "count": "Registered: {{n}} machine(s)"
   }
 }

@@ -476,7 +476,36 @@
       "computedHint": "= Sum of FMV of all machines",
       "remarkTitle": "Remark",
       "baht": "Baht"
-    }
+    },
+    "table": {
+      "no": "No.",
+      "machineryName": "Machinery Name",
+      "qty": "Qty",
+      "machineryInformation": "Machinery Information",
+      "registrationNumber": "Registration No.",
+      "countryOfManufacturer": "Country of Manufacturer",
+      "conditionUse": "Condition Use",
+      "year": "Year",
+      "rcnSub": "Replacement Cost (Baht)",
+      "lifeSpanSub": "Life Span",
+      "durationSub": "Duration in Use",
+      "residualSub": "Residual Life",
+      "depreciation": "Depreciation",
+      "conditionSub": "Condition",
+      "physicalSub": "Physical",
+      "functionalSub": "Functional",
+      "economicSub": "Economic",
+      "fmvSub": "Fair Market Value (Baht)",
+      "marketDemand": "Market Demand",
+      "marketDemandSub": "Available / Used",
+      "demandYes": "Available",
+      "demandNo": "Not available",
+      "notes": "Notes",
+      "total": "Total",
+      "noData": "No data."
+    },
+    "insuranceValue": "Insurance Value",
+    "insuranceValueSub": "Blank = FMV (Baht)"
   },
   "costBuilding": {
     "title": "Cost Building",

@@ -13,6 +13,7 @@ import {
 } from '@/shared/constants/titleTypes';
 import { requiredUnlessDevelopmentOnly } from '../utils/developmentOnlyBuilding';
 import { obligationFields } from './obligationFields';
+import { machineQuantityLocked } from '@/shared/utils/machineRegistration';
 
 // Re-exported so the Data Correction labels (read from every export of this file) include them.
 export { obligationFields };
@@ -2848,6 +2849,8 @@ export const machineInfoFields: FormField[] = [
     wrapperClassName: 'col-span-6',
     decimalPlaces: 0,
     maxIntegerDigits: 6,
+    // The registration number below it sets the count (one number, or a run) while it gives one.
+    disableWhen: machineQuantityLocked('quantity'),
   },
 
   // ── Where it came from ──────────────────────────────────────────────────
@@ -2926,6 +2929,10 @@ export const machineInfoFields: FormField[] = [
     name: 'registrationNumber',
     wrapperClassName: 'col-span-6',
     maxLength: 50,
+    // Boxes for a single machine or a run; sets and locks `quantity`. A stored number in any other
+    // shape opens with empty boxes, shows as text in the summary line under them, and saves
+    // unchanged until a complete number is typed over it.
+    machineRegistration: { quantityField: 'quantity' },
     // An unregistered machine has no registration number, so the field empties as well as greying
     // out. Without this the old number stayed in the box — and went on printing as
     // "ทะเบียนเลขที่ …" against a machine the report has just called unregistered.
@@ -4127,6 +4134,42 @@ export const machinerySummaryGeneralFields: FormField[] = [
   },
 
   {
+    // Chips; "Other" (99) is typed inside its own chip, paired with `marketDemandLevelOther` below
+    // (FormFields.pairOthers). Labels are translated by MachinerySummaryTab. Hidden = '' (not null):
+    // the PUT patches non-null fields only, so '' is what actually clears the saved value, and the
+    // book prints whatever stays.
+    type: 'radio-group',
+    label: 'Market Demand Level',
+    name: 'marketDemandLevel',
+    orientation: 'horizontal',
+    variant: 'button',
+    options: [
+      { value: '01', label: 'High' },
+      { value: '02', label: 'Medium' },
+      { value: '03', label: 'Low' },
+      { value: '99', label: 'Other' },
+    ],
+    wrapperClassName: 'col-span-12',
+    showWhen: { field: 'marketDemandAvailable', is: true },
+    requiredWhen: { field: 'marketDemandAvailable', is: true },
+    hiddenValue: '',
+  },
+
+  {
+    type: 'text-input',
+    label: 'Other',
+    name: 'marketDemandLevelOther',
+    wrapperClassName: 'col-span-12',
+    maxLength: 100,
+    // Not whitespace-only: '   ' would pass requiredWhen and print as a blank in the book. '' stays valid.
+    formatPattern: '^(?!\\s+$)',
+    showCharCount: false,
+    showWhen: { field: 'marketDemandLevel', is: '99' },
+    requiredWhen: { field: 'marketDemandLevel', is: '99' },
+    hiddenValue: '',
+  },
+
+  {
     // FSD = MAX (no cap) — no `maxLength` here, so Textarea's own 4000-character default
     // applies. That makes this the roomiest box on the tab, and it is sized to match.
     // `!` beats Textarea's own min-h utility.
@@ -4231,12 +4274,11 @@ export const allMachinerySummaryFields: FormField[] = [
 ];
 
 /**
- * Machinery Book Section 1 (วัตถุประสงค์และที่ตั้งเครื่องจักร) — three free-text intro fields,
- * distinct from Section 3.1/3.3 above. Labels here are placeholders for schema-building only
- * (buildFormSchema doesn't use `label` for validation) — MachineryBookSection1Tab.tsx renders
- * translated labels via `t('machineryBookSection1.fields.<name>')` instead.
+ * Report intro (วัตถุประสงค์) — three free-text fields, for every appraisal type. Labels here are
+ * placeholders for schema-building only (buildFormSchema doesn't use `label` for validation) —
+ * ReportIntroTab.tsx renders translated labels via `t('reportIntro.fields.<name>')` instead.
  */
-export const machineryBookSection1Fields: FormField[] = [
+export const reportIntroFields: FormField[] = [
   {
     type: 'textarea',
     label: 'Assignment',

@@ -93,7 +93,9 @@ const Textarea = ({
         disabled={isDisabled}
         maxLength={maxLength}
         rows={maxLength >= LONG_TEXT_MAX_LENGTH ? LONG_TEXT_ROWS : undefined}
-        value={value}
+        // null is a legitimate form value ("never saved"), but React reads it as uncontrolled and warns;
+        // an empty string is the controlled way to say the same. undefined stays: a register()ed box has no value.
+        value={value === null ? '' : value}
         onInput={e => {
           setTypedLength(e.currentTarget.value.length);
           onInput?.(e);

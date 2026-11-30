@@ -1,9 +1,7 @@
 import { create } from 'zustand';
-import {
-  downloadReportJobPdf,
-  enqueueReportJob,
-  getReportJob,
-} from '@features/reportGeneration/api/reports';
+import { enqueueReportJob, getReportJob } from '@features/reportGeneration/api/reports';
+import axiosInstance from '@shared/api/axiosInstance';
+import { API_URL } from '@/config';
 
 const REPORT_TYPE_KEY = 'appraisal-book';
 const POLL_INTERVAL_MS = 2500;
@@ -12,8 +10,8 @@ export type ReportPreviewStatus = 'idle' | 'generating' | 'ready' | 'error';
 
 export interface ReportPreviewEntry {
   status: ReportPreviewStatus;
-  /** Object URL of the rendered PDF blob when status === 'ready'. */
-  objectUrl: string | null;
+  /** API URL the iframe loads the rendered PDF from (Content-Disposition: inline) when status === 'ready'. */
+  pdfUrl: string | null;
 }
 
 // Per-appraisal poll timers, module-level so they survive component unmounts — the render keeps
@@ -26,7 +24,7 @@ interface ReportPreviewStore {
   previews: Map<string, ReportPreviewEntry>;
   /**
    * Fire-and-forget generation of the appraisal-book preview via the ASYNC report job
-   * (enqueue → poll → download). The Hangfire job renders in the background with no HTTP timeout;
+   * (enqueue → poll → point the iframe at the download URL). The Hangfire job renders in the background with no HTTP timeout;
    * the poll loop lives here in the store module (not in any component), so the render is tracked
    * to completion and the result lands here even if the user navigates away and back.
    * (This uses the standard job path, so the completion bell notification still fires — accepted.)
@@ -54,17 +52,24 @@ export const useReportPreviewStore = create<ReportPreviewStore>((set, get) => {
         const job = await getReportJob(jobId);
         if (job.status === 'Completed') {
           pollTimers.delete(appraisalId);
-          const blob = await downloadReportJobPdf(jobId);
-          setStatus(appraisalId, { status: 'ready', objectUrl: URL.createObjectURL(blob) });
+          // The file name rides in the URL path: Chromium's PDF viewer names the tab and the saved
+          // file after the last path segment, ignoring Content-Disposition.
+          const fileName = encodeURIComponent(job.fileName || 'appraisal-book.pdf');
+          const path = `/reports/jobs/${jobId}/download/${fileName}?inline=true`;
+          const pdfUrl = `${API_URL.replace(/\/+$/, '')}${path}`;
+          // An iframe can't report a failed load, so probe once (1 byte) to keep the error + Retry UI.
+          // The probe takes the relative path: axiosInstance prepends its own baseURL.
+          await axiosInstance.get(path, { headers: { Range: 'bytes=0-0' }, responseType: 'blob' });
+          setStatus(appraisalId, { status: 'ready', pdfUrl });
         } else if (job.status === 'Failed') {
           pollTimers.delete(appraisalId);
-          setStatus(appraisalId, { status: 'error', objectUrl: null });
+          setStatus(appraisalId, { status: 'error', pdfUrl: null });
         } else {
           poll(appraisalId, jobId); // still Pending/Running — keep polling
         }
       } catch {
         pollTimers.delete(appraisalId);
-        setStatus(appraisalId, { status: 'error', objectUrl: null });
+        setStatus(appraisalId, { status: 'error', pdfUrl: null });
       }
     }, POLL_INTERVAL_MS);
     pollTimers.set(appraisalId, timer);
@@ -78,23 +83,21 @@ export const useReportPreviewStore = create<ReportPreviewStore>((set, get) => {
       // Don't launch a second render while one is already in flight for this appraisal.
       if (get().previews.get(appraisalId)?.status === 'generating') return;
 
-      // Cancel any stale poll and revoke the previous PDF before regenerating.
+      // Cancel any stale poll before regenerating.
       const existingTimer = pollTimers.get(appraisalId);
       if (existingTimer) {
         clearTimeout(existingTimer);
         pollTimers.delete(appraisalId);
       }
-      const prevUrl = get().previews.get(appraisalId)?.objectUrl;
-      if (prevUrl) URL.revokeObjectURL(prevUrl);
 
-      setStatus(appraisalId, { status: 'generating', objectUrl: null });
+      setStatus(appraisalId, { status: 'generating', pdfUrl: null });
 
       void (async () => {
         try {
           const { jobId } = await enqueueReportJob(REPORT_TYPE_KEY, appraisalId);
           poll(appraisalId, jobId);
         } catch {
-          setStatus(appraisalId, { status: 'error', objectUrl: null });
+          setStatus(appraisalId, { status: 'error', pdfUrl: null });
         }
       })();
     },

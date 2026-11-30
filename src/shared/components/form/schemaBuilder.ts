@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { FormField, LocationSelectorField } from './types';
 import { evaluateConditions, getNestedValue } from './conditions';
 import { vmsg } from './validationMessage';
+import { isRangeOutOfOrder, machinePartialKey } from '../../utils/machineRegistration';
 
 // =============================================================================
 // Types
@@ -61,7 +62,10 @@ function buildZodTypeForField(field: FormField): z.ZodTypeAny {
           field.formatPatternMessage ?? vmsg('invalidFormat'),
         );
       }
-      schema = s;
+      // Only the order of a run is checked: the older formats stored before the boxes must still save.
+      schema = field.machineRegistration
+        ? s.refine(v => !isRangeOutOfOrder(v), vmsg('machineRangeOrder'))
+        : s;
       break;
     }
 
@@ -201,7 +205,7 @@ function buildZodTypeForField(field: FormField): z.ZodTypeAny {
       const elementShape = buildNestedShape(field.fields);
 
       // Attach element-level superRefine if any children have conditions
-      const elementRefinement = buildConditionalRefinement(field.fields);
+      const elementRefinement = buildConditionalRefinement(field.fields, { stripFlags: true });
       let elementSchema: z.ZodTypeAny = elementRefinement
         ? z.object(elementShape).superRefine(elementRefinement)
         : z.object(elementShape);
@@ -273,6 +277,10 @@ function buildNestedShape(fields: FormField[]): Record<string, z.ZodTypeAny> {
       if (loc.postcodeField) tree[loc.postcodeField] = optionalString;
       if (loc.subDistrictNameField) tree[loc.subDistrictNameField] = optionalString;
     }
+
+    // The half-typed flag has to be in the shape for the refinement to read it; the refinement removes it
+    if (field.type === 'text-input' && field.machineRegistration)
+      tree[machinePartialKey(field.name)] = z.boolean().nullable().optional();
 
     if (segments.length === 1) {
       // Flat name — direct assignment
@@ -349,12 +357,29 @@ function deepMergeShapes(
  * disabled state, and required state at validation time — mirroring the
  * same logic used by useFieldState in the UI.
  */
-export function buildConditionalRefinement(fields: FormField[]) {
-  const conditionalFields = fields.filter(f => hasConditions(f));
+export function buildConditionalRefinement(
+  fields: FormField[],
+  /** A schema passes true: the value it returns is what gets submitted, so form-only flags leave it. */
+  { stripFlags = false }: { stripFlags?: boolean } = {},
+) {
+  const conditionalFields = fields.filter(
+    f => hasConditions(f) || (f.type === 'text-input' && f.machineRegistration),
+  );
 
   if (conditionalFields.length === 0) return null;
 
-  return (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+  const flagKeys = fields.flatMap(f =>
+    f.type === 'text-input' && f.machineRegistration ? [machinePartialKey(f.name)] : [],
+  );
+
+  const check = (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+    // The form-only half-typed flags.
+    const partial = new Set<string>();
+    for (const field of conditionalFields) {
+      if (field.type !== 'text-input' || !field.machineRegistration) continue;
+      if (data[machinePartialKey(field.name)] === true) partial.add(field.name);
+    }
+
     for (const field of conditionalFields) {
       // 1. Evaluate visibility (same logic as useFieldState)
       let isVisible = true;
@@ -375,6 +400,17 @@ export function buildConditionalRefinement(fields: FormField[]) {
       // 3. Skip validation for hidden or disabled fields
       if (!isVisible || isDisabled) continue;
 
+      // A half-typed registration number is refused, not saved as blank. An empty one is left to
+      // `required`; an older format never sets the flag.
+      if (field.type === 'text-input' && field.machineRegistration && partial.has(field.name)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: field.name.split('.'),
+          message: vmsg('machineIncomplete'),
+        });
+        continue;
+      }
+
       // 4. Evaluate conditional required
       let isRequired = field.required ?? false;
       if (field.requiredWhen) {
@@ -394,6 +430,14 @@ export function buildConditionalRefinement(fields: FormField[]) {
         }
       }
     }
+  };
+
+  // A schema then drops the form-only flags from the parsed object, which is the value the form
+  // submits (a flag must never reach an API). It is a new object per parse. A caller that runs this
+  // on the live form values keeps them: it must not delete from those.
+  return (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+    check(data, ctx);
+    if (stripFlags) for (const key of flagKeys) delete data[key];
   };
 }
 
@@ -467,7 +511,7 @@ export function buildFormSchema(
   const merged = baseSchema ? mergeSchemas(baseSchema, fieldObj, options) : fieldObj;
 
   // 3. Attach conditional refinement if needed
-  const refinement = buildConditionalRefinement(fields);
+  const refinement = buildConditionalRefinement(fields, { stripFlags: true });
   if (refinement) {
     return merged.superRefine(refinement);
   }

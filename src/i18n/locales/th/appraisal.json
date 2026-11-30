@@ -864,7 +864,7 @@
       "forceSellingPrice": "ราคาขายบังคับ",
       "forceSellingPriceHint": "ของราคาประเมิน",
       "buildingInsurance": "ประกันสิ่งปลูกสร้าง",
-      "buildingInsuranceHint": "เฉพาะสิ่งปลูกสร้าง — ไม่รวมที่ดิน",
+      "machineryInsuranceValue": "ทุนประกันภัยเครื่องจักร",
       "decisionApproach": "วิธีการตัดสินใจ",
       "priceVerification": "การตรวจสอบราคา",
       "priceVerificationOptions": ["ยังไม่ตรวจสอบ", "ตรวจสอบแล้ว"],
@@ -1048,8 +1048,15 @@
       "saveDraft": "บันทึกร่าง",
       "saved": "บันทึกสรุปเครื่องจักรแล้ว",
       "saveFailed": "บันทึกสรุปเครื่องจักรไม่สำเร็จ",
+      "resetToTemplate": "ใช้ข้อความตั้งต้น",
+      "marketDemandLevels": {
+        "01": "สูง",
+        "02": "ปานกลาง",
+        "03": "ต่ำ",
+        "99": "อื่นๆ"
+      },
       "fields": {
-        "inIndustrial": "อยู่ในนิคมอุตสาหกรรม",
+        "inIndustrial": "ใช้ในอุตสาหกรรม",
         "surveyedNumber": "จำนวนที่สำรวจ (เครื่อง)",
         "appraisalNumber": "จำนวนที่ประเมิน (เครื่อง)",
         "installedAndUseCount": "ติดตั้งและใช้งานแล้ว",
@@ -1061,6 +1068,8 @@
         "performance": "ประสิทธิภาพการใช้งาน",
         "marketDemandAvailable": "มีความต้องการของตลาด",
         "marketDemand": "ความต้องการของตลาด",
+        "marketDemandLevel": "ระดับความต้องการของตลาด",
+        "marketDemandLevelOther": "อื่นๆ",
         "proprietor": "ผู้ถือกรรมสิทธิ์",
         "owner": "ผู้ครอบครองเครื่องจักร",
         "machineAddress": "ที่ตั้งเครื่องจักร",
@@ -2160,7 +2169,7 @@
       "appraisalBookBuilder": "จัดทำเล่มรายงานการประเมิน",
       "appendix": "ภาคผนวก",
       "machinerySummary": "สรุปเครื่องจักร",
-      "machineryBookSection1": "วัตถุประสงค์และที่ตั้งเครื่องจักร"
+      "reportIntro": "วัตถุประสงค์"
     },
     "appendixChooser": {
       "title": "เลือกประเภทภาคผนวก",
@@ -2186,13 +2195,14 @@
       "confirm": "ลบ"
     }
   },
-  "machineryBookSection1": {
-    "title": "วัตถุประสงค์และที่ตั้งเครื่องจักร",
-    "subtitle": "ข้อมูลสำหรับเล่มรายงานการประเมินเครื่องจักร ส่วนที่ 1",
+  "reportIntro": {
+    "title": "วัตถุประสงค์",
+    "subtitle": "ข้อมูลสำหรับหน้าวัตถุประสงค์ของเล่มรายงานการประเมิน",
     "save": "บันทึก",
-    "saved": "บันทึกข้อมูลส่วนที่ 1 แล้ว",
-    "saveFailed": "ไม่สามารถบันทึกข้อมูลส่วนที่ 1 ได้",
-    "loadFailed": "ไม่สามารถโหลดข้อมูลส่วนที่ 1 ได้",
+    "saved": "บันทึกหน้าวัตถุประสงค์แล้ว",
+    "saveFailed": "ไม่สามารถบันทึกหน้าวัตถุประสงค์ได้",
+    "loadFailed": "ไม่สามารถโหลดหน้าวัตถุประสงค์ได้",
+    "resetToTemplate": "ใช้ข้อความตั้งต้น",
     "fields": {
       "assignment": "การมอบหมาย",
       "valuationPurpose": "วัตถุประสงค์ในการประเมินมูลค่าทรัพย์สิน",

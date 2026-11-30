@@ -42,6 +42,8 @@ interface FormFieldShellProps {
   required?: boolean;
   /** Beside the label, outside it (the "?" help button). */
   addon?: ReactNode;
+  /** An action on the label row: right-aligned in Standard, under the label in Compact. */
+  action?: ReactNode;
   /** The field's own classes; in Compact its `col-span-*` is replaced by the pair's. */
   wrapperClassName?: string;
   /** Compact: take a whole row (chip groups, textareas, several inputs), not half of one. */
@@ -74,6 +76,7 @@ export function FormFieldShell({
   labelId,
   required,
   addon,
+  action,
   wrapperClassName = '',
   full: fullPair,
   tall,
@@ -142,7 +145,10 @@ export function FormFieldShell({
         )}
       >
         {head && (
-          <div className={clsx('flex items-center gap-1.5', read ? 'mb-px' : 'mb-1')}>{head}</div>
+          <div className={clsx('flex items-center gap-1.5', read ? 'mb-px' : 'mb-1')}>
+            {head}
+            {action && <span className="ml-auto">{action}</span>}
+          </div>
         )}
         {labelled}
       </div>
@@ -166,7 +172,14 @@ export function FormFieldShell({
     >
       {head && (
         <div className={clsx(COMPACT.label, tall || chips ? COMPACT.labelTop : COMPACT.labelMid)}>
-          {head}
+          {action ? (
+            <div className="flex min-w-0 flex-col items-start gap-1">
+              <div className="flex gap-1.5">{head}</div>
+              {action}
+            </div>
+          ) : (
+            head
+          )}
         </div>
       )}
       <div

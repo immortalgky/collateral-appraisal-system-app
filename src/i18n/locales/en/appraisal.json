@@ -864,7 +864,7 @@
       "forceSellingPrice": "Force Selling Price",
       "forceSellingPriceHint": "of appraisal price",
       "buildingInsurance": "Building Insurance",
-      "buildingInsuranceHint": "buildings only — excludes land",
+      "machineryInsuranceValue": "Machinery Insurance Value",
       "decisionApproach": "Decision Approach",
       "priceVerification": "Price Verification",
       "priceVerificationOptions": ["Not Verified", "Verified"],
@@ -1048,8 +1048,15 @@
       "saveDraft": "Save Draft",
       "saved": "Machinery summary saved",
       "saveFailed": "Failed to save machinery summary",
+      "resetToTemplate": "Reset to template",
+      "marketDemandLevels": {
+        "01": "High",
+        "02": "Medium",
+        "03": "Low",
+        "99": "Other"
+      },
       "fields": {
-        "inIndustrial": "In Industrial Estate",
+        "inIndustrial": "Industry",
         "surveyedNumber": "Surveyed (no. of machines)",
         "appraisalNumber": "Appraised (no. of machines)",
         "installedAndUseCount": "Installed & In Use",
@@ -1061,6 +1068,8 @@
         "performance": "Performance",
         "marketDemandAvailable": "Market Demand Available",
         "marketDemand": "Market Demand",
+        "marketDemandLevel": "Market Demand Level",
+        "marketDemandLevelOther": "Other",
         "proprietor": "Proprietor",
         "owner": "Owner",
         "machineAddress": "Machine Address",
@@ -2160,7 +2169,7 @@
       "appraisalBookBuilder": "Appraisal Book Builder",
       "appendix": "Appendix",
       "machinerySummary": "Machinery Summary",
-      "machineryBookSection1": "Machinery Book — Purpose & Location"
+      "reportIntro": "Purpose"
     },
     "appendixChooser": {
       "title": "Select Appendix Type",
@@ -2186,13 +2195,14 @@
       "confirm": "Remove"
     }
   },
-  "machineryBookSection1": {
-    "title": "Machinery Book — Purpose & Location",
-    "subtitle": "Report-only fields for Section 1 of the machinery appraisal book",
+  "reportIntro": {
+    "title": "Purpose",
+    "subtitle": "Report-only fields for the purpose page of the appraisal book",
     "save": "Save",
-    "saved": "Machinery book section saved",
-    "saveFailed": "Failed to save machinery book section",
-    "loadFailed": "Failed to load machinery book section",
+    "saved": "Purpose page saved",
+    "saveFailed": "Failed to save purpose page",
+    "loadFailed": "Failed to load purpose page",
+    "resetToTemplate": "Reset to template",
     "fields": {
       "assignment": "Assignment",
       "valuationPurpose": "Purpose of Valuation",
