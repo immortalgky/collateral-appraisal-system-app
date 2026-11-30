@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { machineQuantityLocked } from '@/shared/utils/machineRegistration';
 import type {
   FieldArrayField,
   FieldConditions,
@@ -978,6 +979,8 @@ export function makeTitleMachineFields(t: TFunction<'request'>): FormField[] {
       requiredWhen: { field: 'collateralType', is: '11' },
       decimalPlaces: 0,
       maxIntegerDigits: 5,
+      // The registration number sets the count (one number, or a run) while it gives one.
+      disableWhen: machineQuantityLocked('numberOfMachine'),
     },
     {
       type: 'dropdown',
@@ -1013,7 +1016,7 @@ export function makeTitleMachineFields(t: TFunction<'request'>): FormField[] {
       type: 'text-input',
       label: t('fields.registrationNo'),
       name: 'registrationNumber',
-      wrapperClassName: 'col-span-3',
+      wrapperClassName: 'col-span-6',
       requiredWhen: {
         conditions: [
           { field: 'installationStatus', is: '1' },
@@ -1022,6 +1025,10 @@ export function makeTitleMachineFields(t: TFunction<'request'>): FormField[] {
         match: 'all',
       },
       maxLength: 50,
+      machineRegistration: { quantityField: 'numberOfMachine' },
+      // Same as the appraisal form: an unregistered machine has no number.
+      disableWhen: { field: 'registrationStatus', is: false },
+      disabledValue: '',
     },
   ];
 }
@@ -1649,7 +1656,7 @@ export const titleMachineFields: FormField[] = [
     type: 'text-input',
     label: _st('Registration No'),
     name: 'registrationNumber',
-    wrapperClassName: 'col-span-3',
+    wrapperClassName: 'col-span-6',
     requiredWhen: {
       conditions: [
         { field: 'installationStatus', is: '1' },
@@ -1658,6 +1665,9 @@ export const titleMachineFields: FormField[] = [
       match: 'all',
     },
     maxLength: 50,
+    machineRegistration: { quantityField: 'numberOfMachine' },
+    disableWhen: { field: 'registrationStatus', is: false },
+    disabledValue: '',
   },
   {
     type: 'text-input',
@@ -1677,6 +1687,7 @@ export const titleMachineFields: FormField[] = [
     requiredWhen: { field: 'collateralType', is: '11' },
     decimalPlaces: 0,
     maxIntegerDigits: 5,
+    disableWhen: machineQuantityLocked('numberOfMachine'),
   },
 ];
 

@@ -11,5 +11,6 @@ export * from './photo';
 export * from './gallery';
 export * from './lawAndRegulation';
 export * from './machinerySummary';
+export * from './reportIntro';
 export * from './decisionSummary';
 export * from './workflow';

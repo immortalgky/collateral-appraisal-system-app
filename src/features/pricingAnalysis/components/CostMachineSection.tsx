@@ -1,8 +1,13 @@
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { isMachineRowLocked, NOT_FOUND_CONDITION_CODE } from '../schemas/costMachineForm';
+import {
+  isMachineRowLocked,
+  NOT_FOUND_CONDITION_CODE,
+  rowInsuranceValue,
+} from '../schemas/costMachineForm';
 import clsx from 'clsx';
 import { usePageReadOnly } from '@/shared/contexts/PageReadOnlyContext';
+import { residualLife } from '../utils/residualLife';
 import { DenseProvider, RHFInputCell } from './table/RHFInputCell';
 import { ScrollableTableContainer } from './ScrollableTableContainer';
 import { Icon, ParameterDisplay } from '@/shared/components';
@@ -40,6 +45,8 @@ export interface MachineryRowFormValue {
   functionalObsolescence: number | null;
   economicObsolescence: number | null;
   fmv: number;
+  /** Typed by the appraiser; null means "use FMV". */
+  insuranceValue: number | null;
   marketDemand: 'Y' | 'N';
   notes: string;
 }
@@ -55,6 +62,7 @@ const costMachinePath = {
   functionalObsolescence: (r: number) => `machineryCosts.${r}.functionalObsolescence`,
   economicObsolescence: (r: number) => `machineryCosts.${r}.economicObsolescence`,
   fmv: (r: number) => `machineryCosts.${r}.fmv`,
+  insuranceValue: (r: number) => `machineryCosts.${r}.insuranceValue`,
   marketDemand: (r: number) => `machineryCosts.${r}.marketDemand`,
   notes: (r: number) => `machineryCosts.${r}.notes`,
   conditionUse: (r: number) => `machineryCosts.${r}.machine.conditionUse`,
@@ -89,8 +97,7 @@ function useRowComputedValues(rowIndex: number) {
   // R = N - n
   const diffResidualLifeSpan = (lifeSpan ?? 0) - durationInUse;
   const isResidualBelowMin = diffResidualLifeSpan < 5;
-  const residualLifeSpan =
-    isResidualBelowMin && conditionUse !== NOT_FOUND_CONDITION_CODE ? 5 : diffResidualLifeSpan;
+  const residualLifeSpan = residualLife(lifeSpan, durationInUse, conditionUse);
 
   // P = ((1 - (N - R) / N) * C)
   const physicalDeterioration =
@@ -136,6 +143,16 @@ function useRowComputedValues(rowIndex: number) {
   };
 }
 
+/**
+ * The full note as a native tooltip (`title`, as the other pricing tables' headers use), set on
+ * hover and only when the box cuts the note off, so a short note shows no tooltip. On the cell,
+ * not the input: a read-only page disables the input, which swallows hover in some browsers.
+ */
+function showFullNote(e: React.MouseEvent<HTMLTableCellElement>) {
+  const input = e.currentTarget.querySelector('input');
+  e.currentTarget.title = input && input.scrollWidth > input.clientWidth ? input.value : '';
+}
+
 function MachineryRow({ rowIndex, isReadOnly }: { rowIndex: number; isReadOnly: boolean }) {
   const { getValues } = useFormContext();
   const { t } = useTranslation('pricingAnalysis');
@@ -179,16 +196,20 @@ function MachineryRow({ rowIndex, isReadOnly }: { rowIndex: number; isReadOnly: 
   // Shadow is a box-shadow keyed off ScrollableTableContainer's scrolled state
   // (`group-data-[scrolled=true]`), same mechanism as ComparativeFactorTable.tsx — not
   // a border, and not the older `.pa-sticky-edge` global-CSS route.
+  // The No. column is frozen with it: 44px at left-0, and the name sits right after it.
+  const stickyNo =
+    'sticky left-0 z-10 bg-(--palette-surface) w-[44px] min-w-[44px] max-w-[44px] text-center';
   const stickyName =
-    'sticky left-0 z-10 bg-(--palette-surface) w-[190px] min-w-[190px] max-w-[190px] overflow-hidden text-ellipsis ' +
+    'sticky left-[44px] z-10 bg-(--palette-surface) w-[190px] min-w-[190px] max-w-[190px] overflow-hidden text-ellipsis ' +
     'shadow-[1px_0_0_#e3e9e8] transition-shadow duration-150 group-data-[scrolled=true]:shadow-[1px_0_0_#e3e9e8,6px_0_8px_-4px_rgba(16,24,32,0.22)]';
 
   return (
     <tr>
-      {/* Row number lives inside the name cell — mock:1807 renders "${i + 1}. ${name}",
-          there is no separate No. column. */}
+      {/* The running number has its own column (the mock folded it into the name as
+          "${i + 1}. ${name}"). */}
+      <td className={clsx(tdBase, stickyNo)}>{rowIndex + 1}</td>
       <td className={clsx(tdBase, stickyName)} title={machine.machineName ?? '-'}>
-        {rowIndex + 1}. {machine.machineName}
+        {machine.machineName}
       </td>
       <td className={clsx(tdBase, 'text-center bg-(--palette-surface)')}>
         {machine.quantity ?? 0}
@@ -303,20 +324,57 @@ function MachineryRow({ rowIndex, isReadOnly }: { rowIndex: number; isReadOnly: 
         {fmv.toLocaleString(undefined, { maximumFractionDigits: 2 })}
       </td>
 
-      <td className={clsx(tdBase, 'text-center')}>
+      {/* Insurance value: empty means "use FMV", so FMV shows as the ghost value. A row that is not
+          valued has no FMV to fall back on, so it shows a dash. */}
+      <td className="px-[8px] py-0 h-[26px] border-b border-r border-(--palette-line-strong)">
+        <RHFInputCell
+          fieldName={costMachinePath.insuranceValue(rowIndex)}
+          inputType="number"
+          disabled={inputDisabled}
+          number={{
+            decimalPlaces: 2,
+            maxIntegerDigits: 15,
+            allowNegative: false,
+          }}
+          placeholder={
+            isRowLocked
+              ? '—'
+              : fmv.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+          }
+        />
+      </td>
+
+      <td className={clsx(tdBase, 'text-center align-middle')}>
+        {/* A bare glyph, named for a screen reader. The solid style is the heaviest the icon set has,
+            so the weight comes from size: text-base (index.css gives .icon 1em, which beats any
+            size-* utility). Green for available, the danger red for not. */}
         <span
-          className={clsx(
-            'inline-flex items-center justify-center size-6 rounded-full text-xs font-bold',
+          role="img"
+          aria-label={
             marketDemand === 'Y'
-              ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-              : 'bg-(--palette-surface-3) text-(--palette-gray-500)',
+              ? t('costMachine.table.demandYes')
+              : t('costMachine.table.demandNo')
+          }
+          className={clsx(
+            // A block as tall as the table's 25px line, so the glyph is centred in it: an inline-flex
+            // box would sit on the text baseline, near the top of the cell.
+            'flex h-[25px] items-center justify-center text-base',
+            marketDemand === 'Y'
+              ? 'text-emerald-700 dark:text-emerald-300'
+              : 'text-danger-600 dark:text-(--palette-danger)',
           )}
         >
-          {marketDemand}
+          <Icon name={marketDemand === 'Y' ? 'check' : 'xmark'} style="solid" />
         </span>
       </td>
 
-      <td className="px-[8px] py-0 h-[26px] border-b border-r border-(--palette-line-strong)">
+      <td
+        className="px-[8px] py-0 h-[26px] border-b border-r border-(--palette-line-strong)"
+        onMouseEnter={showFullNote}
+      >
         {/* Deliberately NOT locked with the rest of the row. The lock says "this machine is not
             being valued", which is a statement about money, not about whether anyone may write
             down why. An appraiser still needs to record what they found on a machine they are not
@@ -334,6 +392,12 @@ function MachineryRow({ rowIndex, isReadOnly }: { rowIndex: number; isReadOnly: 
 const th =
   'bg-(--palette-surface-2) border-b border-r border-(--palette-line-strong) text-[12px] font-medium text-(--palette-ink) px-[8px] py-0 whitespace-nowrap';
 const thCenter = clsx(th, 'text-center');
+// The total row's figures, right-aligned like the body cells above them. A plain cell (FMV) pads 8px
+// from the edge; an input cell (RCN, insurance) puts its figure 8px + 1px border + 5px further in
+// (NumberInput `dense`), so those totals take 14px to land on the same digits.
+const thTotalBase = th.replace('px-[8px]', 'pl-[8px]');
+const thTotalPlain = clsx(thTotalBase, 'text-right pr-[8px]');
+const thTotalInput = clsx(thTotalBase, 'text-right pr-[14px]');
 // mock:268 `.g th.two` — a header cell that carries a sub-label drops to 14px leading with
 // 4px above and below, so the pair measures 4 + 14 + 12 + 4 = 34px. Without it the first
 // line kept the thead's leading and the cell ran 38px — or 50px for RCN, whose sub-label
@@ -342,8 +406,10 @@ const thTwo = 'leading-[14px] py-[4px]';
 // mock:267 `.g th .d` — the sub-label itself: its own block line at 10px / 12px, weight
 // 400, in --ink-3. Spelled as a hex because Tailwind v4's palette is OKLCH, so no colour
 // name lands on the mock's value. Being a block is also what replaces the <br> that used
-// to split these labels.
-const thSub = 'block text-[10px] leading-[12px] font-normal text-(--palette-ink-3)';
+// to split these labels. A long (Thai) sub-label wraps at 8.5rem instead of widening its column;
+// `w-max` shrinks the block to its text, so the caller aligns it (mx-auto centred, ml-auto right).
+const thSub =
+  'block w-max max-w-[8.5rem] whitespace-normal text-[10px] leading-[12px] font-normal text-(--palette-ink-3)';
 // N/n/R/C/P/F/E declare no width, here or in the body — the mock sizes them to content
 // (see the note in MachineryRow). A 56px cap here clipped "Duration in Use" and "Residual
 // Life" across the next column's border, so do not reintroduce one. These sub-labels are
@@ -352,9 +418,13 @@ const thSub = 'block text-[10px] leading-[12px] font-normal text-(--palette-ink-
 // widens its column; that is the intended behaviour, not a regression.
 // Header twin of MachineryRow's `stickyName` — same 190px/ellipsis/shadow shape, kept in
 // sync with that copy rather than shared to avoid a cross-component import for one string.
-const stickyName =
-  'sticky left-0 z-10 bg-(--palette-surface-2) w-[190px] min-w-[190px] max-w-[190px] overflow-hidden text-ellipsis ' +
+const stickyEdge =
   'shadow-[1px_0_0_#e3e9e8] transition-shadow duration-150 group-data-[scrolled=true]:shadow-[1px_0_0_#e3e9e8,6px_0_8px_-4px_rgba(16,24,32,0.22)]';
+const stickyNo =
+  'sticky left-0 z-10 bg-(--palette-surface-2) w-[44px] min-w-[44px] max-w-[44px] text-center';
+const stickyName =
+  'sticky left-[44px] z-10 bg-(--palette-surface-2) w-[190px] min-w-[190px] max-w-[190px] overflow-hidden text-ellipsis ' +
+  stickyEdge;
 
 /**
  * The two header tiers — mock:1858-1865 (`tableMC`). Shared by the skeleton and the live
@@ -366,19 +436,23 @@ const stickyName =
  * inherited value.
  */
 function MachineryTableHead({ rcnAction }: { rcnAction?: ReactNode }) {
+  const { t } = useTranslation('pricingAnalysis');
   return (
     <thead className="bg-(--palette-surface-2) leading-[26px]">
       <tr>
-        {/* Machinery Name (with the row number folded in, mock:1869) and Qty sit beside
+        {/* No., Machinery Name and Qty sit beside
             "Machinery Information" rather than inside it — mock:1859. */}
+        <th rowSpan={2} className={clsx(th, stickyNo)}>
+          {t('costMachine.table.no')}
+        </th>
         <th rowSpan={2} className={clsx(th, stickyName)}>
-          Machinery Name
+          {t('costMachine.table.machineryName')}
         </th>
         <th rowSpan={2} className={thCenter}>
-          Qty
+          {t('costMachine.table.qty')}
         </th>
         <th colSpan={4} className={clsx(thCenter, 'border-b-2')}>
-          Machinery Information
+          {t('costMachine.table.machineryInformation')}
         </th>
         {/* mock:1862 and mock:1863 — for RCN and FMV alike the big line is the initialism
             and the spelled-out name is the sub-label, which is the opposite of how these
@@ -389,7 +463,7 @@ function MachineryTableHead({ rcnAction }: { rcnAction?: ReactNode }) {
             FMV back to a bare "Fair Market Value" on the grounds that the mock has it. */}
         <th rowSpan={2} className={clsx(th, thTwo, 'min-w-32 text-right')}>
           RCN
-          <span className={thSub}>Replacement Cost (Baht)</span>
+          <span className={clsx(thSub, 'ml-auto')}>{t('costMachine.table.rcnSub')}</span>
           {/* mock:1861 hangs the bulk "pull from WQS" chip off this header cell, below the
               sub-label. It makes the RCN header taller than its neighbours — which is the
               mock's own shape, and every cell in the header row grows with it. The chip is
@@ -397,45 +471,49 @@ function MachineryTableHead({ rcnAction }: { rcnAction?: ReactNode }) {
           {rcnAction}
         </th>
         <th rowSpan={2} className={clsx(thCenter, thTwo)}>
-          N<span className={thSub}>Life Span</span>
+          N<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.lifeSpanSub')}</span>
         </th>
         <th rowSpan={2} className={clsx(thCenter, thTwo)}>
-          n<span className={thSub}>Duration in Use</span>
+          n<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.durationSub')}</span>
         </th>
         <th rowSpan={2} className={clsx(thCenter, thTwo)}>
-          R<span className={thSub}>Residual Life</span>
+          R<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.residualSub')}</span>
         </th>
         <th colSpan={4} className={clsx(thCenter, 'border-b-2')}>
-          Depreciation
+          {t('costMachine.table.depreciation')}
         </th>
         <th rowSpan={2} className={clsx(th, thTwo, 'text-right')}>
           FMV
-          <span className={thSub}>Fair Market Value (Baht)</span>
+          <span className={clsx(thSub, 'ml-auto')}>{t('costMachine.table.fmvSub')}</span>
+        </th>
+        <th rowSpan={2} className={clsx(th, thTwo, 'min-w-32 text-right')}>
+          {t('costMachine.insuranceValue')}
+          <span className={clsx(thSub, 'ml-auto')}>{t('costMachine.insuranceValueSub')}</span>
         </th>
         <th rowSpan={2} className={clsx(thCenter, thTwo, 'min-w-32')}>
-          Market Demand
-          <span className={thSub}>Available / Used</span>
+          {t('costMachine.table.marketDemand')}
+          <span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.marketDemandSub')}</span>
         </th>
         <th rowSpan={2} className={clsx(th, 'min-w-32')}>
-          Notes
+          {t('costMachine.table.notes')}
         </th>
       </tr>
       <tr>
-        <th className={clsx(th, 'min-w-[70px]')}>Registration No.</th>
-        <th className={clsx(th, 'min-w-32')}>Country of Manufacturer</th>
-        <th className={clsx(thCenter, 'min-w-[70px]')}>Condition Use</th>
-        <th className={clsx(thCenter, 'min-w-[70px]')}>Year</th>
+        <th className={clsx(th, 'min-w-[70px]')}>{t('costMachine.table.registrationNumber')}</th>
+        <th className={clsx(th, 'min-w-32')}>{t('costMachine.table.countryOfManufacturer')}</th>
+        <th className={clsx(thCenter, 'min-w-[70px]')}>{t('costMachine.table.conditionUse')}</th>
+        <th className={clsx(thCenter, 'min-w-[70px]')}>{t('costMachine.table.year')}</th>
         <th className={clsx(thCenter, thTwo)}>
-          C<span className={thSub}>Condition</span>
+          C<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.conditionSub')}</span>
         </th>
         <th className={clsx(thCenter, thTwo)}>
-          P<span className={thSub}>Physical</span>
+          P<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.physicalSub')}</span>
         </th>
         <th className={clsx(thCenter, thTwo)}>
-          F<span className={thSub}>Functional</span>
+          F<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.functionalSub')}</span>
         </th>
         <th className={clsx(thCenter, thTwo)}>
-          E<span className={thSub}>Economic</span>
+          E<span className={clsx(thSub, 'mx-auto')}>{t('costMachine.table.economicSub')}</span>
         </th>
       </tr>
     </thead>
@@ -520,6 +598,8 @@ export function CostMachineSection({
   // machine saying it has a replacement cost that nobody is turning into a valuation.
   const totalRcn = allRows.reduce((sum, row) => sum + (row?.rcn ?? 0), 0);
   const totalFmv = allRows.reduce((sum, row) => sum + (row?.fmv ?? 0), 0);
+  // Σ(typed ?? FMV): an empty box insures its FMV, a locked row insures nothing.
+  const totalInsurance = allRows.reduce((sum, row) => sum + (row ? rowInsuranceValue(row) : 0), 0);
   if (isLoading) {
     return (
       // No rounded corners — matches the mock's calc-tab tables (measured 0px, both
@@ -531,7 +611,7 @@ export function CostMachineSection({
             <tbody>
               {Array.from({ length: 3 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  {Array.from({ length: 17 }).map((_, j) => (
+                  {Array.from({ length: 19 }).map((_, j) => (
                     <td
                       key={j}
                       className="border-b border-r border-(--palette-line-strong) px-[8px] py-0 h-[26px]"
@@ -562,14 +642,22 @@ export function CostMachineSection({
               ))}
               {fields.length === 0 && (
                 <tr>
-                  <td colSpan={17} className="py-10 text-center text-sm text-(--palette-ink-2)">
-                    No data.
+                  <td colSpan={19} className="py-10 text-center text-sm text-(--palette-ink-2)">
+                    {t('costMachine.table.noData')}
                   </td>
                 </tr>
               )}
               <tr>
-                <td colSpan={1} className={clsx(thCenter, stickyName)}>
-                  Total
+                {/* The label spans the frozen No. + name columns (44 + 190px), so it stays one frozen cell. */}
+                <td
+                  colSpan={2}
+                  className={clsx(
+                    thCenter,
+                    'sticky left-0 z-10 bg-(--palette-surface-2) w-[234px] min-w-[234px]',
+                    stickyEdge,
+                  )}
+                >
+                  {t('costMachine.table.total')}
                 </td>
                 {/* No min-width: the header above dropped its own (mock:1859 has none on
                   Qty), and leaving 8rem here would have pinned the column at 104px anyway
@@ -578,12 +666,19 @@ export function CostMachineSection({
                   {totalQuantity.toLocaleString()}
                 </td>
                 <td colSpan={4} className={clsx(thCenter, 'min-w-32')}></td>
-                <td colSpan={1} className={clsx(thCenter, 'min-w-32')}>
+                <td colSpan={1} className={clsx(thTotalInput, 'min-w-32')}>
                   {totalRcn.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </td>
                 <td colSpan={7} className={clsx(thCenter, 'min-w-32')}></td>
-                <td colSpan={1} className={clsx(thCenter, 'min-w-32')}>
+                <td colSpan={1} className={clsx(thTotalPlain, 'min-w-32')}>
                   {totalFmv.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                </td>
+                <td
+                  colSpan={1}
+                  className={clsx(thTotalInput, 'min-w-32')}
+                  data-testid="insurance-total"
+                >
+                  {totalInsurance.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </td>
                 <td colSpan={2} className={clsx(thCenter, 'min-w-32')}></td>
               </tr>

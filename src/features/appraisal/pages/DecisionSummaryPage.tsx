@@ -64,6 +64,9 @@ import GroupCard from '@/shared/components/sections/GroupCard';
 import ApproachMatrixTable from '../components/summary/ApproachMatrixTable';
 import BlockApproachMatrixTable from '../components/summary/BlockApproachMatrixTable';
 import BlockPriceSummaryTable from '../components/summary/BlockPriceSummaryTable';
+import { useAppraisalPropertyTypes } from '../hooks/useAppraisalPropertyTypes';
+import { insuranceLinesFor } from '../utils/insuranceLines';
+import InsuranceFigures from '../components/summary/InsuranceFigures';
 import GovernmentPriceTable from '../components/summary/GovernmentPriceTable';
 import CondoGovernmentPriceTable from '../components/summary/CondoGovernmentPriceTable';
 import DecisionSection, { DecisionConfirmSummary } from '../components/summary/DecisionSection';
@@ -568,6 +571,17 @@ const DecisionSummaryPage = () => {
 
   // API hooks
   const { data, isLoading } = useGetDecisionSummary(appraisalId);
+
+  // Which insurance figures apply: building (or condo) insurance only for building or condo
+  // collateral, machinery insurance only for machinery. Until the property types are known (or if
+  // they failed to load) and for a block project, which has no property list, the building figure
+  // stays as it always was.
+  const propertyTypes = useAppraisalPropertyTypes(appraisalId);
+  const showBuildingInsurance =
+    !propertyTypes.ready ||
+    propertyTypes.types.length === 0 ||
+    !!data?.isBlock ||
+    insuranceLinesFor(propertyTypes.types).hasBuilding;
   const { mutate: saveSummary, isPending: isSaving } = useSaveDecisionSummary();
   const updateForceSaleRate = useUpdateForceSaleRate();
   const completeActivity = useCompleteActivity();
@@ -1231,17 +1245,11 @@ const DecisionSummaryPage = () => {
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wider text-(--palette-gray-500) font-semibold">
-                            {t('decisionSummary.fields.buildingInsurance')}
-                          </p>
-                          <p className="text-xl font-semibold tabular-nums text-(--palette-ink) mt-1">
-                            {data?.buildingInsurance != null
-                              ? formatNumber(data.buildingInsurance, 2)
-                              : '-'}
-                          </p>
-                          <p className="text-xs text-(--palette-gray-400) mt-0.5">
-                            {t('decisionSummary.fields.buildingInsuranceHint')}
-                          </p>
+                          <InsuranceFigures
+                            buildingInsurance={data?.buildingInsurance}
+                            machineryInsurance={data?.machineryInsurance}
+                            showBuilding={showBuildingInsurance}
+                          />
                         </div>
                       </div>
                       {data?.isBlock && (
@@ -1439,10 +1447,12 @@ const DecisionSummaryPage = () => {
                             label={t('decisionSummary.fields.forceSellingPriceReview')}
                             value={notVerifiedLock ? 0 : forceSellingPriceReviewDerived}
                           />
-                          <ReadOnlyField
-                            label={t('decisionSummary.fields.buildingInsuranceReview')}
-                            value={buildingInsuranceReviewDisplay}
-                          />
+                          {showBuildingInsurance && (
+                            <ReadOnlyField
+                              label={t('decisionSummary.fields.buildingInsuranceReview')}
+                              value={buildingInsuranceReviewDisplay}
+                            />
+                          )}
                         </div>
                       </InlineSubSection>
                     </SectionReadOnlyWrap>

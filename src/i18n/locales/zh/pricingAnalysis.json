@@ -476,7 +476,36 @@
       "computedHint": "= Sum of FMV of all machines",
       "remarkTitle": "Remark",
       "baht": "Baht"
-    }
+    },
+    "table": {
+      "no": "序号",
+      "machineryName": "机械名称",
+      "qty": "数量",
+      "machineryInformation": "机械信息",
+      "registrationNumber": "登记号",
+      "countryOfManufacturer": "制造国",
+      "conditionUse": "使用状况",
+      "year": "制造年份",
+      "rcnSub": "重置成本（泰铢）",
+      "lifeSpanSub": "使用寿命（年）",
+      "durationSub": "已使用年限（年）",
+      "residualSub": "剩余寿命（年）",
+      "depreciation": "折旧",
+      "conditionSub": "状况系数",
+      "physicalSub": "物理折旧",
+      "functionalSub": "功能折旧",
+      "economicSub": "经济折旧",
+      "fmvSub": "公允市场价值（泰铢）",
+      "marketDemand": "市场需求",
+      "marketDemandSub": "可用 / 已用",
+      "demandYes": "有",
+      "demandNo": "无",
+      "notes": "备注",
+      "total": "合计",
+      "noData": "无数据"
+    },
+    "insuranceValue": "保险金额",
+    "insuranceValueSub": "留空 = 使用FMV（泰铢）"
   },
   "costBuilding": {
     "title": "Cost Building",
