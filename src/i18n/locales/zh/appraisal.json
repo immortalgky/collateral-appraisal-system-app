@@ -31,6 +31,7 @@
       "purposeAndType": "评估目的 · 评估类型",
       "propertyType": "抵押物类型",
       "company": "公司",
+      "appraisalDate": "评估日期",
       "appointment": "预约",
       "created": "创建时间",
       "slaBusinessDays": "SLA（天）",
@@ -70,6 +71,7 @@
       "collapse": "隐藏筛选",
       "created": "创建日期",
       "slaDue": "SLA 截止",
+      "appraisalDate": "评估日期",
       "assigneeUserId": "负责人",
       "add": "添加筛选",
       "pinnedGroup": "固定在筛选栏",
@@ -193,6 +195,7 @@
       "my-company-queue": "分配给贵公司的评估任务"
     },
     "priorityHigh": "高优先级",
+    "prevAppraisal": "来自评估 {{number}}",
     "saved": "已保存",
     "saveCurrentSearch": "保存当前搜索",
     "searchNamePlaceholder": "搜索名称...",
