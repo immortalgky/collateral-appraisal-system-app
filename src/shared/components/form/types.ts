@@ -132,6 +132,8 @@ interface BaseFormField {
   keepSpan?: boolean;
   /** Standard, narrow shell (below 56rem, where spans 3 and 4 fall back to 6): take this many columns instead. 12 puts the field on a row of its own, so a companion after it keeps its 6 under it; 3 or 4 keep a field at its wide span. */
   narrowSpan?: 3 | 4 | 6 | 12;
+  /** An action on the field's label row (a "use the template" button): right-aligned beside the label in Standard, under it in Compact. Not drawn on a read page. */
+  labelAction?: ReactNode;
   /** Disable the input */
   disabled?: boolean;
   /** Value to set when field is disabled */
@@ -269,6 +271,11 @@ export interface TextInputField extends BaseFormField {
   leftIcon?: ReactNode;
   /** Icon rendered inside the input on the right (e.g. an action button) */
   rightIcon?: ReactNode;
+  /**
+   * Draws the machinery registration number as boxes (single machine or a run) instead of one text
+   * box, over the same string. `quantityField` is the machine count the number sets and locks.
+   */
+  machineRegistration?: { quantityField: string };
 }
 
 export interface TextareaField extends BaseFormField {

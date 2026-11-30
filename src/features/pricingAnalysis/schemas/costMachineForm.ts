@@ -73,11 +73,21 @@ const MachineryRowSchema = z
     functionalObsolescence: z.number().nullish(),
     economicObsolescence: z.number().nullish(),
     fmv: z.number().nullish(),
+    // Typed by the appraiser; null/undefined means "use FMV". The same nullish reasoning as rcn.
+    insuranceValue: z.number().nullish(),
     marketDemand: z.enum(['Y', 'N']).nullable(),
     notes: z.string().nullable(),
   })
   .superRefine((row, ctx) => {
     if (isMachineRowLocked(row.machine)) return;
+
+    if (row.insuranceValue != null && row.insuranceValue < 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['insuranceValue'],
+        message: vmsg('minValue', { min: 0 }),
+      });
+    }
 
     // The cell sits under its column header, so the message need not name the field (tokens, see
     // validationMessage.ts)
@@ -102,6 +112,19 @@ const MachineryRowSchema = z
       }
     }
   });
+
+/**
+ * What a row insures: the typed figure, else its FMV. A locked row is not valued, so it insures
+ * nothing: whatever was typed against it is not counted while it is locked (it is kept, and sent, so
+ * unlocking brings it back).
+ */
+export function rowInsuranceValue(row: {
+  machine: { conditionUse: string | null; isPriceCertified: boolean | null };
+  insuranceValue?: number | null;
+  fmv?: number | null;
+}) {
+  return isMachineRowLocked(row.machine) ? 0 : (row.insuranceValue ?? row.fmv ?? 0);
+}
 
 export const CostMachineFormSchema = z.object({
   // appraisal.PricingAnalysisMethods.Remark is nvarchar(4000). The textarea caps typing at the

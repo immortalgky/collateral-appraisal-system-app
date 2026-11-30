@@ -5,7 +5,7 @@ import {
   useFormContext,
   useWatch,
 } from 'react-hook-form';
-import { useContext, useEffect, useId, useMemo, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import type { z } from 'zod';
@@ -27,6 +27,8 @@ import FormRadioGroup from '../inputs/FormRadioGroup';
 import FormSwitch from '../inputs/FormSwitch';
 import AppraisalSelector from '../inputs/AppraisalSelector';
 import LocationSelector from '../inputs/LocationSelector';
+import MachineRegistrationInput from '../inputs/MachineRegistrationInput';
+import { machinePartialKey } from '../../utils/machineRegistration';
 
 import { FieldLabelContext, useFormReadOnly, useFormSchema } from './context';
 import { constraintsToInputProps, getFieldConstraints } from './utils';
@@ -699,7 +701,7 @@ function FieldRenderer({
   const isDisabled = fieldDisabled || (globalDisabled ?? false);
   const pageReadOnly = useFormReadOnly();
   const { t: tUnit } = useTranslation('common');
-  const { setValue, getValues, watch } = useFormContext();
+  const { setValue, getValues, watch, unregister, trigger, getFieldState } = useFormContext();
   const uid = useId();
   const controlId = `${uid}-control`;
   const labelId = `${uid}-label`;
@@ -708,6 +710,8 @@ function FieldRenderer({
   // A chip, checkbox or radio group takes a row of its own, unless the form keeps its span
   // (`keepSpan`: the house number and its status chips stay side by side).
   const choiceGroup = !!choice && !choice.keepSpan;
+  // The machinery registration number is a radio and several boxes: a Compact pair of its own.
+  const multiBox = field.type === 'text-input' && !!field.machineRegistration;
 
   const filterWatchValues = useFilterWatchValues(
     field.type === 'dropdown' ? (field as any).filterOptions : undefined,
@@ -725,6 +729,26 @@ function FieldRenderer({
   // field, and a page that is read-only only until its menu tree loads would otherwise rewrite
   // values on a form nobody is allowed to edit.
   const watchedValue = useWatch({ control, name });
+  // The quantity a machine registration box sets, for the box to take as its baseline.
+  const quantityPath =
+    field.type === 'text-input' && field.machineRegistration
+      ? fullFieldName(field.machineRegistration.quantityField, namePrefix, index)
+      : name;
+  const quantityValue = useWatch({ control, name: quantityPath });
+  // Counts up when the form is reset (reset() replaces its default values), so a registration box
+  // takes its baseline again from the values the reset landed.
+  const isMachineBox = field.type === 'text-input' && !!field.machineRegistration;
+  const defaultsSeen = useRef(control._defaultValues);
+  const [resetEpoch, setResetEpoch] = useState(0);
+  useEffect(() => {
+    if (!isMachineBox) return;
+    const subscription = watch(() => {
+      if (control._defaultValues === defaultsSeen.current) return;
+      defaultsSeen.current = control._defaultValues;
+      setResetEpoch(n => n + 1);
+    });
+    return () => subscription.unsubscribe();
+  }, [isMachineBox, control, watch]);
   // What the field held just before it was clamped, so a toggle flipped by mistake can be undone.
   const preClampRef = useRef<unknown>(undefined);
   const wasFieldDisabledRef = useRef<boolean | null>(null);
@@ -908,6 +932,7 @@ function FieldRenderer({
     formatPattern: _fp,
     formatPatternMessage: _fpm,
     help: _help,
+    labelAction: _la,
     hint,
     disabledHint,
     inputMask,
@@ -936,6 +961,55 @@ function FieldRenderer({
   const renderFieldComponent = () => {
     switch (passedField.type) {
       case 'text-input': {
+        if (passedField.machineRegistration) {
+          const { quantityField } = passedField.machineRegistration;
+          return (
+            <MachineRegistrationInput
+              id={controlId}
+              value={fieldProps.value}
+              onChange={fieldProps.onChange}
+              onBlur={fieldProps.onBlur}
+              quantity={typeof quantityValue === 'number' ? quantityValue : null}
+              resetEpoch={resetEpoch}
+              // A plain field gives back the form's default values (the value and quantity it
+              // loaded or was last reset with); a row of a field array has none to read by index.
+              getBaseline={
+                index === undefined
+                  ? () => String(getNestedValue(control._defaultValues, name) ?? '')
+                  : undefined
+              }
+              getBaselineQuantity={
+                index === undefined
+                  ? () => {
+                      const stored = getNestedValue(
+                        control._defaultValues,
+                        fullFieldName(quantityField, namePrefix, index),
+                      );
+                      return typeof stored === 'number' ? stored : null;
+                    }
+                  : undefined
+              }
+              onQuantityChange={count =>
+                setValue(fullFieldName(quantityField, namePrefix, index), count, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              onPartialChange={partial => {
+                const flag = fullFieldName(machinePartialKey(field.name), namePrefix, index);
+                if (!!getValues(flag) === partial) return;
+                // Not set while it is false: the flag is no form value until a half-typed number exists.
+                if (partial) setValue(flag, true);
+                else unregister(flag);
+                // An error already showing follows the number: it clears when the boxes are complete.
+                if (getFieldState(name).error) void trigger(name);
+              }}
+              disabled={isDisabled}
+              error={error?.message}
+              label={field.label}
+            />
+          );
+        }
         // Merge schema constraints with field overrides (field overrides take precedence)
         const textProps = {
           ...schemaProps,
@@ -1302,11 +1376,15 @@ function FieldRenderer({
       labelId={!read && LABELLED_BY_TYPES.has(passedField.type) ? labelId : undefined}
       required={isRequired}
       addon={labelAddon}
+      action={read ? undefined : field.labelAction}
       wrapperClassName={field.wrapperClassName}
       full={
-        FULL_PAIR_TYPES.has(passedField.type) || choiceGroup || COMPACT_FULL_ROW.has(field.name)
+        FULL_PAIR_TYPES.has(passedField.type) ||
+        choiceGroup ||
+        COMPACT_FULL_ROW.has(field.name) ||
+        multiBox
       }
-      tall={FULL_PAIR_TYPES.has(passedField.type) || !!choice}
+      tall={FULL_PAIR_TYPES.has(passedField.type) || !!choice || multiBox}
       rowGroup={rowGroup}
       chips={isChipGroup(field)}
       narrowSpan={field.narrowSpan}

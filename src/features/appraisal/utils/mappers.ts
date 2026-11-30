@@ -1049,6 +1049,8 @@ export const mapMachinerySummaryResponseToForm = (
     performance: response?.performance ?? null,
     marketDemandAvailable: response?.marketDemandAvailable ?? null,
     marketDemand: response?.marketDemand ?? null,
+    marketDemandLevel: response?.marketDemandLevel ?? null,
+    marketDemandLevelOther: response?.marketDemandLevelOther ?? null,
     // Section 3.3 — rights & legal
     proprietor: response?.proprietor ?? null,
     owner: response?.owner ?? null,

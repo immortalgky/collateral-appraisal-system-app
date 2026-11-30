@@ -22,6 +22,9 @@ export interface MachinerySummaryFields {
   performance: string | null;
   marketDemandAvailable: boolean | null;
   marketDemand: string | null;
+  /** '01' high, '02' medium, '03' low, '99' other (typed in `marketDemandLevelOther`, max 100). */
+  marketDemandLevel: string | null;
+  marketDemandLevelOther: string | null;
   // Section 3.3 — rights & legal
   proprietor: string | null;
   owner: string | null;
@@ -30,11 +33,6 @@ export interface MachinerySummaryFields {
   longitude: number | null;
   obligation: string | null;
   other: string | null;
-  // Book Section 1 — purpose & location intro (วัตถุประสงค์และที่ตั้งเครื่องจักร), edited via
-  // MachineryBookSection1Tab.tsx in the Appraisal Book Builder (Documents page), not here.
-  assignment: string | null; // 1.1 การมอบหมาย
-  valuationPurpose: string | null; // 1.2 วัตถุประสงค์ในการประเมินมูลค่าทรัพย์สิน
-  propertyCharacteristics: string | null; // 1.4 ลักษณะทรัพย์สินที่ประเมินมูลค่า
 }
 
 export type SaveMachinerySummaryRequest = Partial<MachinerySummaryFields>;

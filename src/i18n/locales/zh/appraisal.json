@@ -861,7 +861,7 @@
       "forceSellingPrice": "强制出售价格",
       "forceSellingPriceHint": "的估价价格",
       "buildingInsurance": "建筑保险",
-      "buildingInsuranceHint": "仅建筑物 — 不含土地",
+      "machineryInsuranceValue": "机械设备保险金额",
       "decisionApproach": "决策方法",
       "priceVerification": "价格核实",
       "priceVerificationOptions": ["未核实", "已核实"],
@@ -1044,8 +1044,15 @@
       "save": "保存",
       "saved": "机器汇总已保存",
       "saveFailed": "保存机器汇总失败",
+      "resetToTemplate": "使用默认文本",
+      "marketDemandLevels": {
+        "01": "高",
+        "02": "中等",
+        "03": "低",
+        "99": "其他"
+      },
       "fields": {
-        "inIndustrial": "位于工业园区",
+        "inIndustrial": "所属行业",
         "surveyedNumber": "已勘查（台数）",
         "appraisalNumber": "已评估（台数）",
         "installedAndUseCount": "已安装并使用",
@@ -1057,6 +1064,8 @@
         "performance": "使用性能",
         "marketDemandAvailable": "存在市场需求",
         "marketDemand": "市场需求",
+        "marketDemandLevel": "市场需求水平",
+        "marketDemandLevelOther": "其他",
         "proprietor": "所有权人",
         "owner": "机器占有人",
         "machineAddress": "机器地址",
@@ -2157,7 +2166,7 @@
       "appraisalBookBuilder": "估价报告书编制",
       "appendix": "附录",
       "machinerySummary": "机械设备摘要",
-      "machineryBookSection1": "机械设备手册 — 目的与位置"
+      "reportIntro": "目的"
     },
     "appendixChooser": {
       "title": "选择附录类型",
@@ -2183,13 +2192,14 @@
       "confirm": "移除"
     }
   },
-  "machineryBookSection1": {
-    "title": "机械设备手册 — 目的与位置",
-    "subtitle": "机械设备估价报告书第一部分的填写内容",
+  "reportIntro": {
+    "title": "目的",
+    "subtitle": "估价报告书目的页的填写内容",
     "save": "保存",
-    "saved": "第一部分内容已保存",
-    "saveFailed": "保存第一部分内容失败",
-    "loadFailed": "加载第一部分内容失败",
+    "saved": "目的页已保存",
+    "saveFailed": "保存目的页失败",
+    "loadFailed": "加载目的页失败",
+    "resetToTemplate": "使用默认文本",
     "fields": {
       "assignment": "委托事项",
       "valuationPurpose": "资产评估目的",

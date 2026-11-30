@@ -5,8 +5,8 @@ import { useAppraisalContext } from '../../context/AppraisalContext';
 import { useReportPreviewStore } from '../../store/reportPreviewStore';
 
 /**
- * Renders the REAL appraisal-book PDF inline, generated on **explicit** user action via the
- * SYNCHRONOUS report endpoint (no artifact file, no SignalR notification). Generation state lives
+ * Renders the REAL appraisal-book PDF inline, generated on **explicit** user action via the async
+ * report job; the iframe loads the finished artifact straight from its download URL. Generation state lives
  * in a module-level store (useReportPreviewStore), NOT component state — so the render keeps running
  * in the background and the tab shows the true state (spinner / PDF) whenever the user returns.
  */
@@ -20,14 +20,14 @@ export const ReportPreviewTab = ({ allowGenerate = true }: { allowGenerate?: boo
   const generate = useReportPreviewStore(s => s.generate);
 
   const status = entry?.status ?? 'idle';
-  const objectUrl = entry?.objectUrl ?? null;
+  const pdfUrl = entry?.pdfUrl ?? null;
 
   const handleGenerate = () => {
     if (appraisalId) generate(appraisalId);
   };
 
   const handleOpenInNewTab = () => {
-    if (objectUrl) window.open(objectUrl, '_blank', 'noopener');
+    if (pdfUrl) window.open(pdfUrl, '_blank', 'noopener');
   };
 
   return (
@@ -47,7 +47,7 @@ export const ReportPreviewTab = ({ allowGenerate = true }: { allowGenerate?: boo
                 {t('reportPreview.refresh')}
               </Button>
             )}
-            <Button variant="primary" size="sm" onClick={handleOpenInNewTab} disabled={!objectUrl}>
+            <Button variant="primary" size="sm" onClick={handleOpenInNewTab} disabled={!pdfUrl}>
               <Icon name="up-right-from-square" style="solid" className="size-3.5 mr-1.5" />
               {t('reportPreview.openInNewTab')}
             </Button>
@@ -107,11 +107,11 @@ export const ReportPreviewTab = ({ allowGenerate = true }: { allowGenerate?: boo
           </div>
         )}
 
-        {objectUrl && (
+        {pdfUrl && (
           <iframe
-            src={objectUrl}
+            src={pdfUrl}
             title={t('reportPreview.title')}
-            className={`w-full h-full min-h-[70vh] border-0 ${status !== 'ready' ? 'invisible absolute inset-0' : ''}`}
+            className="w-full h-full min-h-[70vh] border-0"
           />
         )}
       </div>

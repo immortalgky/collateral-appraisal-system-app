@@ -222,11 +222,13 @@ export function useEnrichedPricingAnalysis({
     const map: Record<string, Record<string, unknown>> = {};
     allPropertyEntries.forEach((entry, idx) => {
       const data = propertyDetailQueries[idx]?.data;
-      if (data) map[entry.propertyId] = data;
+      // `sequenceInGroup` is the group's own order: the detail response has none, and the map's
+      // key order is only the order the API listed the properties in.
+      if (data) map[entry.propertyId] = { ...data, sequenceInGroup: entry.sequenceInGroup };
     });
     return map;
   }, [
-    allPropertyEntries.map(entry => entry.propertyId).join(','),
+    allPropertyEntries.map(entry => `${entry.propertyId}:${entry.sequenceInGroup}`).join(','),
     propertyDetailQueries.map(q => q.dataUpdatedAt).join(','),
   ]);
 
