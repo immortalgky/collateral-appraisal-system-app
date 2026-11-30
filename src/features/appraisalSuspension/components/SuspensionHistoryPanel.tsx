@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import Badge from '@/shared/components/Badge';
+import DataErrorState from '@/shared/components/DataErrorState';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { formatLocaleDateTime } from '@/shared/utils/dateUtils';
 import { useAppraisalSuspensionLogs } from '../api/appraisalSuspension';
@@ -43,7 +44,12 @@ const LogEntry = ({ log, isLast }: { log: AppraisalSuspensionLog; isLast: boolea
 };
 
 const SuspensionHistoryPanel = ({ row }: SuspensionHistoryPanelProps) => {
-  const { data: logs = [], isLoading } = useAppraisalSuspensionLogs(row?.appraisalId ?? null);
+  const {
+    data: logs = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useAppraisalSuspensionLogs(row?.appraisalId ?? null);
   const { t } = useTranslation('appraisalSuspension');
 
   if (isLoading) {
@@ -62,6 +68,8 @@ const SuspensionHistoryPanel = ({ row }: SuspensionHistoryPanelProps) => {
       </div>
     );
   }
+
+  if (isError) return <DataErrorState variant="inline" onRetry={() => refetch()} />;
 
   if (logs.length === 0) {
     return (

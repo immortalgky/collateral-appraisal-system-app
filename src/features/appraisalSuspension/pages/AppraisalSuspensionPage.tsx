@@ -5,6 +5,7 @@ import Icon from '@/shared/components/Icon';
 import Input from '@/shared/components/Input';
 import Button from '@/shared/components/Button';
 import Badge from '@/shared/components/Badge';
+import DataErrorState from '@/shared/components/DataErrorState';
 import Pagination from '@/shared/components/Pagination';
 import SlideOverPanel from '@/shared/components/SlideOverPanel';
 import { TableRowSkeleton } from '@/shared/components/Skeleton';
@@ -46,12 +47,13 @@ function AppraisalSuspensionPage() {
 
   const debouncedSearch = useDebounce(searched, 300).trim();
 
-  const { data, isLoading, isFetching, isPlaceholderData } = useAppraisalSuspensions({
-    appraisalNumber: debouncedSearch || undefined,
-    status: statusFilter,
-    pageNumber,
-    pageSize,
-  });
+  const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+    useAppraisalSuspensions({
+      appraisalNumber: debouncedSearch || undefined,
+      status: statusFilter,
+      pageNumber,
+      pageSize,
+    });
 
   // Same rule as the query's `enabled`, applied to the debounced value so "not found" never flashes while typing.
   const hasQuery = !!debouncedSearch || statusFilter === 'Suspended';
@@ -155,6 +157,12 @@ function AppraisalSuspensionPage() {
                   columns={Array.from({ length: COLUMNS.length }, () => ({ width: 'w-20' }))}
                   rows={3}
                 />
+              ) : isError ? (
+                <tr>
+                  <td colSpan={COLUMNS.length}>
+                    <DataErrorState variant="inline" onRetry={() => refetch()} />
+                  </td>
+                </tr>
               ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={COLUMNS.length} className="text-center py-16">

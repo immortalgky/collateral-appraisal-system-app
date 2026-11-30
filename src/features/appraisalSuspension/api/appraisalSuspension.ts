@@ -62,7 +62,7 @@ export function useSetAppraisalSuspension() {
       });
       return data;
     },
-    // Also on error: a 409 means the row on screen is stale.
+    // Also on error: a 400 (already suspended / not suspended) means the row on screen is stale.
     onSettled: () => queryClient.invalidateQueries({ queryKey: appraisalSuspensionKeys.all }),
   });
 }

@@ -29,7 +29,7 @@ const SuspensionActionDialog = ({ row, onClose }: SuspensionActionDialogProps) =
   const trimmed = reason.trim();
 
   const handleConfirm = () => {
-    if (!trimmed) return;
+    if (!trimmed || mutation.isPending) return;
     mutation.mutate(
       { appraisalId: row.appraisalId, isSuspended: suspend, reason: trimmed },
       {
@@ -41,7 +41,11 @@ const SuspensionActionDialog = ({ row, onClose }: SuspensionActionDialogProps) =
           );
           onClose();
         },
-        onError: error => toast.error(errorText(error, t('action.failed'))),
+        onError: error => {
+          toast.error(errorText(error, t('action.failed')));
+          // The row may be stale (state changed elsewhere); the list refetches, so don't offer the same action again.
+          onClose();
+        },
       },
     );
   };
