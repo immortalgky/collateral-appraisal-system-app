@@ -3,6 +3,7 @@ import { roundAwayFromZero, snap } from '@/shared/utils/decimalRounding';
 import { type ActivityAction } from '@/features/appraisal/api/workflow';
 import { getActivityConfig } from '@/features/task/config/activityConfig';
 import {
+  type ApprovalTierCriterion,
   isTransientError,
   useGetApprovalHistory,
   useGetApprovalList,
@@ -26,6 +27,66 @@ export const countVotes = (data: GetApprovalListResponse | undefined, vote: stri
 /** Display label for a vote value (approve → Agree, reject → Disagree); falls back as given. */
 export const voteLabel = (t: TFunction<'appraisal'>, vote: string, fallback = vote): string =>
   t(`approvalListSection.voteLabels.${vote.toLowerCase()}`, { defaultValue: fallback });
+
+// ==================== Approval tier ====================
+
+/** The step whose Proceed picks the approval tier (the verifier may raise it above the value's). */
+export const APPROVAL_TIER_ACTIVITY_ID = 'int-appraisal-verification';
+
+export type ApprovalTier = 1 | 2 | 3;
+export const APPROVAL_TIERS: readonly ApprovalTier[] = [1, 2, 3];
+
+/** The `approvalListSection.committeeCodeLabels` key of the committee that votes at a tier. */
+export const TIER_COMMITTEE_CODE = {
+  1: 'SUB_COMMITTEE',
+  2: 'COMMITTEE',
+  3: 'COMMITTEE_WITH_MEETING',
+} as const satisfies Record<ApprovalTier, string>;
+
+/** Longest tier reason the backend stores. */
+export const TIER_REASON_MAX_LENGTH = 500;
+
+/** The comment limit, which is the activity remark column. */
+export const COMMENT_MAX_LENGTH = 4000;
+
+/** The longest comment that still fits: while the tier is above the criterion the backend appends
+ *  "\nApproval tier N (criterion M): <reason>" to the remark (400 APPROVAL_TIER_REMARK_TOO_LONG if
+ *  it overflows). Reserves room for a reason of the maximum length, so typing the reason later can
+ *  never push a long comment over. */
+export const commentMaxLength = (
+  tier: ApprovalTier | null,
+  criterionTier: ApprovalTier | undefined,
+): number =>
+  tier != null && criterionTier != null && tier > criterionTier
+    ? COMMENT_MAX_LENGTH -
+      (`Approval tier ${tier} (criterion ${criterionTier}): `.length + TIER_REASON_MAX_LENGTH + 1)
+    : COMMENT_MAX_LENGTH;
+
+/** The tier a Proceed sends: the pick, never below the criterion (the picker disables those cards,
+ *  this keeps a stale pick from slipping through). Null when there is no criterion yet (loading /
+ *  failed: nothing is sent) or the pick is not a Proceed. */
+export const resolveApprovalTier = (
+  criterion: ApprovalTierCriterion | undefined,
+  action: ActivityAction | null,
+  pick: ApprovalTier | null,
+): ApprovalTier | null =>
+  !criterion || !action || movementOf(action) !== 'F'
+    ? null
+    : (Math.max(pick ?? criterion.criterionTier, criterion.criterionTier) as ApprovalTier);
+
+/** The CompleteActivity `input` keys for the tier: `approvalTier` whenever one is resolved, and
+ *  `approvalTierReason` only when it is above the value's own tier. */
+export const approvalTierInput = (
+  tier: ApprovalTier | null,
+  criterionTier: ApprovalTier | undefined,
+  reason: string,
+): { approvalTier?: ApprovalTier; approvalTierReason?: string } =>
+  tier == null
+    ? {}
+    : {
+        approvalTier: tier,
+        ...(criterionTier != null && tier > criterionTier && { approvalTierReason: reason.trim() }),
+      };
 
 // ==================== Decisions ====================
 

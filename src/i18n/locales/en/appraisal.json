@@ -123,6 +123,10 @@
       "Completed": "Completed",
       "Cancelled": "Cancelled"
     },
+    "isSuspended": {
+      "suspended": "Suspended",
+      "tooltip": "Appraisal suspended"
+    },
     "priority": {
       "Normal": "Normal",
       "High": "High"
@@ -938,7 +942,9 @@
         "destination": "Next step",
         "assignee": "Assignee",
         "reason": "Reason",
-        "comments": "Comments"
+        "comments": "Comments",
+        "tier": "Approval tier",
+        "tierReason": "Reason for tier"
       }
     },
     "warnings": {
@@ -952,7 +958,8 @@
       "validationErrors": "Validation errors occurred",
       "forceSaleRateSaved": "Force selling rate saved",
       "forceSaleRateFailed": "Failed to save force selling rate. Please try again.",
-      "voteNeedsComment": "Add a comment before voting."
+      "voteNeedsComment": "Add a comment before voting.",
+      "commentTooLongForTier": "The comment is too long for the chosen tier. Please shorten it."
     }
   },
   "decision": {
@@ -1026,7 +1033,35 @@
     "voteBackNowNoName": "Sent back at once",
     "voteNeedsReason": "A comment is required",
     "votesLoadFailed": "Could not load the committee votes.",
-    "noActions": "No decisions are available for this task. Refresh the page, or contact an administrator if this persists."
+    "noActions": "No decisions are available for this task. Refresh the page, or contact an administrator if this persists.",
+    "approvalTier": {
+      "label": "Approval tier",
+      "hint": "{{label}} {{value}} THB → criterion tier {{tier}} · you may pick a higher tier, not a lower one",
+      "valueLabels": { "appraisalValue": "Appraisal value", "facilityLimit": "Facility limit", "other": "Value" },
+      "commentReserved": "A tier above the criterion reserves room for the tier reason: the comment may be at most {{max}} characters. Please shorten it.",
+      "hintNoValue": "Criterion tier {{tier}} · you may pick a higher tier, not a lower one",
+      "bands": { "1": "Value under 10 million", "2": "10 – 30 million", "3": "Over 30 million · waits for a meeting" },
+      "pills": {
+        "below": "Below criterion",
+        "criterion": "Per criterion",
+        "above": "Above criterion",
+        "meeting": "Awaits meeting"
+      },
+      "reasonLabel": "Why a tier above the criterion",
+      "reasonPlaceholder": "e.g. The collateral is complex; ask the meeting to consider it...",
+      "noteMeeting": "The case joins the meeting queue even though the value is under 30 million · the reason is shown to the secretary on the queue and meeting pages",
+      "noteCommittee": "The case goes to the tier {{tier}} committee instead of tier {{criterion}} · the reason is kept in the case history",
+      "ghost": {
+        "pendingMeeting": "Pending Meeting",
+        "pendingMeetingMeta": "Joins the meeting queue · the secretary gathers it into a meeting at cut-off",
+        "committeeTitle": "Committee Approval",
+        "committeeMeeting": "That meeting's committee votes",
+        "committee": "Tier {{tier}} · {{name}} votes (no meeting needed)"
+      },
+      "confirmDestinationMeeting": "Pending Meeting (meeting queue)",
+      "summaryOnCriterion": "Tier {{tier}} · {{name}} (per criterion)",
+      "summaryOver": "Tier {{tier}} · {{name}} (above criterion, tier {{criterion}})"
+    }
   },
   "propertyInfo": {
     "tabs": {

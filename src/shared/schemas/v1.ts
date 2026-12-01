@@ -4432,6 +4432,7 @@ const GetAppraisalByIdResponse = z
     slaStatus: z.string().nullable(),
     actualDaysToComplete: z.number().int().nullable(),
     isWithinSLA: z.boolean().nullable(),
+    isSuspended: z.boolean(),
     propertyCount: z.number().int(),
     groupCount: z.number().int(),
     assignmentCount: z.number().int(),

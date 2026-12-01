@@ -123,6 +123,10 @@
       "Completed": "已完成",
       "Cancelled": "已取消"
     },
+    "isSuspended": {
+      "suspended": "已暂停",
+      "tooltip": "估价已暂停"
+    },
     "priority": {
       "Normal": "普通",
       "High": "高"
@@ -938,7 +942,9 @@
         "destination": "下一步",
         "assignee": "处理人",
         "reason": "原因",
-        "comments": "备注"
+        "comments": "备注",
+        "tier": "审批级别",
+        "tierReason": "选择级别的原因"
       }
     },
     "toasts": {
@@ -948,7 +954,8 @@
       "validationErrors": "发生验证错误",
       "forceSaleRateSaved": "强制出售价格比例已保存",
       "forceSaleRateFailed": "保存强制出售价格比例失败，请重试。",
-      "voteNeedsComment": "投票前请填写备注。"
+      "voteNeedsComment": "投票前请填写备注。",
+      "commentTooLongForTier": "备注对所选级别而言过长，请缩短。"
     },
     "warnings": {
       "title": "继续前请复核",
@@ -1026,7 +1033,35 @@
     "voteBackNowNoName": "立即退回",
     "voteNeedsReason": "需填写理由",
     "votesLoadFailed": "无法加载委员会投票。",
-    "noActions": "此任务没有可用的决定选项。请刷新页面，如仍有问题请联系管理员。"
+    "noActions": "此任务没有可用的决定选项。请刷新页面，如仍有问题请联系管理员。",
+    "approvalTier": {
+      "label": "审批级别",
+      "hint": "{{label}} {{value}} 泰铢 → 标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
+      "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
+      "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
+      "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
+      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "pills": {
+        "below": "低于标准",
+        "criterion": "符合标准",
+        "above": "高于标准",
+        "meeting": "待开会"
+      },
+      "reasonLabel": "选择高于标准级别的原因",
+      "reasonPlaceholder": "例如：抵押物较复杂，请会议审议...",
+      "noteMeeting": "即使价值未超过 3000 万，该案件也会进入会议队列 · 秘书可在队列页和会议页看到此原因",
+      "noteCommittee": "该案件将由第 {{tier}} 级委员会审批，而非第 {{criterion}} 级 · 原因记入案件历史",
+      "ghost": {
+        "pendingMeeting": "Pending Meeting",
+        "pendingMeetingMeta": "进入会议队列 · 秘书在截止时将其并入会议",
+        "committeeTitle": "Committee Approval",
+        "committeeMeeting": "该会议的委员会投票",
+        "committee": "第 {{tier}} 级 · {{name}} 投票（无需开会）"
+      },
+      "confirmDestinationMeeting": "Pending Meeting（会议队列）",
+      "summaryOnCriterion": "第 {{tier}} 级 · {{name}}（符合标准）",
+      "summaryOver": "第 {{tier}} 级 · {{name}}（高于标准，第 {{criterion}} 级）"
+    }
   },
   "propertyInfo": {
     "tabs": {

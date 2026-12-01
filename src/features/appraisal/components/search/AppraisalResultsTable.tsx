@@ -738,6 +738,16 @@ function AppraisalResultsTable({
                                 <Icon style="solid" name="flag" className="size-3" />
                               </span>
                             )}
+                            {item.isSuspended && (
+                              <span
+                                role="img"
+                                title={t('list.isSuspended.tooltip')}
+                                aria-label={t('list.isSuspended.tooltip')}
+                                className="inline-flex shrink-0 text-(--palette-danger)"
+                              >
+                                <Icon style="solid" name="ban" className="text-xs" />
+                              </span>
+                            )}
                             {item.prevAppraisalNumber && (
                               <span
                                 title={t('list.prevAppraisal', {

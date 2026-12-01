@@ -21,6 +21,7 @@ import FormCard from '@/shared/components/sections/FormCard';
 import { DetailPageSkeleton } from '@/shared/components/Skeleton';
 import { useDisclosure } from '@/shared/hooks/useDisclosure';
 import { useHasPermission } from '@/shared/hooks/useHasPermission';
+import { useCanRouteBackToAppraisal } from '../hooks/useCanRouteBackToAppraisal';
 import {
   EDIT_ELIGIBLE,
   getMeetingMode,
@@ -65,6 +66,7 @@ const MeetingDetailPage = () => {
 
   const hasAdmin = useHasPermission(MEETING_PERMISSIONS.ADMIN);
   const hasSecretary = useHasPermission(MEETING_PERMISSIONS.SECRETARY);
+  const canRouteBackToAppraisal = useCanRouteBackToAppraisal();
 
   const editDialog = useDisclosure();
   const cutOffDialog = useDisclosure();
@@ -89,6 +91,9 @@ const MeetingDetailPage = () => {
   const canDecideItems = hasSecretary && ITEM_ACTION_ELIGIBLE.has(status);
   const canRemoveItems = hasSecretary && ITEM_REMOVE_ELIGIBLE.has(status);
   const canRecallItems = hasSecretary && ITEM_RECALL_ELIGIBLE.has(status);
+  // Until the invitation goes out the agenda is the admin's: IntAdmin can still send a case back to
+  // the appraisal team. After that the secretary's own Route Back / Release take over.
+  const canRouteBackItems = canRouteBackToAppraisal && status === 'New';
 
   /** Schedule, roster and agenda. Identical in every mode — only their position changes. */
   const setupCards = (
@@ -196,6 +201,17 @@ const MeetingDetailPage = () => {
           shorter context cards stay reachable without scrolling past it. */}
       {setupCards}
 
+      {canRouteBackItems && stats.totalItems > 0 && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-(--palette-warn-wash) px-4 py-3">
+          <Icon
+            name="circle-info"
+            style="solid"
+            className="mt-0.5 h-4 w-4 shrink-0 text-(--palette-warn)"
+          />
+          <p className="text-sm text-(--palette-ink-2)">{t('banners.routeBackToAppraisal')}</p>
+        </div>
+      )}
+
       <FormCard
         title={t('sections.appraisals', { n: stats.totalItems })}
         icon="folder-open"
@@ -214,6 +230,8 @@ const MeetingDetailPage = () => {
           canReleaseItems={canDecideItems}
           canRemoveItems={canRemoveItems}
           canRecallItems={canRecallItems}
+          canRouteBackToAppraisal={canRouteBackItems}
+          canMoveAgenda={hasAdmin && status !== 'Ended' && status !== 'Cancelled'}
         />
       </FormCard>
 
