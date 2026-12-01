@@ -9,6 +9,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@shared/api/axiosInstance';
+import { invalidateQueriesFor } from '@/features/appraisal/store/liftoffStore';
 import type {
   AddMeetingItemsRequest,
   AddMeetingMemberRequest,
@@ -34,6 +35,15 @@ import type {
   UpdateMeetingMemberPositionRequest,
   UpdateMeetingRequest,
 } from './types';
+
+/** The task-list caches (prefixes), as useCompleteActivity invalidates them. */
+const TASK_LIST_KEYS = [
+  ['my-tasks'],
+  ['kanban-column'],
+  ['task-group-counts'],
+  ['task-counts'],
+  ['pool-tasks'],
+] as const;
 
 // ==================== Query Keys ====================
 
@@ -61,6 +71,7 @@ export const meetingKeys = {
         ...(params.sortDir && { sortDir: params.sortDir }),
       },
     ] as const,
+  detailAll: ['meeting'] as const,
   detail: (id: string) => ['meeting', id] as const,
   queue: (params: GetMeetingQueueParams) =>
     [
@@ -330,6 +341,38 @@ export const useReleaseMeetingItem = () => {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: meetingKeys.detail(variables.meetingId) });
+      queryClient.invalidateQueries({ queryKey: meetingKeys.all });
+    },
+  });
+};
+
+/**
+ * POST /meetings/queue/items/{appraisalId}/routeback — IntAdmin sends a queued (or, while the
+ * meeting is still New, an agenda) tier-3 case back to the appraisal team.
+ */
+export const useRouteBackToAppraisal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      appraisalId,
+      body,
+    }: {
+      appraisalId: string;
+      /** Not sent: names the workflow instance whose caches go stale on success. */
+      workflowInstanceId: string | null;
+      body: RouteBackItemRequest;
+    }) => {
+      await axios.post(`/meetings/queue/items/${appraisalId}/routeback`, body);
+    },
+    onSuccess: (_data, { appraisalId, workflowInstanceId }) => {
+      // The case moved back in its workflow: refresh the task lists and what shows where it is
+      // (workflow progress, task history, the task itself), as completing an activity does.
+      for (const queryKey of TASK_LIST_KEYS) queryClient.invalidateQueries({ queryKey });
+      void invalidateQueriesFor(queryClient, [appraisalId, workflowInstanceId]);
+      queryClient.invalidateQueries({ queryKey: meetingKeys.queueAll });
+      // The case may have been on a meeting's agenda: refresh every meeting view too.
+      queryClient.invalidateQueries({ queryKey: meetingKeys.detailAll });
       queryClient.invalidateQueries({ queryKey: meetingKeys.all });
     },
   });

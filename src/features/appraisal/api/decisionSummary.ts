@@ -186,6 +186,8 @@ export const decisionSummaryKeys = {
     ['workflow', workflowInstanceId, 'activity', activityId, 'approval-list'] as const,
   approvalHistory: (appraisalId: string, activityId: string) =>
     ['appraisal', appraisalId, 'approval-history', activityId] as const,
+  approvalTierCriterion: (workflowInstanceId: string) =>
+    ['workflow', workflowInstanceId, 'approval-tier-criterion'] as const,
 };
 
 // ==================== Queries ====================
@@ -311,6 +313,43 @@ export const useGetApprovalList = (
       // Stop polling once the round has resolved (Approved or Returned); keep polling while Pending.
       return data.status !== 'Pending' ? false : 10_000;
     },
+  });
+};
+
+/** What the appraisal value alone would route to: tier 1 sub-committee, 2 committee, 3 meeting. */
+export interface ApprovalTierCriterion {
+  appraisalValue: number | null;
+  criterionTier: 1 | 2 | 3;
+  /** Which field the criterion reads: 'appraisalValue', 'facilityLimit' or another. Absent on an
+   *  older API: the hint then says just "value". */
+  valueField?: string;
+}
+
+/**
+ * The approval tier the appraisal value maps to, which the verifier may only raise.
+ * GET /api/workflows/instances/{workflowInstanceId}/approval-tier-criterion
+ * `data` stays undefined while loading and on error: the picker then stays hidden and no tier is
+ * sent, so the backend routes by value exactly as before.
+ */
+export const useGetApprovalTierCriterion = (
+  workflowInstanceId: string | undefined,
+  enabled: boolean,
+) => {
+  return useQuery({
+    queryKey: decisionSummaryKeys.approvalTierCriterion(workflowInstanceId!),
+    queryFn: async (): Promise<ApprovalTierCriterion> => {
+      const { data } = await axios.get(
+        `/api/workflows/instances/${workflowInstanceId}/approval-tier-criterion`,
+      );
+      return data;
+    },
+    enabled: enabled && !!workflowInstanceId,
+    // Must be fresh at submit time: a verifier may revisit the page after the value changed.
+    staleTime: 0,
+    refetchOnMount: 'always',
+    // A refetch while the confirm dialog is open could change the tier under the user's hands.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 };
 

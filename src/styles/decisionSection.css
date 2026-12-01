@@ -23,6 +23,15 @@
   --mc: var(--palette-danger);
   --mc-soft: color-mix(in srgb, var(--palette-danger) 12%, var(--palette-surface));
 }
+/* Meeting (approval tier 3, Pending Meeting): no violet palette token exists, so the Tailwind scale. */
+.dz-tone-M {
+  --mc: var(--color-violet-700);
+  --mc-soft: var(--color-violet-50);
+}
+[data-theme='dark'] .dz-tone-M {
+  --mc: var(--color-violet-300);
+  --mc-soft: color-mix(in srgb, var(--color-violet-500) 14%, var(--palette-surface));
+}
 
 /* ---------- the card: header, then two columns flush inside it ---------- */
 .dz {
@@ -375,6 +384,60 @@
 }
 .dz-tile:has(input:checked) .dz-tick svg {
   opacity: 1;
+}
+
+/* ---------- right: approval tier cards (a radio group; below-criterion cards are disabled) ---------- */
+.dz-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.dz-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 3.1429rem;
+  padding: 12px 14px;
+  border: 1px solid var(--palette-line);
+  border-radius: 10px;
+  background: var(--palette-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.dz-tier:hover:not(.dz-tier-off) {
+  border-color: var(--mc);
+}
+.dz-tier:has(input:focus-visible) {
+  outline: 2px solid var(--mc);
+  outline-offset: 2px;
+}
+.dz-tier:has(input:checked) {
+  border-color: var(--mc);
+  box-shadow: inset 0 0 0 1px var(--mc);
+  background: color-mix(in srgb, var(--mc-soft) 60%, var(--palette-surface));
+}
+.dz-tier-off {
+  cursor: not-allowed;
+  background: var(--palette-surface-2);
+  color: var(--palette-ink-3);
+}
+.dz-tier-no {
+  font-size: 0.8571rem;
+  font-weight: 700;
+  color: var(--palette-ink-3);
+}
+.dz-tier:has(input:checked) .dz-tier-no {
+  color: var(--mc);
+}
+@media (max-width: 640px) {
+  .dz-tiers {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- right: the fields the pick needs ---------- */

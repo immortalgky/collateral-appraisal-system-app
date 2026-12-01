@@ -22,13 +22,17 @@ export interface ActivityStep {
 
 /** The faint "where the picked decision sends the work" row after the current step. */
 export interface TimelineGhost {
-  /** Movement colour (F teal, B amber, C red); null = nothing picked yet (neutral, dashed). */
-  tone: 'F' | 'B' | 'C' | null;
+  /** Movement colour (F teal, B amber, C red, M violet = a meeting); null = nothing picked yet
+   *  (neutral, dashed). */
+  tone: 'F' | 'B' | 'C' | 'M' | null;
   icon: string;
   title: string;
   meta: string | null;
   /** The meta line is a warning (e.g. no assignee picked yet). */
   metaWarn?: boolean;
+  /** A second ghost row right after this one: the pick leads through two steps (e.g. Pending
+   *  Meeting, then Committee Approval). */
+  then?: TimelineGhost;
 }
 
 /** Route back: the earlier step the work returns to, by its title (null when it is unknown). */
@@ -432,37 +436,43 @@ const ActivityTrackingTimeline = ({
       })}
 
       {/* Ghost: where the picked (not yet submitted) decision sends the work */}
-      {shownGhost && (
-        // Keyed by the destination, so the slide-in restarts whenever the pick changes (not when only
-        // the assignee line does).
-        <div
-          key={`${shownGhost.tone ?? 'idle'}|${shownGhost.icon}|${shownGhost.title}`}
-          className="dz-ghost relative flex gap-3"
-        >
-          <div className="flex flex-col items-center">
+      {shownGhost &&
+        [shownGhost, ...(shownGhost.then ? [shownGhost.then] : [])].map((row, i, rows) => {
+          const hasNext = i < rows.length - 1;
+          return (
+            // Keyed by the destination, so the slide-in restarts whenever the pick changes (not when
+            // only the assignee line does). A row of its own tone (the second may differ) overrides
+            // the wrapper's.
             <div
-              className={clsx(
-                'size-5 rounded-full shrink-0 mt-0.5 flex items-center justify-center',
-                shownGhost.tone ? 'dz-ghost-dot' : 'dz-ghost-dot-idle',
-              )}
+              key={`${row.tone ?? 'idle'}|${row.icon}|${row.title}`}
+              className={clsx('dz-ghost relative flex gap-3', row.tone && `dz-tone-${row.tone}`)}
             >
-              <Icon name={shownGhost.icon} style="solid" className="size-2.5" />
-            </div>
-          </div>
-          <div className="flex-1 min-w-0">
-            {/* Not a step yet: say so, or a screen reader lists it as the next row of the history */}
-            <span className="sr-only">{t('decision.route.previewSr')} </span>
-            <span className={clsx('dz-step-name', !shownGhost.tone && 'dz-step-idle')}>
-              {shownGhost.title}
-            </span>
-            {shownGhost.meta && (
-              <div className={clsx('dz-step-meta', shownGhost.metaWarn && 'dz-warn')}>
-                {shownGhost.meta}
+              <div className="flex flex-col items-center">
+                <div
+                  className={clsx(
+                    'size-5 rounded-full shrink-0 mt-0.5 flex items-center justify-center',
+                    row.tone ? 'dz-ghost-dot' : 'dz-ghost-dot-idle',
+                  )}
+                >
+                  <Icon name={row.icon} style="solid" className="size-2.5" />
+                </div>
+                {hasNext && (
+                  <div className="w-0 flex-1 border-l-2 border-dashed dz-line-tone my-1" />
+                )}
               </div>
-            )}
-          </div>
-        </div>
-      )}
+              <div className={clsx('flex-1 min-w-0', hasNext && 'pb-4')}>
+                {/* Not a step yet: say so, or a screen reader lists it as the next row of the history */}
+                <span className="sr-only">{t('decision.route.previewSr')} </span>
+                <span className={clsx('dz-step-name', !row.tone && 'dz-step-idle')}>
+                  {row.title}
+                </span>
+                {row.meta && (
+                  <div className={clsx('dz-step-meta', row.metaWarn && 'dz-warn')}>{row.meta}</div>
+                )}
+              </div>
+            </div>
+          );
+        })}
     </div>
   );
 };

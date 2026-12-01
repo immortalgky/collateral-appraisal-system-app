@@ -23,6 +23,8 @@ import RecallItemDialog from './RecallItemDialog';
 import ReleaseItemDialog from './ReleaseItemDialog';
 import RemoveItemDialog from './RemoveItemDialog';
 import RouteBackItemDialog from './RouteBackItemDialog';
+import RouteBackToAppraisalDialog from './RouteBackToAppraisalDialog';
+import TierOriginChip from './TierOriginChip';
 
 interface MeetingItemsGroupedProps {
   meeting: MeetingDetailDto;
@@ -43,6 +45,12 @@ interface MeetingItemsGroupedProps {
    * the release and putting the item back to Pending on this meeting.
    */
   canRecallItems: boolean;
+  /**
+   * When true, a "send back to the appraisal team" button is shown on Pending decision items
+   * (IntAdmin / Admin, while the meeting is still `New`). Not the secretary's Route Back: that
+   * one keeps the case on this meeting.
+   */
+  canRouteBackToAppraisal: boolean;
 }
 
 // ── Decision badge ────────────────────────────────────────────────────────────
@@ -107,6 +115,7 @@ interface ItemActionsProps {
   canReleaseItems: boolean;
   canRemoveItems: boolean;
   canRecallItems: boolean;
+  canRouteBackToAppraisal: boolean;
 }
 
 const ItemActions = ({
@@ -115,21 +124,24 @@ const ItemActions = ({
   canReleaseItems,
   canRemoveItems,
   canRecallItems,
+  canRouteBackToAppraisal,
 }: ItemActionsProps) => {
   const { t } = useTranslation('meeting');
   const releaseDialog = useDisclosure();
   const routeBackDialog = useDisclosure();
   const removeDialog = useDisclosure();
   const recallDialog = useDisclosure();
+  const routeBackToAppraisalDialog = useDisclosure();
 
   const isPending = item.itemDecision === 'Pending';
   const showRelease = canReleaseItems && isPending;
   const showRemove = canRemoveItems && isPending;
+  const showRouteBackToAppraisal = canRouteBackToAppraisal && isPending;
   const showRecall =
     canRecallItems && item.itemDecision === 'Released' && !isVoteRoundResolved(item.voteOutcome);
 
   // Status now lives in its own column, so with no permitted actions this cell is simply empty.
-  if (!showRelease && !showRemove && !showRecall) return null;
+  if (!showRelease && !showRemove && !showRecall && !showRouteBackToAppraisal) return null;
 
   const appraisalLabel = item.appraisalNumber ?? 'item';
 
@@ -154,6 +166,14 @@ const ItemActions = ({
               onClick={routeBackDialog.onOpen}
             />
           </>
+        )}
+        {showRouteBackToAppraisal && (
+          <DecisionActionButton
+            tone="amber"
+            icon="arrow-rotate-left"
+            label={t('buttons.routeBack')}
+            onClick={routeBackToAppraisalDialog.onOpen}
+          />
         )}
         {showRemove && (
           <DecisionActionButton
@@ -190,6 +210,16 @@ const ItemActions = ({
             appraisalNo={item.appraisalNumber}
           />
         </>
+      )}
+      {showRouteBackToAppraisal && (
+        <RouteBackToAppraisalDialog
+          isOpen={routeBackToAppraisalDialog.isOpen}
+          onClose={routeBackToAppraisalDialog.onClose}
+          appraisalId={item.appraisalId}
+          appraisalNo={item.appraisalNumber}
+          workflowInstanceId={item.workflowInstanceId}
+          routeBackTarget={item.routeBackTarget}
+        />
       )}
       {showRemove && (
         <RemoveItemDialog
@@ -230,13 +260,15 @@ const ItemsTableColgroup = () => (
     <col />
     <col />
     <col className="w-40" />
+    {/* Tier origin: the "chosen tier · criterion tier N" chip is the widest thing in it */}
+    <col className="w-52" />
     <col className="w-28" />
     <col className="w-28" />
     <col className="w-24" />
   </colgroup>
 );
 
-const COLUMN_COUNT = 9;
+const COLUMN_COUNT = 10;
 
 // ── Row ───────────────────────────────────────────────────────────────────────
 
@@ -249,6 +281,7 @@ interface ItemRowProps {
   canReleaseItems: boolean;
   canRemoveItems: boolean;
   canRecallItems: boolean;
+  canRouteBackToAppraisal: boolean;
   /** Meeting roster, for the one-icon-per-approver vote display. */
   members: MeetingMemberDto[];
 }
@@ -261,6 +294,7 @@ const ItemRow = ({
   canReleaseItems,
   canRemoveItems,
   canRecallItems,
+  canRouteBackToAppraisal,
   members,
 }: ItemRowProps) => {
   const { t } = useTranslation('meeting');
@@ -329,6 +363,10 @@ const ItemRow = ({
         <td className="px-3 py-1.5 text-right text-sm font-semibold whitespace-nowrap tabular-nums text-(--palette-ink)">
           {formatMoney(item.appraisedValue)}
         </td>
+        {/* Where the tier came from: only decision rows have one (acknowledgements carry no tier) */}
+        <td className="px-3 py-1.5 whitespace-nowrap" aria-hidden={!showActions}>
+          {showActions && <TierOriginChip item={item} />}
+        </td>
         {/* Status — always rendered for decision rows, regardless of what the viewer may do.
             Acknowledgement rows have no decision, so both trailing cells stay empty. */}
         <td className="px-3 py-1.5 text-center whitespace-nowrap" aria-hidden={!showActions}>
@@ -350,6 +388,7 @@ const ItemRow = ({
               canReleaseItems={canReleaseItems}
               canRemoveItems={canRemoveItems}
               canRecallItems={canRecallItems}
+              canRouteBackToAppraisal={canRouteBackToAppraisal}
             />
           )}
         </td>
@@ -442,6 +481,7 @@ interface ItemsGroupTableProps {
   canReleaseItems: boolean;
   canRemoveItems: boolean;
   canRecallItems: boolean;
+  canRouteBackToAppraisal: boolean;
   /** Group accent colour; omitted for groups that have no assigned colour. */
   accentColor?: string;
   /** Meeting roster, for the one-icon-per-approver vote display. */
@@ -456,6 +496,7 @@ const ItemsGroupTable = ({
   canReleaseItems,
   canRemoveItems,
   canRecallItems,
+  canRouteBackToAppraisal,
   accentColor,
   members,
 }: ItemsGroupTableProps) => {
@@ -522,6 +563,9 @@ const ItemsGroupTable = ({
               <th className="px-3 pb-2 text-right text-[10px] font-semibold uppercase tracking-wider text-(--palette-gray-400)">
                 {t('columns.appraisalValue')}
               </th>
+              <th className="px-3 pb-2 text-left text-[10px] font-semibold uppercase tracking-wider text-(--palette-gray-400)">
+                {showActions ? t('columns.tierOrigin') : null}
+              </th>
               {/* Status and actions are separate columns: status must be readable on every row,
                   including rows the viewer has no permission to act on. Acknowledgement tables
                   leave both empty — they carry no decision — but keep the columns so the two
@@ -558,6 +602,7 @@ const ItemsGroupTable = ({
                 canReleaseItems={canReleaseItems}
                 canRemoveItems={canRemoveItems}
                 canRecallItems={canRecallItems}
+                canRouteBackToAppraisal={canRouteBackToAppraisal}
                 members={members}
               />
             ))}
@@ -574,7 +619,7 @@ const ItemsGroupTable = ({
                 <td className="px-3 py-2 text-right text-sm font-bold tabular-nums text-(--palette-ink)">
                   {formatMoney(subtotal)}
                 </td>
-                <td colSpan={3} />
+                <td colSpan={4} />
               </tr>
             </tfoot>
           )}
@@ -593,6 +638,7 @@ const MeetingItemsGrouped = ({
   canReleaseItems,
   canRemoveItems,
   canRecallItems,
+  canRouteBackToAppraisal,
 }: MeetingItemsGroupedProps) => {
   const { t } = useTranslation('meeting');
   const [search, setSearch] = useState('');
@@ -726,6 +772,7 @@ const MeetingItemsGrouped = ({
             canReleaseItems={canReleaseItems}
             canRemoveItems={canRemoveItems}
             canRecallItems={canRecallItems}
+            canRouteBackToAppraisal={canRouteBackToAppraisal}
             members={members}
           />
         ))}
@@ -747,6 +794,7 @@ const MeetingItemsGrouped = ({
             canReleaseItems={false}
             canRemoveItems={false}
             canRecallItems={false}
+            canRouteBackToAppraisal={false}
             members={members}
           />
         ))}
