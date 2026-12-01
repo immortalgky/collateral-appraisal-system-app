@@ -117,7 +117,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>((allProps, ref) => {
                 // a 1.8 line height for Thai marks, and the min-height keeps the text centred.
                 clsx(
                   controlGeometry(layout, { cell }),
-                  controlSkin({ error: !!error, disabled: isDisabled }),
+                  controlSkin({
+                    error: !!error,
+                    disabled: isDisabled,
+                    computed: !!props.readOnly && !isDisabled,
+                  }),
                 ),
             leftIcon && 'pl-9',
             rightIcon && 'pr-9',

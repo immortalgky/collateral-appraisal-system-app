@@ -3,13 +3,24 @@ import '@/i18n';
 import { act } from '@testing-library/react';
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form';
 import { render, screen } from '@/test/test-utils';
+import { FormReadOnlyContext } from '@/shared/components/form/context';
 import { AppraisalCopyProvider } from '../contexts/AppraisalCopyContext';
 import RequestForm from './RequestForm';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let methods: UseFormReturn<any>;
 
-function Harness({ purpose = '01', locked }: { purpose?: string; locked?: boolean }) {
+function Harness({
+  purpose = '01',
+  locked,
+  round = null,
+  readOnly = false,
+}: {
+  purpose?: string;
+  locked?: boolean;
+  round?: number | null;
+  readOnly?: boolean;
+}) {
   methods = useForm<Record<string, unknown>>({
     defaultValues: {
       purpose,
@@ -31,9 +42,18 @@ function Harness({ purpose = '01', locked }: { purpose?: string; locked?: boolea
     },
   });
   return (
-    <FormProvider {...methods}>
-      <RequestForm />
-    </FormProvider>
+    <FormReadOnlyContext.Provider value={readOnly}>
+      <FormProvider {...methods}>
+        <AppraisalCopyProvider
+          onCopySelect={() => {}}
+          onClear={() => {}}
+          disabled={false}
+          round={round}
+        >
+          <RequestForm />
+        </AppraisalCopyProvider>
+      </FormProvider>
+    </FormReadOnlyContext.Provider>
   );
 }
 
@@ -151,5 +171,60 @@ describe('RequestForm with the prior locked (submitted or Initiate draft)', () =
       </AppraisalCopyProvider>,
     );
     expect(screen.getByRole('button', { name: /Search prior appraisal/ })).toBeInTheDocument();
+  });
+});
+
+describe('RequestForm: the round of this construction inspection', () => {
+  const field = () => document.querySelector('[data-field="currentRound"]');
+
+  it('shows the round in a read-only (computed) box, with no helper line under it', () => {
+    render(<Harness purpose="06" round={4} />);
+    const box = screen.getByLabelText('This inspection');
+    expect(box).toHaveValue('Round 4');
+    // a computed value, not a disabled control: focusable, no not-allowed cursor, muted fill
+    expect(box).toHaveAttribute('readonly');
+    expect(box).toBeEnabled();
+    expect(box).not.toHaveClass('cursor-not-allowed');
+    expect(box).toHaveClass('bg-(--palette-surface-2)');
+    // Input points aria-describedby at its helper line whenever it has one
+    expect(box).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('narrows the purpose to a quarter row while shown, and leaves it half a row without', () => {
+    const purposeSpan = () => document.querySelector('[data-field="purpose"]')!;
+    const { unmount } = render(<Harness purpose="06" round={4} />);
+    expect(purposeSpan()).toHaveClass('col-span-3');
+    expect(purposeSpan()).not.toHaveClass('col-span-6');
+    unmount();
+    const hidden = render(<Harness purpose="06" round={null} />);
+    expect(purposeSpan()).toHaveClass('col-span-6');
+    hidden.unmount();
+    // the same on a read page
+    render(<Harness purpose="06" round={4} readOnly />);
+    expect(purposeSpan()).toHaveClass('col-span-3');
+  });
+
+  it('sits between the purpose and the priority', () => {
+    render(<Harness purpose="06" round={4} />);
+    const purpose = document.querySelector('[data-field="purpose"]')!;
+    const priority = document.querySelector('[data-field="priority"]')!;
+    expect(purpose.compareDocumentPosition(field()!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field()!.compareDocumentPosition(priority)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('is plain label and value on a read-only form, like its sibling fields', () => {
+    render(<Harness purpose="06" round={4} readOnly />);
+    expect(field()).toHaveTextContent('This inspection');
+    expect(screen.getByText('Round 4')).toBeInTheDocument();
+    expect(field()!.querySelector('input')).toBeNull();
+    // the purpose beside it is drawn the same way: no control, only label and value
+    expect(document.querySelector('[data-field="purpose"]')!.querySelector('button')).toBeNull();
+  });
+
+  // Whether there is a round at all (a CI prior that is not blocked) is the page's call: it hands
+  // over null otherwise (RequestPage.reviewFixes.test.tsx)
+  it('is hidden when the page hands over no round', () => {
+    render(<Harness purpose="06" round={null} />);
+    expect(field()).not.toBeInTheDocument();
   });
 });

@@ -206,6 +206,11 @@ export interface ConstructionChainStatus {
   selected?: {
     status: 'InProgress' | 'Complete' | 'NoData';
     progressPct: number | null;
+    /**
+     * This appraisal's own Construction Inspection round. null when it is not completed or has none;
+     * absent from an older API: show nothing then.
+     */
+    inspectionNumber?: number | null;
   };
   /**
    * The latest construction of the chain (any branch), not necessarily this appraisal's own. Drives

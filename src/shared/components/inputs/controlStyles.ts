@@ -111,6 +111,11 @@ interface ControlSkinState {
   small?: boolean;
   /** Secondary text colour, for a value still being typed (a half-entered date). */
   muted?: boolean;
+  /**
+   * Read-only (computed / derived) value, DESIGN.md 17.3: the muted fill and text of a disabled box,
+   * but focusable and without `cursor-not-allowed`. No hover edge; the focus style stays.
+   */
+  computed?: boolean;
 }
 
 /** Border, fill, text colour and the single focus style. Geometry comes from `controlGeometry`. */
@@ -121,6 +126,7 @@ export function controlSkin({
   trigger,
   small,
   muted,
+  computed,
 }: ControlSkinState): string {
   return clsx(
     'border transition-colors duration-200 placeholder:text-(--palette-ink-2)',
@@ -130,10 +136,15 @@ export function controlSkin({
     error
       ? 'border-danger text-danger-900 dark:text-(--palette-danger)'
       : 'border-(--palette-input-edge)',
-    !error && (disabled || muted ? 'text-(--palette-ink-2)' : 'text-(--palette-ink)'),
-    disabled ? 'bg-(--palette-surface-2) cursor-not-allowed' : 'bg-(--form-input-bg)',
+    !error && (disabled || muted || computed ? 'text-(--palette-ink-2)' : 'text-(--palette-ink)'),
+    disabled
+      ? 'bg-(--palette-surface-2) cursor-not-allowed'
+      : computed
+        ? 'bg-(--palette-surface-2)'
+        : 'bg-(--form-input-bg)',
     !disabled &&
       !error &&
+      !computed &&
       (within
         ? 'not-focus-within:hover:border-(--palette-input-edge-hover)'
         : 'hover:border-(--palette-input-edge-hover)'),
