@@ -1,4 +1,4 @@
-import type { ItemDecision, MeetingStatus } from './api/types';
+import type { AppraisalType, ItemDecision, MeetingStatus } from './api/types';
 
 /**
  * Permission strings for the Meeting feature.
@@ -292,3 +292,21 @@ export const getPrimaryToolbarAction = (
       return null;
   }
 };
+
+/** Decision groups in agenda order (3-6). */
+export const DECISION_GROUP_ORDER: AppraisalType[] = [
+  'New',
+  'ReAppraisal',
+  'Progressive',
+  'PreAppraisal',
+];
+
+/** The one violet accent for "this item was moved to another agenda" (chip, open button, card). */
+export const AGENDA_ACCENT = {
+  border: 'border-violet-600 dark:border-violet-400',
+  ring: 'ring-violet-600 dark:ring-violet-400',
+  bg: 'bg-violet-50 dark:bg-violet-500/10',
+  text: 'text-violet-700 dark:text-violet-300',
+  /** Softer border for the passive chip. */
+  chipBorder: 'border-violet-200 dark:border-violet-500/30',
+} as const;

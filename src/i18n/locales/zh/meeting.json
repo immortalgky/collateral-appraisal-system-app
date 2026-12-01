@@ -112,6 +112,22 @@
     "Released": "已发布",
     "RoutedBack": "已退回"
   },
+  "agendaMove": {
+    "button": "调整议程",
+    "buttonAria": "调整 {{no}} 的议程",
+    "title": "将 {{no}} 调整到议程",
+    "hint": "系统默认：{{label}}（按评估类型）",
+    "tagSystem": "系统默认",
+    "tagCurrent": "当前",
+    "reset": "恢复系统默认",
+    "close": "关闭",
+    "movedFrom": "原属 {{label}}",
+    "confirmTitle": "将 {{no}} 调整到 {{label}}？",
+    "confirmBody": "已发送的会议邀请将与新议程不一致，系统不会重新发送邀请。再次打印邀请函或会议纪要时将显示新议程。",
+    "confirmAction": "确认调整议程",
+    "moved": "议程已调整",
+    "moveFailed": "调整议程失败"
+  },
   "decisionGroups": {
     "New": "新评估",
     "ReAppraisal": "再评估",
