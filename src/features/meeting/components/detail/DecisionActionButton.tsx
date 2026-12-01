@@ -12,7 +12,7 @@ import clsx from 'clsx';
 
 import Icon from '@/shared/components/Icon';
 
-type ActionTone = 'emerald' | 'red' | 'amber' | 'slate';
+type ActionTone = 'emerald' | 'red' | 'amber' | 'slate' | 'violet';
 
 /**
  * Resting state is a soft tint; hover deepens it. `slate` is the neutral destructive default —
@@ -27,22 +27,28 @@ const TONES: Record<ActionTone, string> = {
     'bg-(--palette-warn-wash) text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white focus-visible:ring-amber-400',
   slate:
     'bg-(--palette-surface-3) text-(--palette-gray-500) hover:bg-red-500 hover:text-white focus-visible:ring-(--palette-line-strong)',
+  // Agenda accent (see AGENDA_ACCENT) — the move-agenda control.
+  violet:
+    'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-600 hover:text-white focus-visible:ring-violet-400',
 };
 
-interface DecisionActionButtonProps extends Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'aria-label' | 'title'
-> {
+/** Pressed state for toggle-style buttons (e.g. the open move-agenda panel): solid fill. */
+const ACTIVE = 'bg-violet-600 text-white focus-visible:ring-violet-400';
+
+interface DecisionActionButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
   tone: ActionTone;
   icon: string;
-  /** Becomes both the tooltip and the accessible name — required, since there is no visible text. */
+  /** Becomes the tooltip and, unless `aria-label` is passed, the accessible name — required, since there is no visible text. */
   label: string;
+  /** Solid-filled "panel open" state; only meaningful for the `violet` tone. */
+  active?: boolean;
 }
 
 const DecisionActionButton = ({
   tone,
   icon,
   label,
+  active,
   className,
   ...props
 }: DecisionActionButtonProps) => (
@@ -54,7 +60,7 @@ const DecisionActionButton = ({
       'inline-flex size-7 shrink-0 items-center justify-center rounded-full',
       'transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1',
       'disabled:cursor-not-allowed disabled:opacity-50',
-      TONES[tone],
+      active ? ACTIVE : TONES[tone],
       className,
     )}
     {...props}

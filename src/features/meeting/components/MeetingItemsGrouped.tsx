@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useIsMutating } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import NativeSelect from '@/shared/components/inputs/NativeSelect';
 import clsx from 'clsx';
@@ -13,11 +14,20 @@ import type {
   MeetingDetailDto,
   MeetingItemDto,
   MeetingMemberDto,
+  MeetingStatus,
 } from '../api/types';
-import { ACK_GROUP_COLORS, DECISION_GROUP_COLORS, DECISION_ROW_ACCENT } from '../constants';
-import { isVoteRoundResolved } from '../utils/meetingStats';
+import {
+  ACK_GROUP_COLORS,
+  AGENDA_ACCENT,
+  DECISION_GROUP_COLORS,
+  DECISION_GROUP_ORDER,
+  DECISION_ROW_ACCENT,
+} from '../constants';
+import { isAgendaMoved, isVoteRoundResolved } from '../utils/meetingStats';
 import { useMeetingFormat } from '../utils/useMeetingFormat';
+import { MOVE_AGENDA_MUTATION_KEY } from '../api/meetings';
 import DecisionActionButton from './detail/DecisionActionButton';
+import ItemAgendaMovePanel from './ItemAgendaMovePanel';
 import ItemVoteBar, { VoteOutcomeChip } from './detail/ItemVoteBar';
 import RecallItemDialog from './RecallItemDialog';
 import ReleaseItemDialog from './ReleaseItemDialog';
@@ -48,9 +58,14 @@ interface MeetingItemsGroupedProps {
   /**
    * When true, a "send back to the appraisal team" button is shown on Pending decision items
    * (IntAdmin / Admin, while the meeting is still `New`). Not the secretary's Route Back: that
-   * one keeps the case on this meeting.
+   * one keeps the case on this meeting. Defaults to false.
    */
-  canRouteBackToAppraisal: boolean;
+  canRouteBackToAppraisal?: boolean;
+  /**
+   * When true, each Decision row gets a "move agenda" button. The parent computes it from the
+   * MEETING_ADMIN permission and the meeting not being Ended/Cancelled.
+   */
+  canMoveAgenda: boolean;
 }
 
 // ── Decision badge ────────────────────────────────────────────────────────────
@@ -116,6 +131,8 @@ interface ItemActionsProps {
   canRemoveItems: boolean;
   canRecallItems: boolean;
   canRouteBackToAppraisal: boolean;
+  /** Extra control rendered at the end of the icon row (the move-agenda toggle). */
+  extra?: ReactNode;
 }
 
 const ItemActions = ({
@@ -125,6 +142,7 @@ const ItemActions = ({
   canRemoveItems,
   canRecallItems,
   canRouteBackToAppraisal,
+  extra,
 }: ItemActionsProps) => {
   const { t } = useTranslation('meeting');
   const releaseDialog = useDisclosure();
@@ -141,7 +159,8 @@ const ItemActions = ({
     canRecallItems && item.itemDecision === 'Released' && !isVoteRoundResolved(item.voteOutcome);
 
   // Status now lives in its own column, so with no permitted actions this cell is simply empty.
-  if (!showRelease && !showRemove && !showRecall && !showRouteBackToAppraisal) return null;
+  if (!showRelease && !showRemove && !showRecall && !showRouteBackToAppraisal && !extra)
+    return null;
 
   const appraisalLabel = item.appraisalNumber ?? 'item';
 
@@ -191,6 +210,7 @@ const ItemActions = ({
             onClick={recallDialog.onOpen}
           />
         )}
+        {extra}
       </div>
 
       {showRelease && (
@@ -264,13 +284,22 @@ const ItemsTableColgroup = () => (
     <col className="w-52" />
     <col className="w-28" />
     <col className="w-28" />
-    <col className="w-24" />
+    <col className="w-40" />
   </colgroup>
 );
 
 const COLUMN_COUNT = 10;
 
 // ── Row ───────────────────────────────────────────────────────────────────────
+
+/** Shared "move agenda" state: one panel open at a time across the whole page. */
+interface AgendaMoveState {
+  status: MeetingStatus;
+  openItemId: string | null;
+  /** A move request is in flight: closing/toggling now would drop its toast callbacks. */
+  busy: boolean;
+  onToggle: (itemId: string) => void;
+}
 
 interface ItemRowProps {
   item: MeetingItemDto;
@@ -284,6 +313,8 @@ interface ItemRowProps {
   canRouteBackToAppraisal: boolean;
   /** Meeting roster, for the one-icon-per-approver vote display. */
   members: MeetingMemberDto[];
+  /** Set only when the viewer may move Decision items between agendas. */
+  agendaMove?: AgendaMoveState;
 }
 
 const ItemRow = ({
@@ -296,6 +327,7 @@ const ItemRow = ({
   canRecallItems,
   canRouteBackToAppraisal,
   members,
+  agendaMove,
 }: ItemRowProps) => {
   const { t } = useTranslation('meeting');
   const { formatMoney, formatDateTime } = useMeetingFormat();
@@ -354,6 +386,26 @@ const ItemRow = ({
         </td>
         <td className="truncate px-3 py-1.5 text-left text-sm text-(--palette-ink)">
           {item.customerName}
+          {showActions && isAgendaMoved(item) && (
+            <div className="mt-1">
+              <span
+                className={clsx(
+                  'inline-flex items-center rounded-full border px-2 py-px text-xs font-semibold whitespace-nowrap print:hidden',
+                  AGENDA_ACCENT.chipBorder,
+                  AGENDA_ACCENT.bg,
+                  AGENDA_ACCENT.text,
+                )}
+              >
+                {t('agendaMove.movedFrom', {
+                  label: t(
+                    item.appraisalType
+                      ? `decisionGroups.${item.appraisalType}`
+                      : 'decisionGroups.other',
+                  ),
+                })}
+              </span>
+            </div>
+          )}
         </td>
         {/* Staff is context, not the subject of the row — muted so the eye lands on the
             appraisal number, the customer and the value. */}
@@ -389,10 +441,39 @@ const ItemRow = ({
               canRemoveItems={canRemoveItems}
               canRecallItems={canRecallItems}
               canRouteBackToAppraisal={canRouteBackToAppraisal}
+              extra={
+                agendaMove && (
+                  <DecisionActionButton
+                    tone="violet"
+                    icon="arrows-up-down"
+                    label={t('agendaMove.button')}
+                    aria-label={t('agendaMove.buttonAria', { no: label })}
+                    active={agendaMove.openItemId === item.id}
+                    aria-expanded={agendaMove.openItemId === item.id}
+                    disabled={agendaMove.busy}
+                    onClick={() => agendaMove.onToggle(item.id)}
+                    className="print:hidden"
+                  />
+                )
+              }
             />
           )}
         </td>
       </tr>
+
+      {agendaMove?.openItemId === item.id && (
+        <tr className="bg-(--palette-surface-2) print:hidden">
+          <td colSpan={COLUMN_COUNT} className="px-4 py-3">
+            <ItemAgendaMovePanel
+              meetingId={meetingId}
+              meetingStatus={agendaMove.status}
+              busy={agendaMove.busy}
+              item={item}
+              onClose={() => agendaMove.onToggle(item.id)}
+            />
+          </td>
+        </tr>
+      )}
 
       {expanded && (
         <tr className="bg-(--palette-surface-2)/70">
@@ -463,8 +544,6 @@ const ItemRow = ({
 
 // ── Group table ───────────────────────────────────────────────────────────────
 
-const DECISION_GROUP_ORDER: AppraisalType[] = ['New', 'ReAppraisal', 'Progressive', 'PreAppraisal'];
-
 /**
  * Acknowledgement group keys, urgent first.
  * These are the raw values the API groups by — '2' = urgent, '1' = standard. (Note the
@@ -486,6 +565,7 @@ interface ItemsGroupTableProps {
   accentColor?: string;
   /** Meeting roster, for the one-icon-per-approver vote display. */
   members: MeetingMemberDto[];
+  agendaMove?: AgendaMoveState;
 }
 
 const ItemsGroupTable = ({
@@ -499,6 +579,7 @@ const ItemsGroupTable = ({
   canRouteBackToAppraisal,
   accentColor,
   members,
+  agendaMove,
 }: ItemsGroupTableProps) => {
   const { t } = useTranslation('meeting');
   const { formatMoney } = useMeetingFormat();
@@ -604,6 +685,7 @@ const ItemsGroupTable = ({
                 canRecallItems={canRecallItems}
                 canRouteBackToAppraisal={canRouteBackToAppraisal}
                 members={members}
+                agendaMove={agendaMove}
               />
             ))}
           </tbody>
@@ -638,12 +720,26 @@ const MeetingItemsGrouped = ({
   canReleaseItems,
   canRemoveItems,
   canRecallItems,
-  canRouteBackToAppraisal,
+  canRouteBackToAppraisal = false,
+  canMoveAgenda,
 }: MeetingItemsGroupedProps) => {
   const { t } = useTranslation('meeting');
   const [search, setSearch] = useState('');
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>('all');
   const debouncedSearch = useDebounce(search);
+  const movesInFlight = useIsMutating({ mutationKey: MOVE_AGENDA_MUTATION_KEY });
+  const [moveOpenId, setMoveOpenId] = useState<string | null>(null);
+  // Losing the right to move unmounts the panel row; forget which one was open so it cannot
+  // pop back open if the right returns. (Adjusting state during render, not an effect.)
+  if (!canMoveAgenda && moveOpenId !== null) setMoveOpenId(null);
+  const agendaMove: AgendaMoveState | undefined = canMoveAgenda
+    ? {
+        status: meeting.status,
+        openItemId: moveOpenId,
+        busy: movesInFlight > 0,
+        onToggle: id => setMoveOpenId(open => (open === id ? null : id)),
+      }
+    : undefined;
 
   const totalItemCount =
     meeting.items.decisionItems.reduce((s, g) => s + g.items.length, 0) +
@@ -722,7 +818,10 @@ const MeetingItemsGrouped = ({
             <input
               type="search"
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => {
+                setSearch(e.target.value);
+                setMoveOpenId(null);
+              }}
               placeholder={t('items.searchPlaceholder')}
               aria-label={t('items.searchPlaceholder')}
               className="w-full rounded-lg border border-(--palette-line) py-1.5 pl-8 pr-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -731,7 +830,10 @@ const MeetingItemsGrouped = ({
 
           <NativeSelect
             value={decisionFilter}
-            onChange={e => setDecisionFilter(e.target.value as DecisionFilter)}
+            onChange={e => {
+              setDecisionFilter(e.target.value as DecisionFilter);
+              setMoveOpenId(null);
+            }}
             aria-label={t('columns.decision')}
           >
             <option value="all">{t('items.allDecisions')}</option>
@@ -774,6 +876,7 @@ const MeetingItemsGrouped = ({
             canRecallItems={canRecallItems}
             canRouteBackToAppraisal={canRouteBackToAppraisal}
             members={members}
+            agendaMove={agendaMove}
           />
         ))}
       </div>

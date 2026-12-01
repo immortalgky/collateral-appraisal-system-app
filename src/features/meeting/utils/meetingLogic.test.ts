@@ -41,4 +41,22 @@ describe('meeting awaiting-votes logic', () => {
     expect(isVoteRoundResolved('cancelled')).toBe(true);
     expect(isVoteRoundResolved('route_back')).toBe(true);
   });
+
+  it('orders decision groups by agenda, not by the order the API returned them', () => {
+    const pending = (id: string) =>
+      ({ id, itemDecision: 'Pending', appraisedValue: 1 }) as MeetingItemDto;
+    const meeting = {
+      items: {
+        decisionItems: [
+          { group: 'PreAppraisal', items: [pending('pre')] },
+          { group: 'Mystery', items: [pending('unknown')] },
+          { group: 'New', items: [pending('new')] },
+        ],
+        acknowledgementItems: [],
+      },
+    } as unknown as MeetingDetailDto;
+    const stats = computeMeetingStats(meeting);
+    expect(stats.decisionItems.map(i => i.id)).toEqual(['new', 'pre', 'unknown']);
+    expect(stats.firstPendingItem?.id).toBe('new');
+  });
 });

@@ -123,6 +123,8 @@ export interface MeetingItemDto extends TierOverrideDto {
   activityId: string | null;
   kind: MeetingItemKind;
   appraisalType: AppraisalType | null;
+  /** Agenda the secretary moved this Decision item to; null = follows `appraisalType`. */
+  agendaOverride: AppraisalType | null;
   acknowledgementGroup: AcknowledgementGroup | null;
   itemDecision: ItemDecision;
   decisionAt: string | null;

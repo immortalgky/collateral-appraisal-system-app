@@ -8,10 +8,13 @@
  *   and the `['meetingQueue']` cache as appropriate.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import axios from '@shared/api/axiosInstance';
 import { invalidateQueriesFor } from '@/features/appraisal/store/liftoffStore';
 import type {
   AddMeetingItemsRequest,
+  AppraisalType,
   AddMeetingMemberRequest,
   BulkCreateMeetingsRequest,
   BulkCreateMeetingsResponse,
@@ -588,6 +591,41 @@ export const useRemoveMeetingDocument = () => {
       queryClient.invalidateQueries({
         queryKey: meetingDocumentKeys.byMeeting(variables.meetingId),
       });
+    },
+  });
+};
+
+export const MOVE_AGENDA_MUTATION_KEY = ['moveMeetingItemAgenda'] as const;
+
+/** PATCH /meetings/{id}/items/{itemId}/agenda — `agenda: null` restores the system default. */
+export const useMoveMeetingItemAgenda = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation('meeting');
+
+  return useMutation({
+    mutationKey: MOVE_AGENDA_MUTATION_KEY,
+    mutationFn: async ({
+      meetingId,
+      itemId,
+      agenda,
+    }: {
+      meetingId: string;
+      itemId: string;
+      agenda: AppraisalType | null;
+    }) => {
+      await axios.patch(`/meetings/${meetingId}/items/${itemId}/agenda`, { agenda });
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: meetingKeys.all });
+      // Toasts live here, not in `mutate()` callbacks: those are dropped if the panel unmounts
+      // mid-request (search, filter, permission change), these still run.
+      toast.success(t('agendaMove.moved'));
+      // Returned so the mutation stays pending (and the UI locked) until the detail refetch lands.
+      return queryClient.invalidateQueries({ queryKey: meetingKeys.detail(variables.meetingId) });
+    },
+    onError: (error: unknown) => {
+      const detail = (error as { apiError?: { detail?: string } })?.apiError?.detail;
+      toast.error(detail || t('agendaMove.moveFailed'));
     },
   });
 };
