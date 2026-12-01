@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@shared/api/axiosInstance';
+import { appraisalSearchKeys } from '@/features/appraisal/api/appraisalSearch';
 import type { AppraisalSuspensionLog, AppraisalSuspensionPage, SuspensionFilter } from '../types';
 
 export interface AppraisalSuspensionParams {
@@ -63,6 +64,12 @@ export function useSetAppraisalSuspension() {
       return data;
     },
     // Also on error: a 400 (already suspended / not suspended) means the row on screen is stale.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: appraisalSuspensionKeys.all }),
+    // The appraisal header and the appraisal search list show the flag too.
+    onSettled: (_data, _error, vars) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: appraisalSuspensionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['appraisal', vars.appraisalId], exact: true }),
+        queryClient.invalidateQueries({ queryKey: appraisalSearchKeys.all }),
+      ]),
   });
 }

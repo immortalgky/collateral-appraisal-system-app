@@ -59,8 +59,11 @@ function AppraisalSuspensionPage() {
       pageSize,
     });
 
+  // A term below the minimum is never sent; show the hint instead of treating it as no search
+  // (which would list every suspended appraisal as if it matched).
+  const isSearchTooShort = debouncedSearch.length > 0 && !searchValue;
   // Same rule as the query's `enabled`, applied to the debounced value so "not found" never flashes while typing.
-  const hasQuery = !!searchValue || statusFilter === 'Suspended';
+  const hasQuery = !isSearchTooShort && (!!searchValue || statusFilter === 'Suspended');
   const items = hasQuery ? (data?.items ?? []) : [];
   const totalCount = hasQuery ? (data?.count ?? 0) : 0;
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -108,6 +111,11 @@ function AppraisalSuspensionPage() {
                 ) : undefined
               }
             />
+            {isSearchTooShort && (
+              <p aria-live="polite" className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+                {t('page.searchTooShort', { count: MIN_SEARCH_LENGTH })}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">

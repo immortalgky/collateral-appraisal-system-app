@@ -740,7 +740,7 @@ function AppraisalResultsTable({
                                 aria-label={t('list.isSuspended.tooltip')}
                                 className="inline-flex shrink-0 text-(--palette-danger)"
                               >
-                                <Icon style="solid" name="ban" className="size-3" />
+                                <Icon style="solid" name="ban" className="text-xs" />
                               </span>
                             )}
                           </span>
