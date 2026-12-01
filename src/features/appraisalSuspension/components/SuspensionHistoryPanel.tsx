@@ -29,7 +29,12 @@ const LogEntry = ({ log, isLast }: { log: AppraisalSuspensionLog; isLast: boolea
         )}
       />
       <div className="min-w-0 flex-1 space-y-1">
-        <Badge size="sm" tone={suspended ? 'red' : 'green'} className="whitespace-nowrap">
+        <Badge
+          size="sm"
+          tone={suspended ? 'red' : 'green'}
+          className="whitespace-nowrap"
+          dot={false}
+        >
           {t(suspended ? 'history.toSuspended' : 'history.toReactivated')}
         </Badge>
         <p className="text-xs text-(--palette-gray-500)">

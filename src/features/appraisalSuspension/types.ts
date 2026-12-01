@@ -7,6 +7,7 @@ export interface AppraisalSuspensionRow {
   appraisalType: string;
   completedAt: string | null;
   isSuspended: boolean;
+  actionAt: string | null;
 }
 
 /** Matches the API's SuspensionFilter enum (`?status=`). */

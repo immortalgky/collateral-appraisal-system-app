@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
-import { render, screen, userEvent } from '@/test/test-utils';
+import { render, screen, userEvent, waitFor } from '@/test/test-utils';
 import en from '@/i18n/locales/en/appraisalSuspension.json';
 import SuspensionHistoryPanel from './components/SuspensionHistoryPanel';
 import SuspensionActionDialog from './components/SuspensionActionDialog';
@@ -28,6 +28,7 @@ const row: AppraisalSuspensionRow = {
   customerName: 'Somchai',
   appraisedValue: 1000,
   appraisalType: 'Initial',
+  actionAt: null,
   completedAt: null,
   isSuspended: false,
 };
@@ -88,5 +89,42 @@ describe('SuspensionActionDialog', () => {
     await userEvent.type(screen.getByRole('textbox', { hidden: true }), 'reason');
     await userEvent.click(screen.getByRole('button', { name: /^suspend$/i, hidden: true }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AppraisalSuspensionPage search and rows', () => {
+  const loaded = (items: AppraisalSuspensionRow[] = []) => ({
+    data: { items, count: items.length },
+    isLoading: false,
+    isFetching: false,
+    isPlaceholderData: false,
+    isError: false,
+    refetch: vi.fn(),
+  });
+  const lastParams = () => hooks.list.mock.calls.at(-1)![0];
+
+  it('does not send a term below the minimum length and shows the hint', async () => {
+    hooks.list.mockReturnValue(loaded());
+    render(<AppraisalSuspensionPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Suspended' }));
+    await userEvent.type(screen.getByRole('textbox'), '26');
+    expect(await screen.findByText('Type at least 3 characters to search')).toBeInTheDocument();
+    expect(lastParams().appraisalNumber).toBeUndefined();
+    // Not shown as an (empty) search result either.
+    expect(screen.queryByText('No appraisals found')).toBeNull();
+
+    await userEvent.type(screen.getByRole('textbox'), '8');
+    await waitFor(() => expect(lastParams().appraisalNumber).toBe('268'));
+    expect(screen.queryByText('Type at least 3 characters to search')).toBeNull();
+  });
+
+  it('shows the action time of a row in the Last Updated column', async () => {
+    hooks.list.mockReturnValue(
+      loaded([{ ...row, isSuspended: true, actionAt: '2026-03-04T09:05:00' }]),
+    );
+    render(<AppraisalSuspensionPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Suspended' }));
+    const cells = screen.getByText('AP-001').closest('tr')!.querySelectorAll('td');
+    expect(cells[6].textContent).toBe('04/03/2026 09:05');
   });
 });

@@ -121,6 +121,10 @@
       "Completed": "Completed",
       "Cancelled": "Cancelled"
     },
+    "isSuspended": {
+      "suspended": "Suspended",
+      "tooltip": "Appraisal suspended"
+    },
     "priority": {
       "Normal": "Normal",
       "High": "High"

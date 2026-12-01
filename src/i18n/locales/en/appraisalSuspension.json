@@ -9,6 +9,7 @@
       "Suspended": "Suspended"
     },
     "clearSearch": "Clear search",
+    "searchTooShort": "Type at least {{count}} characters to search",
     "resultCount_one": "{{count}} appraisal",
     "resultCount_other": "{{count}} appraisals"
   },
@@ -20,6 +21,7 @@
       "appraisedValue": "Appraised Value",
       "completedAt": "Completed Date",
       "status": "Status",
+      "actionAt": "Last Updated",
       "actions": "Actions"
     },
     "empty": "No appraisals found",
