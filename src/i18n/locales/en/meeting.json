@@ -6,7 +6,7 @@
     },
     "queue": {
       "title": "Awaiting Meeting Queue",
-      "subtitle": "Tier-3 appraisals (appraisal value > 30M) waiting to be assigned to a meeting"
+      "subtitle": "Tier-3 appraisals (appraisal value > 30M, or tier 3 chosen by the verifier) waiting to be assigned to a meeting"
     }
   },
   "tabs": {
@@ -36,7 +36,8 @@
     "appraisalStaff": "Appraisal Staff",
     "decision": "Decision",
     "no": "No",
-    "votes": "Votes"
+    "votes": "Votes",
+    "tierOrigin": "Tier origin"
   },
   "filters": {
     "searchPlaceholder": "Search meeting no. or customer name",
@@ -196,7 +197,8 @@
     "inProgress": "Meeting is in progress. Release decision items to approval, or route them back to staff.",
     "routedBack": "One or more items have been routed back. Release all decision items to close the meeting.",
     "cancelled": "Meeting cancelled. Items returned to the queue.",
-    "cancelReason": "Reason: {{reason}}"
+    "cancelReason": "Reason: {{reason}}",
+    "routeBackToAppraisal": "The invitation has not been sent · sending back here removes the case from this meeting and returns it to the appraisal team in one step. After the fix it joins the queue again, not this meeting."
   },
   "detail": {
     "start": "Start",
@@ -287,7 +289,7 @@
     "adding": "Adding..."
   },
   "queue": {
-    "description": "Tier-3 appraisals (facility limit > 30M) waiting to be assigned to a meeting",
+    "description": "Tier-3 appraisals (appraisal value > 30M, or tier 3 chosen by the verifier) waiting to be assigned to a meeting",
     "selectMeetingFirst": "Select a meeting first"
   },
   "toasts": {
@@ -456,5 +458,30 @@
   },
   "roster": {
     "removeTitle": "Remove Member"
+  },
+  "tierOrigin": {
+    "byValue": "By value",
+    "chip": "Chosen tier · criterion tier {{tier}}",
+    "popoverTitle": "Verifier chose tier 3 (criterion tier {{tier}})",
+    "step": "Internal Appraisal Verification"
+  },
+  "routeBackToAppraisal": {
+    "description": "Send {{label}} back to the appraisal team for revision. A reason is required. The case leaves the queue and the meeting, and after the fix it goes through verification again before re-entering the queue.",
+    "destination": "It returns to the appraisal team (the step before verification)",
+    "destinationStep": "It returns to {{step}} ({{kind}})",
+    "targets": {
+      "Internal": {
+        "step": "Internal Appraisal Execution",
+        "kind": "internal appraisal"
+      },
+      "External": {
+        "step": "Appraisal Book Verification",
+        "kind": "external appraisal company"
+      },
+      "Offline": {
+        "step": "Offline Appraisal Book Keyin",
+        "kind": "offline book"
+      }
+    }
   }
 }
