@@ -121,6 +121,10 @@
       "Completed": "เสร็จสิ้น",
       "Cancelled": "ยกเลิก"
     },
+    "isSuspended": {
+      "suspended": "ถูกระงับ",
+      "tooltip": "ผลประเมินถูกระงับ"
+    },
     "priority": {
       "Normal": "ปกติ",
       "High": "สูง"

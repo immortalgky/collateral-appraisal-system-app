@@ -121,6 +121,10 @@
       "Completed": "已完成",
       "Cancelled": "已取消"
     },
+    "isSuspended": {
+      "suspended": "已暂停",
+      "tooltip": "估价已暂停"
+    },
     "priority": {
       "Normal": "普通",
       "High": "高"

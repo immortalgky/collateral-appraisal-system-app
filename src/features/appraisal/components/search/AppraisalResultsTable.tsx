@@ -733,6 +733,16 @@ function AppraisalResultsTable({
                                 <Icon style="solid" name="flag" className="size-3" />
                               </span>
                             )}
+                            {item.isSuspended && (
+                              <span
+                                role="img"
+                                title={t('list.isSuspended.tooltip')}
+                                aria-label={t('list.isSuspended.tooltip')}
+                                className="inline-flex shrink-0 text-(--palette-danger)"
+                              >
+                                <Icon style="solid" name="ban" className="size-3" />
+                              </span>
+                            )}
                           </span>
                           <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
                             <span

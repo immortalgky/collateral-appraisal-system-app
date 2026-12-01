@@ -20,6 +20,7 @@
       "appraisedValue": "估价金额",
       "completedAt": "完成日期",
       "status": "状态",
+      "actionAt": "更新时间",
       "actions": "操作"
     },
     "empty": "未找到估价记录",

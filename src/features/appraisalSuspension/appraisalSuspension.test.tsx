@@ -28,6 +28,7 @@ const row: AppraisalSuspensionRow = {
   customerName: 'Somchai',
   appraisedValue: 1000,
   appraisalType: 'Initial',
+  actionAt: null,
   completedAt: null,
   isSuspended: false,
 };

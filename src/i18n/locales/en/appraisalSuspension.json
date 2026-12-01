@@ -20,6 +20,7 @@
       "appraisedValue": "Appraised Value",
       "completedAt": "Completed Date",
       "status": "Status",
+      "actionAt": "Last Updated",
       "actions": "Actions"
     },
     "empty": "No appraisals found",

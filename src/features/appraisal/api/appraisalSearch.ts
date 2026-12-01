@@ -65,6 +65,7 @@ export interface AppraisalDto {
   appraisalType: string;
   priority: string;
   isPma: boolean;
+  isSuspended: boolean;
   purpose: string | null;
   previouslyQuotedNumber?: string | null;
   channel: string | null;

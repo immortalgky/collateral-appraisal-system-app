@@ -10,8 +10,9 @@ import Pagination from '@/shared/components/Pagination';
 import SlideOverPanel from '@/shared/components/SlideOverPanel';
 import { TableRowSkeleton } from '@/shared/components/Skeleton';
 import { formatNumber } from '@/shared/utils/formatUtils';
-import { formatLocaleDate } from '@/shared/utils/dateUtils';
+import { formatLocaleDate, formatLocaleDateTime } from '@/shared/utils/dateUtils';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { MIN_SEARCH_LENGTH } from '@shared/api/search';
 import { useAppraisalTypeLabel } from '@/shared/hooks/useCodeLabels';
 import { useAppraisalSuspensions } from '../api/appraisalSuspension';
 import SuspensionActionDialog from '../components/SuspensionActionDialog';
@@ -26,8 +27,9 @@ const COLUMNS = [
   ['customerName', 'text-left'],
   ['appraisalType', 'text-left'],
   ['appraisedValue', 'text-right'],
-  ['completedAt', 'text-left'],
+  ['completedAt', 'text-right'],
   ['status', 'text-center'],
+  ['actionAt', 'text-right'],
   ['actions', 'text-center sticky right-0 z-20 bg-(--palette-surface-2)'],
 ] as const;
 
@@ -47,16 +49,18 @@ function AppraisalSuspensionPage() {
 
   const debouncedSearch = useDebounce(searched, 300).trim();
 
+  const searchValue = debouncedSearch.length >= MIN_SEARCH_LENGTH ? debouncedSearch : undefined;
+
   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
     useAppraisalSuspensions({
-      appraisalNumber: debouncedSearch || undefined,
+      appraisalNumber: searchValue,
       status: statusFilter,
       pageNumber,
       pageSize,
     });
 
   // Same rule as the query's `enabled`, applied to the debounced value so "not found" never flashes while typing.
-  const hasQuery = !!debouncedSearch || statusFilter === 'Suspended';
+  const hasQuery = !!searchValue || statusFilter === 'Suspended';
   const items = hasQuery ? (data?.items ?? []) : [];
   const totalCount = hasQuery ? (data?.count ?? 0) : 0;
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -201,7 +205,7 @@ function AppraisalSuspensionPage() {
                     <td className="px-4 py-2.5 text-right tabular-nums text-(--palette-ink)">
                       {row.appraisedValue != null ? formatNumber(row.appraisedValue, 2) : '—'}
                     </td>
-                    <td className="px-4 py-2.5 text-(--palette-ink) whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-(--palette-ink) whitespace-nowrap text-right">
                       {formatLocaleDate(row.completedAt, i18n.language)}
                     </td>
                     <td className="px-4 py-2.5 text-center">
@@ -212,6 +216,11 @@ function AppraisalSuspensionPage() {
                       >
                         {t(row.isSuspended ? 'table.suspended' : 'table.active')}
                       </Badge>
+                    </td>
+                    <td className="px-4 py-2.5 text-(--palette-ink) whitespace-nowrap text-right">
+                      {row.actionAt != null
+                        ? formatLocaleDateTime(row.actionAt, i18n.language)
+                        : '—'}
                     </td>
                     <td className="px-4 py-2.5 text-center sticky right-0 z-[1] bg-inherit">
                       <div className="inline-flex items-center gap-2">
