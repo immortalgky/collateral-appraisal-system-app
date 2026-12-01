@@ -31,6 +31,7 @@
       "purposeAndType": "Purpose · Job Type",
       "propertyType": "Collateral",
       "company": "Company",
+      "appraisalDate": "Appraisal Date",
       "appointment": "Appointment",
       "created": "Created",
       "slaBusinessDays": "SLA (days)",
@@ -70,6 +71,7 @@
       "collapse": "Hide filters",
       "created": "Created",
       "slaDue": "SLA due",
+      "appraisalDate": "Appraisal date",
       "assigneeUserId": "Assignee",
       "add": "Add filter",
       "pinnedGroup": "Pinned on the bar",
@@ -197,6 +199,7 @@
       "my-company-queue": "Appraisals assigned to your company"
     },
     "priorityHigh": "High priority",
+    "prevAppraisal": "From appraisal {{number}}",
     "saved": "Saved",
     "saveCurrentSearch": "Save current search",
     "searchNamePlaceholder": "Search name...",

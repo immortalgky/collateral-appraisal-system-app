@@ -31,6 +31,7 @@
       "purposeAndType": "วัตถุประสงค์ · ประเภทงาน",
       "propertyType": "หลักประกัน",
       "company": "บริษัท",
+      "appraisalDate": "วันที่ประเมิน",
       "appointment": "นัดหมาย",
       "created": "วันที่สร้าง",
       "slaBusinessDays": "SLA (วัน)",
@@ -70,6 +71,7 @@
       "collapse": "ซ่อนตัวกรอง",
       "created": "วันที่สร้าง",
       "slaDue": "กำหนด SLA",
+      "appraisalDate": "วันที่ประเมิน",
       "assigneeUserId": "ผู้รับผิดชอบ",
       "add": "เพิ่มตัวกรอง",
       "pinnedGroup": "ปักหมุดไว้บนแถบ",
@@ -197,6 +199,7 @@
       "my-company-queue": "งานประเมินที่มอบหมายให้บริษัทของคุณ"
     },
     "priorityHigh": "ความสำคัญสูง",
+    "prevAppraisal": "จากเล่มประเมิน {{number}}",
     "saved": "ที่บันทึกไว้",
     "saveCurrentSearch": "บันทึกการค้นหานี้",
     "searchNamePlaceholder": "ตั้งชื่อการค้นหา...",
