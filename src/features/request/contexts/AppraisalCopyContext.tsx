@@ -13,8 +13,9 @@ interface AppraisalCopyHandlers {
   /** A pick is loading: the selector is locked so no second pick or clear can overlap it. */
   disabled: boolean;
   /**
-   * The next Construction Inspection round, display-only: kept out of the form, where a reset (a
-   * save's refetch) would drop it. null when there is none to show.
+   * This request's own Construction Inspection round (the next one, or the one stamped once
+   * submitted), shown by RequestForm's "this inspection" field. Display-only: kept out of the form,
+   * where a reset (a save's refetch) would drop it. null when there is none to show.
    */
   round: number | null;
   /** The chain status of the picked prior, display-only like `round`. null when there is none. */

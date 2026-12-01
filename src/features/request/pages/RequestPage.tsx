@@ -605,11 +605,11 @@ function RequestPage() {
     ],
   );
 
-  // What the prior-appraisal strip shows for a construction inspection is display-only: it is asked
-  // for, and shown, only while a prior is set and the purpose is a construction-inspection one,
-  // whatever order those came in (a pick, a purpose chosen afterwards, a draft or duplicate that
-  // arrives with both). The query keys carry the prior, so a late answer for an appraisal picked
-  // before is never shown.
+  // What the prior-appraisal strip and the round field show for a construction inspection is
+  // display-only: it is asked for, and shown, only while a prior is set and the purpose is a
+  // construction-inspection one, whatever order those came in (a pick, a purpose chosen afterwards,
+  // a draft or duplicate that arrives with both). The query keys carry the prior, so a late answer
+  // for an appraisal picked before is never shown.
   const purposeNow = useWatch({ control: methods.control, name: 'purpose' });
   const prevIdNow = useWatch({ control: methods.control, name: 'detail.prevAppraisalId' });
   const isCiPrior = !!prevIdNow && CI_PURPOSES.includes(purposeNow ?? '');
@@ -619,13 +619,6 @@ function RequestPage() {
   // (a checker or non-owner looking at it) is not submitted, so it still shows what the maker saw.
   const settled = isSubmitted;
   const { data: nextRound } = useNextInspectionNumber(prevIdNow, isCiPrior && !settled);
-  // Handed to the prior-appraisal strip through AppraisalCopyProvider, not written into the form: a
-  // display-only value in form state is lost on every reset (a save's refetch) and counts as a change.
-  const inspectionRound = !isCiPrior
-    ? null
-    : settled
-      ? (requestData?.inspectionNumber ?? null)
-      : (nextRound ?? null);
   // The chain status of the prior is read whenever it is shown, submitted or not: the prior's own
   // construction % does not depend on this request. Once settled it is handed over without the
   // parts about the chain's other work (blockReason, latestAppraisal), which would only describe
@@ -644,6 +637,18 @@ function RequestPage() {
     isCiPrior && !settled && submitRefusal && submitRefusal.priorId === (prevIdNow ?? null)
       ? submitRefusal.reason
       : null;
+  // Handed to RequestForm's "this inspection" field through AppraisalCopyProvider, not written into
+  // the form: a display-only value in form state is lost on every reset (a save's refetch) and counts
+  // as a change. Null while the prior is blocked (the same two inputs the strip reads: the request
+  // cannot go ahead, and a round would mislead). Also null until the chain status is known (it is
+  // null for a non-CI prior), so a blocked prior never flashes a round first and one whose status
+  // failed shows none.
+  const inspectionRound =
+    !chainStatus || priorRefusal || chainStatus.blockReason
+      ? null
+      : settled
+        ? (requestData?.inspectionNumber ?? null)
+        : (nextRound ?? null);
 
   // A save or submit the API refused because of the prior's chain (its error carries the reason as a
   // code): says so on the banner and in a toast, and reads the status again, which may have moved
@@ -1269,8 +1274,9 @@ function RequestPage() {
                       >
                         <div className="flex flex-col gap-6">
                           <CustomersForm />
-                          {/* The prior-appraisal strip gets the pick / clear handlers (and the inspection
-                              round) from AppraisalCopyProvider: a full copy when creating,
+                          {/* The prior-appraisal strip gets the pick / clear handlers from
+                              AppraisalCopyProvider, and the form's round field the inspection round
+                              and the prior's chain: a full copy when creating,
                               reference + carried files when reopening a draft. A submitted request
                               and a draft Initiate created have the purpose and the prior locked
                               (display-only); that lock is `meta.priorLocked`, not the provider. */}

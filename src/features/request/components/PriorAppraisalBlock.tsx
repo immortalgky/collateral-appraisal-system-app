@@ -49,8 +49,6 @@ export default function PriorAppraisalBlock() {
     control,
     name: ['purpose', ID, NAME, VALUE, DATE],
   });
-  // Handed down by the page, not read from the form (see AppraisalCopyContext)
-  const round = copy?.round ?? null;
   const latestPurposeName = useParameterDescription(
     'AppraisalPurpose',
     copy?.chain?.latestAppraisal?.purposeCode,
@@ -91,8 +89,8 @@ export default function PriorAppraisalBlock() {
   if (hasPrior) {
     // The construction-inspection extras: only for those purposes, and only what the page handed
     // down. For a submitted or read-only request the page leaves out the block reason and the newer
-    // appraisal (they would only describe this request itself), so the prior's own figure and the
-    // round stay and nothing red shows.
+    // appraisal (they would only describe this request itself), so the prior's own figure and its
+    // round stay and nothing red shows. This request's own round is not here: RequestForm shows it.
     const ci = CI_PURPOSES.includes(purpose);
     const chain = ci ? (copy?.chain ?? null) : null;
     const blocked = ci ? (copy?.rejection ?? chain?.blockReason ?? null) : null;
@@ -101,7 +99,10 @@ export default function PriorAppraisalBlock() {
     const own = blocked ? null : chain?.selected;
     const ownPct = own?.progressPct;
     const latest = blocked ? null : (chain?.latestAppraisal ?? null);
+    const priorRound = own?.inspectionNumber;
     const facts = [
+      // The prior's own round, right after its number (null/absent: an older API, or not completed)
+      priorRound != null && t('requestForm.prior.round', { n: priorRound }),
       // No value (masked, never set, or 0 from the API) reads "—", as the search modal shows it.
       Number(value) > 0
         ? t('copyBanner.value', {
@@ -109,7 +110,6 @@ export default function PriorAppraisalBlock() {
           })
         : t('requestForm.prior.valueNone'),
       date && t('copyBanner.date', { date: formatDate(date, 'dd/MM/yyyy') }),
-      ci && !blocked && round != null && t('requestForm.prior.round', { n: round }),
     ].filter(Boolean);
     const swapToLatest = canEdit ? copy?.onUseLatest : undefined;
     return (

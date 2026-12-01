@@ -96,9 +96,7 @@ describe('RequestPage: the inspection round', () => {
     const calls = rounds();
     serveRequest(withPrior({}));
     renderEdit();
-    expect(
-      await screen.findByText(/Inspection round 4/, {}, { timeout: 4000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Round 4', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(calls.n).toBe(1);
   });
 
@@ -107,14 +105,12 @@ describe('RequestPage: the inspection round', () => {
     serveRequest(withPrior({}));
     const queryClient = createTestQueryClient();
     renderEdit(undefined, queryClient);
-    expect(
-      await screen.findByText(/Inspection round 4/, {}, { timeout: 4000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Round 4', {}, { timeout: 4000 })).toBeInTheDocument();
 
     // what a save does: the request is read again and the form is reset to it
     await act(() => queryClient.invalidateQueries({ queryKey: ['request', 'r-1'] }));
     await new Promise(resolve => setTimeout(resolve, 600));
-    expect(screen.getByText(/Inspection round 4/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Round 4')).toBeInTheDocument();
   });
 
   it('is still asked for and shown on a read-only draft: only a submitted request is settled', async () => {
@@ -129,10 +125,80 @@ describe('RequestPage: the inspection round', () => {
       { initialEntries: ['/requests/r-1'] },
     );
 
-    expect(
-      await screen.findByText(/Inspection round 4/, {}, { timeout: 4000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Round 4', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(calls.n).toBe(1);
+  });
+
+  it('waits for the chain status: no round while it is pending, shown once it is unblocked', async () => {
+    const calls = rounds();
+    serveRequest(withPrior({}));
+    let release = () => {};
+    const gate = new Promise<void>(resolve => (release = resolve));
+    server.use(
+      http.get('*/api/appraisals/prev-1/construction-chain-status', async () => {
+        await gate;
+        return HttpResponse.json({
+          appraisalId: 'prev-1',
+          selected: { status: 'InProgress', progressPct: 50 },
+          construction: {
+            status: 'InProgress',
+            progressPct: 50,
+            sourceAppraisalId: 'prev-1',
+            sourceAppraisalNumber: '69000002',
+            sourceInspectionNumber: 3,
+            sourceCompletedAt: '2026-03-14T00:00:00',
+          },
+          laterInspection: null,
+          openInspectionRequest: null,
+          latestAppraisal: null,
+          blockReason: null,
+        });
+      }),
+    );
+    renderEdit();
+    try {
+      // the next round is answered, the chain is not: nothing yet, and the purpose keeps half a row
+      await waitFor(() => expect(calls.n).toBe(1));
+      await new Promise(resolve => setTimeout(resolve, 500));
+      expect(screen.queryByDisplayValue(/^Round \d/)).toBeNull();
+    } finally {
+      // never leave the chain-status request hanging, whatever the assertion above did
+      release();
+    }
+    expect(await screen.findByDisplayValue('Round 4', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('is not shown while the prior is blocked by its chain', async () => {
+    const calls = rounds();
+    serveRequest(withPrior({}));
+    server.use(
+      http.get('*/api/appraisals/prev-1/construction-chain-status', () =>
+        HttpResponse.json({
+          appraisalId: 'prev-1',
+          selected: { status: 'Complete', progressPct: 100 },
+          construction: {
+            status: 'Complete',
+            progressPct: 100,
+            sourceAppraisalId: 'prev-1',
+            sourceAppraisalNumber: '69000002',
+            sourceInspectionNumber: 3,
+            sourceCompletedAt: '2026-03-14T00:00:00',
+          },
+          laterInspection: null,
+          openInspectionRequest: null,
+          latestAppraisal: null,
+          blockReason: 'ConstructionComplete',
+        }),
+      ),
+    );
+    renderEdit();
+    expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent(
+      /already 100% built/,
+    );
+    // the next round has been answered too, so only the block can be what keeps the field away
+    await waitFor(() => expect(calls.n).toBe(1));
+    await new Promise(resolve => setTimeout(resolve, 500));
+    expect(screen.queryByDisplayValue(/^Round \d/)).toBeNull();
   });
 
   describe('once the request is submitted', () => {
@@ -181,10 +247,10 @@ describe('RequestPage: the inspection round', () => {
       serveChain({ status: 'InProgress', progressPct: 72.5 });
       serveRequest(submitted({ inspectionNumber: 4 }));
       renderEdit();
-      expect(
-        await screen.findByText(/Inspection round 4/, {}, { timeout: 4000 }),
-      ).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Round 4', {}, { timeout: 4000 })).toBeInTheDocument();
       expect(await screen.findByText(/Construction 72\.50%/)).toBeInTheDocument();
+      // the strip is the prior's: this request's round is in its own field, not in the strip
+      expect(strip()).not.toHaveTextContent('Inspection round');
       noBlockedUi();
       expect(calls.n).toBe(0);
     });
@@ -197,6 +263,7 @@ describe('RequestPage: the inspection round', () => {
       expect(
         await screen.findByText(/Construction 72\.50%/, {}, { timeout: 4000 }),
       ).toBeInTheDocument();
+      expect(screen.queryByDisplayValue(/^Round \d/)).toBeNull();
       expect(screen.queryByText(/Inspection round/)).toBeNull();
       noBlockedUi();
       expect(calls.n).toBe(0);
