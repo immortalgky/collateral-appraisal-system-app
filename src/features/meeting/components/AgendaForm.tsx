@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 import Button from '@/shared/components/Button';
-import { ValidationText } from '@/shared/components/form/ValidationText';
+import Textarea from '@/shared/components/inputs/Textarea';
 import { type UpdateAgendaFormValues, useUpdateAgendaSchema } from '../schemas/meeting';
 import { useUpdateMeetingAgenda } from '../api/meetings';
+
+/** Mirrors the zod `.max(2000)` and the DB column length. */
+const AGENDA_MAX_LENGTH = 2000;
 
 interface AgendaFormProps {
   meetingId: string;
@@ -28,10 +31,10 @@ const AgendaForm = ({
   const schema = useUpdateAgendaSchema();
 
   const {
-    register,
+    control,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { isDirty },
   } = useForm<UpdateAgendaFormValues>({
     resolver: zodResolver(schema),
     defaultValues: initialValues,
@@ -61,73 +64,45 @@ const AgendaForm = ({
     ? t('fields.agendaCertifyMinutesWithNo', { no: previousEndedMeetingNo })
     : t('fields.agendaCertifyMinutes');
 
+  const fields = [
+    {
+      name: 'agendaCertifyMinutes',
+      label: certifyLabel,
+      placeholder: t('fields.agendaCertifyMinutesPlaceholder'),
+    },
+    {
+      name: 'agendaChairmanInformed',
+      label: t('fields.agendaChairmanInformed'),
+      placeholder: t('fields.agendaChairmanInformedPlaceholder'),
+    },
+    {
+      name: 'agendaOthers',
+      label: t('fields.agendaOthers'),
+      placeholder: t('fields.agendaOthersPlaceholder'),
+    },
+  ] as const;
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div>
-        <label
-          htmlFor="agenda-certifyMinutes"
-          className="block text-sm font-medium text-(--palette-ink) mb-1"
-        >
-          {certifyLabel}
-        </label>
-        <textarea
-          id="agenda-certifyMinutes"
-          rows={3}
-          {...register('agendaCertifyMinutes')}
-          disabled={!editable}
-          className="w-full rounded-lg border border-(--palette-line-strong) px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-(--palette-surface-2) disabled:text-(--palette-gray-500)"
-          placeholder={t('fields.agendaCertifyMinutesPlaceholder')}
+      {fields.map(({ name, label, placeholder }) => (
+        <Controller
+          key={name}
+          control={control}
+          name={name}
+          render={({ field, fieldState }) => (
+            <Textarea
+              {...field}
+              value={field.value ?? ''}
+              label={label}
+              rows={6}
+              maxLength={AGENDA_MAX_LENGTH}
+              disabled={!editable}
+              placeholder={placeholder}
+              error={fieldState.error?.message}
+            />
+          )}
         />
-        {errors.agendaCertifyMinutes && (
-          <p className="mt-1 text-xs text-(--palette-danger)">
-            <ValidationText message={errors.agendaCertifyMinutes.message} />
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label
-          htmlFor="agenda-chairmanInformed"
-          className="block text-sm font-medium text-(--palette-ink) mb-1"
-        >
-          {t('fields.agendaChairmanInformed')}
-        </label>
-        <textarea
-          id="agenda-chairmanInformed"
-          rows={3}
-          {...register('agendaChairmanInformed')}
-          disabled={!editable}
-          className="w-full rounded-lg border border-(--palette-line-strong) px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-(--palette-surface-2) disabled:text-(--palette-gray-500)"
-          placeholder={t('fields.agendaChairmanInformedPlaceholder')}
-        />
-        {errors.agendaChairmanInformed && (
-          <p className="mt-1 text-xs text-(--palette-danger)">
-            <ValidationText message={errors.agendaChairmanInformed.message} />
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label
-          htmlFor="agenda-others"
-          className="block text-sm font-medium text-(--palette-ink) mb-1"
-        >
-          {t('fields.agendaOthers')}
-        </label>
-        <textarea
-          id="agenda-others"
-          rows={3}
-          {...register('agendaOthers')}
-          disabled={!editable}
-          className="w-full rounded-lg border border-(--palette-line-strong) px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-(--palette-surface-2) disabled:text-(--palette-gray-500)"
-          placeholder={t('fields.agendaOthersPlaceholder')}
-        />
-        {errors.agendaOthers && (
-          <p className="mt-1 text-xs text-(--palette-danger)">
-            <ValidationText message={errors.agendaOthers.message} />
-          </p>
-        )}
-      </div>
+      ))}
 
       {editable && (
         <div className="flex justify-end pt-2">

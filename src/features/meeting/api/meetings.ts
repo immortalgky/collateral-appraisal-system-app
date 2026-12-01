@@ -8,9 +8,13 @@
  *   and the `['meetingQueue']` cache as appropriate.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import axios from '@shared/api/axiosInstance';
+import { invalidateQueriesFor } from '@/features/appraisal/store/liftoffStore';
 import type {
   AddMeetingItemsRequest,
+  AppraisalType,
   AddMeetingMemberRequest,
   BulkCreateMeetingsRequest,
   BulkCreateMeetingsResponse,
@@ -34,6 +38,15 @@ import type {
   UpdateMeetingMemberPositionRequest,
   UpdateMeetingRequest,
 } from './types';
+
+/** The task-list caches (prefixes), as useCompleteActivity invalidates them. */
+const TASK_LIST_KEYS = [
+  ['my-tasks'],
+  ['kanban-column'],
+  ['task-group-counts'],
+  ['task-counts'],
+  ['pool-tasks'],
+] as const;
 
 // ==================== Query Keys ====================
 
@@ -61,6 +74,7 @@ export const meetingKeys = {
         ...(params.sortDir && { sortDir: params.sortDir }),
       },
     ] as const,
+  detailAll: ['meeting'] as const,
   detail: (id: string) => ['meeting', id] as const,
   queue: (params: GetMeetingQueueParams) =>
     [
@@ -335,6 +349,38 @@ export const useReleaseMeetingItem = () => {
   });
 };
 
+/**
+ * POST /meetings/queue/items/{appraisalId}/routeback — IntAdmin sends a queued (or, while the
+ * meeting is still New, an agenda) tier-3 case back to the appraisal team.
+ */
+export const useRouteBackToAppraisal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      appraisalId,
+      body,
+    }: {
+      appraisalId: string;
+      /** Not sent: names the workflow instance whose caches go stale on success. */
+      workflowInstanceId: string | null;
+      body: RouteBackItemRequest;
+    }) => {
+      await axios.post(`/meetings/queue/items/${appraisalId}/routeback`, body);
+    },
+    onSuccess: (_data, { appraisalId, workflowInstanceId }) => {
+      // The case moved back in its workflow: refresh the task lists and what shows where it is
+      // (workflow progress, task history, the task itself), as completing an activity does.
+      for (const queryKey of TASK_LIST_KEYS) queryClient.invalidateQueries({ queryKey });
+      void invalidateQueriesFor(queryClient, [appraisalId, workflowInstanceId]);
+      queryClient.invalidateQueries({ queryKey: meetingKeys.queueAll });
+      // The case may have been on a meeting's agenda: refresh every meeting view too.
+      queryClient.invalidateQueries({ queryKey: meetingKeys.detailAll });
+      queryClient.invalidateQueries({ queryKey: meetingKeys.all });
+    },
+  });
+};
+
 /** POST /meetings/{id}/items/{appraisalId}/routeback */
 export const useRouteBackMeetingItem = () => {
   const queryClient = useQueryClient();
@@ -545,6 +591,41 @@ export const useRemoveMeetingDocument = () => {
       queryClient.invalidateQueries({
         queryKey: meetingDocumentKeys.byMeeting(variables.meetingId),
       });
+    },
+  });
+};
+
+export const MOVE_AGENDA_MUTATION_KEY = ['moveMeetingItemAgenda'] as const;
+
+/** PATCH /meetings/{id}/items/{itemId}/agenda — `agenda: null` restores the system default. */
+export const useMoveMeetingItemAgenda = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation('meeting');
+
+  return useMutation({
+    mutationKey: MOVE_AGENDA_MUTATION_KEY,
+    mutationFn: async ({
+      meetingId,
+      itemId,
+      agenda,
+    }: {
+      meetingId: string;
+      itemId: string;
+      agenda: AppraisalType | null;
+    }) => {
+      await axios.patch(`/meetings/${meetingId}/items/${itemId}/agenda`, { agenda });
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: meetingKeys.all });
+      // Toasts live here, not in `mutate()` callbacks: those are dropped if the panel unmounts
+      // mid-request (search, filter, permission change), these still run.
+      toast.success(t('agendaMove.moved'));
+      // Returned so the mutation stays pending (and the UI locked) until the detail refetch lands.
+      return queryClient.invalidateQueries({ queryKey: meetingKeys.detail(variables.meetingId) });
+    },
+    onError: (error: unknown) => {
+      const detail = (error as { apiError?: { detail?: string } })?.apiError?.detail;
+      toast.error(detail || t('agendaMove.moveFailed'));
     },
   });
 };

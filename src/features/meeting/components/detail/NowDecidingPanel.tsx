@@ -12,6 +12,7 @@ import Button from '@/shared/components/Button';
 import Icon from '@/shared/components/Icon';
 import { useDisclosure } from '@/shared/hooks/useDisclosure';
 import type { AppraisalType, MeetingItemDto } from '../../api/types';
+import { DECISION_GROUP_ORDER } from '../../constants';
 import { useMeetingFormat } from '../../utils/useMeetingFormat';
 import ReleaseItemDialog from '../ReleaseItemDialog';
 import RouteBackItemDialog from '../RouteBackItemDialog';
@@ -23,8 +24,6 @@ interface NowDecidingPanelProps {
   /** False when the viewer may watch but not decide — the panel then shows context only. */
   canDecide: boolean;
 }
-
-const KNOWN_TYPES = new Set<string>(['New', 'ReAppraisal', 'Progressive', 'PreAppraisal']);
 
 const NowDecidingPanel = ({ meetingId, item, remaining, canDecide }: NowDecidingPanelProps) => {
   const { t } = useTranslation('meeting');
@@ -44,9 +43,11 @@ const NowDecidingPanel = ({ meetingId, item, remaining, canDecide }: NowDeciding
   }
 
   const label = item.appraisalNumber ?? item.appraisalId.slice(0, 8);
+  // The agenda the item is actually discussed under: a moved item follows its override.
+  const agenda = item.agendaOverride ?? item.appraisalType;
   const typeLabel =
-    item.appraisalType && KNOWN_TYPES.has(item.appraisalType)
-      ? t(`decisionGroups.${item.appraisalType}` as `decisionGroups.${AppraisalType}`)
+    agenda && DECISION_GROUP_ORDER.includes(agenda)
+      ? t(`decisionGroups.${agenda}` as `decisionGroups.${AppraisalType}`)
       : t('decisionGroups.other');
 
   return (

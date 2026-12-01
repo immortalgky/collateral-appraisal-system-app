@@ -6,7 +6,7 @@
     },
     "queue": {
       "title": "等待会议队列",
-      "subtitle": "等待分配会议的三级评估（评估价值 > 3000万）"
+      "subtitle": "等待分配会议的三级评估（评估价值 > 3000万，或核验人选择三级）"
     }
   },
   "tabs": {
@@ -36,7 +36,8 @@
     "appraisalStaff": "评估人员",
     "decision": "决议",
     "no": "序",
-    "votes": "投票"
+    "votes": "投票",
+    "tierOrigin": "级别来源"
   },
   "filters": {
     "searchPlaceholder": "搜索会议编号或客户名称",
@@ -112,6 +113,22 @@
     "Released": "已发布",
     "RoutedBack": "已退回"
   },
+  "agendaMove": {
+    "button": "调整议程",
+    "buttonAria": "调整 {{no}} 的议程",
+    "title": "将 {{no}} 调整到议程",
+    "hint": "系统默认：{{label}}（按评估类型）",
+    "tagSystem": "系统默认",
+    "tagCurrent": "当前",
+    "reset": "恢复系统默认",
+    "close": "关闭",
+    "movedFrom": "原属 {{label}}",
+    "confirmTitle": "将 {{no}} 调整到 {{label}}？",
+    "confirmBody": "已发送的会议邀请将与新议程不一致，系统不会重新发送邀请。再次打印邀请函或会议纪要时将显示新议程。",
+    "confirmAction": "确认调整议程",
+    "moved": "议程已调整",
+    "moveFailed": "调整议程失败"
+  },
   "decisionGroups": {
     "New": "新评估",
     "ReAppraisal": "再评估",
@@ -180,7 +197,8 @@
     "inProgress": "会议正在进行中。将决议项目发布供审批，或退回给工作人员修改。",
     "routedBack": "一个或多个项目已被退回。请发布所有决议项目以关闭会议。",
     "cancelled": "会议已取消，项目已返回队列。",
-    "cancelReason": "原因：{{reason}}"
+    "cancelReason": "原因：{{reason}}",
+    "routeBackToAppraisal": "尚未发送邀请函 · 在此退回将使案件离开本次会议并一步退回评估团队。修改完成后案件将重新进入队列，不会回到本次会议。"
   },
   "detail": {
     "start": "开始",
@@ -271,7 +289,7 @@
     "adding": "添加中..."
   },
   "queue": {
-    "description": "等待分配会议的三级评估（融资限额 > 3000万）",
+    "description": "等待分配会议的三级评估（评估价值 > 3000万，或核验人选择三级）",
     "selectMeetingFirst": "请先选择一个会议"
   },
   "toasts": {
@@ -440,5 +458,30 @@
   },
   "roster": {
     "removeTitle": "移除委员"
+  },
+  "tierOrigin": {
+    "byValue": "按价值",
+    "chip": "自选级别 · 标准第 {{tier}} 级",
+    "popoverTitle": "核验人选择第 3 级（标准第 {{tier}} 级）",
+    "step": "Internal Appraisal Verification"
+  },
+  "routeBackToAppraisal": {
+    "description": "将 {{label}} 退回评估团队修改，必须提供原因。案件将离开队列和会议，修改完成后需重新核验才会再次进入队列。",
+    "destination": "将退回评估团队（核验之前的步骤）",
+    "destinationStep": "将退回 {{step}}（{{kind}}）",
+    "targets": {
+      "Internal": {
+        "step": "Internal Appraisal Execution",
+        "kind": "内部评估"
+      },
+      "External": {
+        "step": "Appraisal Book Verification",
+        "kind": "外部评估公司"
+      },
+      "Offline": {
+        "step": "Offline Appraisal Book Keyin",
+        "kind": "系统外评估书"
+      }
+    }
   }
 }

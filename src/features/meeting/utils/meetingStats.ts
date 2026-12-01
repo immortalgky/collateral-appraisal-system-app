@@ -9,6 +9,7 @@
  * entirely and report how many items were skipped, so the UI can qualify a total rather than
  * silently understating it.
  */
+import { DECISION_GROUP_ORDER } from '../constants';
 import type { ItemDecision, MeetingDetailDto, MeetingItemDto } from '../api/types';
 
 export interface ValueTotal {
@@ -75,7 +76,15 @@ export const flattenGroups = (
 ): MeetingItemDto[] => groups.flatMap(g => g.items);
 
 export const computeMeetingStats = (meeting: MeetingDetailDto): MeetingStats => {
-  const decisionGroups = meeting.items.decisionItems;
+  // Agenda order (3-6), not the order the API happened to return: moving items between agendas
+  // makes the two differ, and "first pending" must follow the order the meeting is read in.
+  const agendaRank = (group: string) => {
+    const i = DECISION_GROUP_ORDER.findIndex(g => g === group);
+    return i === -1 ? DECISION_GROUP_ORDER.length : i;
+  };
+  const decisionGroups = [...meeting.items.decisionItems].sort(
+    (a, b) => agendaRank(a.group) - agendaRank(b.group),
+  );
   const decisionItems = flattenGroups(decisionGroups);
   const ackItems = flattenGroups(meeting.items.acknowledgementItems);
   const allItems = [...decisionItems, ...ackItems];
@@ -129,3 +138,7 @@ export const computeMeetingStats = (meeting: MeetingDetailDto): MeetingStats => 
  */
 export const isVoteRoundResolved = (voteOutcome: string | null | undefined): boolean =>
   voteOutcome != null && voteOutcome !== 'reject';
+
+/** A Decision item the secretary moved away from the agenda its appraisal type dictates. */
+export const isAgendaMoved = (item: MeetingItemDto) =>
+  item.agendaOverride != null && item.agendaOverride !== item.appraisalType;
