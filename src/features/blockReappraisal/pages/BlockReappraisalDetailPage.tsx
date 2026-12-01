@@ -454,7 +454,7 @@ function CondoUnitsTable({ units, sortKey, sortDir, onSort }: UnitsTableProps) {
             <td className="py-1.5 px-3 text-(--palette-gray-500) tabular-nums">
               {u.sequenceNumber}
             </td>
-            <td className="py-1.5 px-3 text-(--palette-ink)">{u.floor ?? '-'}</td>
+            <td className="py-1.5 px-3 text-(--palette-ink)">{u.floorNumber ?? '-'}</td>
             <td className="py-1.5 px-3 text-(--palette-ink)">{u.towerName ?? '-'}</td>
             <td className="py-1.5 px-3 text-(--palette-ink)">{u.condoRegistrationNumber ?? '-'}</td>
             <td className="py-1.5 px-3 text-(--palette-ink)">{u.roomNumber ?? '-'}</td>

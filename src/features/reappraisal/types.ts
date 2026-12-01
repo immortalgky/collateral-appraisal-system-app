@@ -50,7 +50,8 @@ export interface ReappraisalCandidateListItem {
   /** Units matched for the row: 1 = found (unit* below), 0 = none, more = ambiguous. */
   unitMatchedUnits?: number;
   unitTowerName?: string;
-  unitFloor?: number;
+  unitFloorNumber?: string | null;
+  unitFloorLevel?: number | null;
   unitRoomNumber?: string;
   unitHouseNumber?: string;
   unitPlotNumber?: string;
@@ -101,7 +102,8 @@ export interface BlockUnitInfo {
   matchedUnits: number;
   matchedBy?: 'Ticket' | 'CollateralName' | 'CollateralAddress';
   towerName?: string;
-  floor?: number;
+  floorNumber?: string | null;
+  floorLevel?: number | null;
   roomNumber?: string;
   condoRegistrationNumber?: string;
   usableArea?: number;

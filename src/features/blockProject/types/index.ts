@@ -263,7 +263,7 @@ export interface ProjectModel {
 
 /**
  * Superset unit DTO for both Condo and LandAndBuilding.
- * Condo-side: floor, towerName, condoRegistrationNumber, roomNumber.
+ * Condo-side: floorNumber, floorLevel, towerName, condoRegistrationNumber, roomNumber.
  * LB-side: plotNumber, houseNumber, numberOfFloors, landArea.
  */
 export interface ProjectUnit {
@@ -276,7 +276,10 @@ export interface ProjectUnit {
   usableArea?: number;
   sellingPrice?: number;
   // Condo-only
-  floor?: number;
+  /** Display / report floor name ("12A"). Show this to humans. */
+  floorNumber?: string | null;
+  /** Calculation-only floor (floor increment) and the sort key. */
+  floorLevel?: number | null;
   towerName?: string;
   condoRegistrationNumber?: string;
   roomNumber?: string;
@@ -330,7 +333,8 @@ export interface ProjectUnitPrice {
   /** Sold units still carry a price and count in every total. */
   isSold: boolean;
   // Condo-only unit fields
-  floor?: number;
+  floorNumber?: string | null;
+  floorLevel?: number | null;
   towerName?: string;
   condoRegistrationNumber?: string;
   roomNumber?: string;
