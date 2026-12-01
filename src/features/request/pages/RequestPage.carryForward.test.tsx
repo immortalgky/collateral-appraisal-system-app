@@ -7,6 +7,7 @@ import { useAuthStore } from '@/features/auth/store';
 import { useParameterStore } from '@/shared/store';
 import { render, screen, waitFor } from '@/test/test-utils';
 import { server } from '@/test/mocks/server';
+import { requestPageHandlers } from '@/test/mocks/requestPage';
 import type { PriorAppraisal } from '@/features/appraisal/api/priorAppraisal';
 import RequestPage from './RequestPage';
 
@@ -318,13 +319,12 @@ const duplicate = (purpose: string, prevAppraisalId: string | null = null) => ({
   comments: [],
 });
 
-// The server side of a pick: an empty checklist, the appraisal's own read, and the round endpoint
+// The server side of a pick: the page's default answers (an empty checklist, a chain with nothing
+// to say: the page shows the round only once that is known), the appraisal's own read, the round.
 const serve = (nextHandler: Parameters<typeof http.get>[1] = () => HttpResponse.json({})) => {
   const calls = { round: 0, documents: 0 };
   server.use(
-    http.get('*/api/document-checklist', () =>
-      HttpResponse.json({ applicationDocuments: [], propertyTypeGroups: [] }),
-    ),
+    ...requestPageHandlers,
     http.get('*/api/appraisals/:id/next-inspection-number', info => {
       calls.round++;
       return nextHandler(info);
@@ -393,7 +393,7 @@ describe('RequestPage: construction-inspection round', () => {
     const { user } = renderDuplicate('06');
     await openPicker(user);
     expect(await screen.findByText(/aerial\.pdf/)).toBeInTheDocument();
-    expect(await screen.findByText(/Inspection round 3/)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Round 3')).toBeInTheDocument();
     expect(calls.round).toBe(1);
   });
 
@@ -403,7 +403,7 @@ describe('RequestPage: construction-inspection round', () => {
     await openPicker(user);
     expect(await screen.findByText(/aerial\.pdf/)).toBeInTheDocument();
     expect(calls.round).toBe(0);
-    expect(screen.queryByText(/Inspection round/)).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue(/^Round \d/)).not.toBeInTheDocument();
   });
 
   it('a failed read leaves the field empty and the pick still works', async () => {
@@ -412,7 +412,7 @@ describe('RequestPage: construction-inspection round', () => {
     await openPicker(user);
     expect(await screen.findByText(/aerial\.pdf/)).toBeInTheDocument();
     await waitFor(() => expect(calls.round).toBe(1));
-    expect(screen.queryByText(/Inspection round/)).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue(/^Round \d/)).not.toBeInTheDocument();
   });
 
   // A new purpose starts without a prior, so the construction-inspection purpose is chosen first
@@ -433,7 +433,7 @@ describe('RequestPage: construction-inspection round', () => {
 
       await openPicker(user);
       expect(await screen.findByText(/aerial\.pdf/)).toBeInTheDocument();
-      expect(await screen.findByText(/Inspection round 3/)).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Round 3')).toBeInTheDocument();
       expect(calls.round).toBe(1);
     } finally {
       useParameterStore.getState().setParameters([]);
@@ -460,7 +460,7 @@ describe('RequestPage: construction-inspection round', () => {
       await waitFor(() =>
         expect(screen.queryByRole('link', { name: '69000002' })).not.toBeInTheDocument(),
       );
-      expect(screen.queryByText(/Inspection round/)).not.toBeInTheDocument();
+      expect(screen.queryByDisplayValue(/^Round \d/)).not.toBeInTheDocument();
       expect(screen.queryByText(/aerial\.pdf/)).not.toBeInTheDocument();
       // the purpose needs a prior, so the search field is back
       expect(screen.getByRole('button', { name: SEARCH_PRIOR })).toBeInTheDocument();
@@ -472,7 +472,7 @@ describe('RequestPage: construction-inspection round', () => {
   it('a form that arrives with a prior and a CI purpose (a reopened draft) shows the round', async () => {
     const calls = serve(round);
     renderDuplicate('06', 'prev-1');
-    expect(await screen.findByText(/Inspection round 3/)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Round 3')).toBeInTheDocument();
     expect(calls.round).toBe(1);
   });
 
@@ -486,10 +486,10 @@ describe('RequestPage: construction-inspection round', () => {
     try {
       serve(round);
       const { user } = renderDuplicate('06', 'prev-1');
-      expect(await screen.findByText(/Inspection round 3/)).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Round 3')).toBeInTheDocument();
 
       await choosePurpose(user, /Purpose Six/, /Purpose Three/);
-      await waitFor(() => expect(screen.queryByText(/Inspection round/)).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByDisplayValue(/^Round \d/)).not.toBeInTheDocument());
     } finally {
       useParameterStore.getState().setParameters([]);
     }

@@ -128,20 +128,6 @@ describe('PriorAppraisalBlock', () => {
     }
   });
 
-  it('shows the inspection round, from the page, only on a construction-inspection purpose', () => {
-    asUser(['APPRAISAL_VIEW']);
-    const { unmount } = render(
-      <Harness purpose="06" detail={prior} handlers={handlers()} round={3} />,
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('Inspection round 3');
-    unmount();
-    const other = render(<Harness purpose="03" detail={prior} handlers={handlers()} round={3} />);
-    expect(screen.getByRole('status')).not.toHaveTextContent('Inspection round');
-    other.unmount();
-    render(<Harness purpose="06" detail={prior} handlers={handlers()} round={null} />);
-    expect(screen.getByRole('status')).not.toHaveTextContent('Inspection round');
-  });
-
   it('clears through the page handler, and holds both buttons while a pick loads', async () => {
     asUser(['APPRAISAL_VIEW']);
     const h = handlers();
@@ -306,6 +292,38 @@ describe('PriorAppraisalBlock construction chain', () => {
     return render(<Harness purpose="06" detail={prior} handlers={handlers()} {...props} />);
   };
 
+  it("shows the prior's own round right after its number, not the new request's round", () => {
+    show({
+      chain: chainOf({ selected: { status: 'Complete', progressPct: 88.4, inspectionNumber: 3 } }),
+      round: 4,
+    });
+    const strip = screen.getByRole('status');
+    expect(strip).toHaveTextContent(/69105470\s*·\s*Inspection round 3\s*·\s*Value/);
+    expect(strip).not.toHaveTextContent('Inspection round 4');
+  });
+
+  it('shows no round when the prior has none, whatever round the page hands over', () => {
+    const { unmount } = show({
+      chain: chainOf({
+        selected: { status: 'Complete', progressPct: 88.4, inspectionNumber: null },
+      }),
+      round: 4,
+    });
+    expect(screen.getByRole('status')).not.toHaveTextContent('Inspection round');
+    unmount();
+    // an older API sends no inspectionNumber at all
+    show({ chain: chainOf(), round: 4 });
+    expect(screen.getByRole('status')).not.toHaveTextContent('Inspection round');
+  });
+
+  it('shows no round on a purpose that is not a construction inspection', () => {
+    show({
+      purpose: '03',
+      chain: chainOf({ selected: { status: 'Complete', progressPct: 88.4, inspectionNumber: 3 } }),
+    });
+    expect(screen.getByRole('status')).not.toHaveTextContent('Inspection round');
+  });
+
   it("shows the picked appraisal's own construction % as a chip", () => {
     show({ chain: chainOf() });
     expect(screen.getByRole('status')).toHaveTextContent('Construction 72.69%');
@@ -391,7 +409,13 @@ describe('PriorAppraisalBlock construction chain', () => {
     ['LaterInspectionExists', /already has a later inspection/],
     ['OpenInspectionRequest', /inspection request in this chain is still open/],
   ])('turns red under the message for %s when a submit was refused', (rejection, message) => {
-    show({ chain: chainOf({ latestAppraisal: newer }), rejection, round: 3 });
+    show({
+      chain: chainOf({
+        latestAppraisal: newer,
+        selected: { status: 'InProgress', progressPct: 72.69, inspectionNumber: 3 },
+      }),
+      rejection,
+    });
     expect(screen.getByRole('alert')).toHaveTextContent(message);
     const strip = screen.getByRole('status');
     expect(strip).toHaveClass('border-danger');
