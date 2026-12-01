@@ -112,6 +112,22 @@
     "Released": "Released",
     "RoutedBack": "Routed Back"
   },
+  "agendaMove": {
+    "button": "Move agenda",
+    "buttonAria": "Move agenda for {{no}}",
+    "title": "Move {{no}} to agenda",
+    "hint": "System default: {{label}} (from appraisal type)",
+    "tagSystem": "System default",
+    "tagCurrent": "Current",
+    "reset": "Restore system default",
+    "close": "Close",
+    "movedFrom": "Moved from {{label}}",
+    "confirmTitle": "Move {{no}} to {{label}}?",
+    "confirmBody": "The invitation already sent will no longer match the new agenda, and no new invitation will be sent. Printing the invitation or the minutes again will show the new agenda.",
+    "confirmAction": "Confirm move",
+    "moved": "Agenda moved",
+    "moveFailed": "Failed to move agenda"
+  },
   "decisionGroups": {
     "New": "New Appraisals",
     "ReAppraisal": "Re-Appraisals",

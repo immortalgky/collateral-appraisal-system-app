@@ -214,6 +214,7 @@ const MeetingDetailPage = () => {
           canReleaseItems={canDecideItems}
           canRemoveItems={canRemoveItems}
           canRecallItems={canRecallItems}
+          canMoveAgenda={hasAdmin && status !== 'Ended' && status !== 'Cancelled'}
         />
       </FormCard>
 
