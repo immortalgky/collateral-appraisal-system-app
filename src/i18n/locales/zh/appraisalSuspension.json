@@ -2,14 +2,13 @@
   "page": {
     "title": "估价暂停",
     "subtitle": "暂停外部渠道获取已完成估价的结果",
-    "searchPlaceholder": "按估价编号搜索",
+    "searchPlaceholder": "按估价编号或客户名称搜索",
     "filter": {
       "All": "全部",
       "Active": "正常",
       "Suspended": "已暂停"
     },
     "clearSearch": "清除搜索",
-    "searchTooShort": "请至少输入 {{count}} 个字符进行搜索",
     "resultCount_one": "{{count}} 条估价记录",
     "resultCount_other": "{{count}} 条估价记录"
   },
@@ -27,7 +26,7 @@
     "empty": "未找到估价记录",
     "suspended": "已暂停",
     "active": "正常",
-    "prompt": "请搜索估价编号"
+    "prompt": "请至少输入 {{count}} 个字符，按估价编号或客户名称搜索"
   },
   "action": {
     "suspend": "暂停",
