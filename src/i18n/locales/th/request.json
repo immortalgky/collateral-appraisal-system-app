@@ -911,7 +911,7 @@
       "areaWa": "{{wa}} ตร.ว.",
       "bookPage": "เล่ม {{book}} · หน้า {{page}}",
       "landDeed": "โฉนดที่ดิน",
-      "condo": "อาคารชุด",
+      "condo": "ห้องชุด",
       "condoUnit": "ห้องชุดเลขที่ {{room}}",
       "floor": "ชั้น {{n}}",
       "building": "อาคาร {{n}}",
