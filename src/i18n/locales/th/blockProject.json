@@ -1,12 +1,12 @@
 {
   "actions": {
-    "saveDraft": "บันทึกร่าง",
+    "saveDraft": "บันทึกฉบับร่าง",
     "save": "บันทึก",
     "cancel": "ยกเลิก"
   },
   "units": {
     "sqm": "ตร.ม.",
-    "sqWa": "ตร.วา"
+    "sqWa": "ตร.ว."
   },
   "page": {
     "tabs": {
@@ -25,9 +25,9 @@
   "condoShell": {
     "tabsLabel": "ส่วนของโครงการ",
     "typeBadge": {
-      "U": "คอนโดมิเนียม",
+      "U": "โครงการอาคารชุด",
       "LB": "โครงการหมู่บ้านจัดสรร",
-      "L": "ที่ดินและสิ่งปลูกสร้าง (อยู่ระหว่างก่อสร้าง)"
+      "L": "ที่ดินพร้อมสิ่งปลูกสร้าง (อยู่ระหว่างก่อสร้าง)"
     },
     "readOnly": "อ่านอย่างเดียว",
     "untitled": "โครงการที่ยังไม่มีชื่อ",
@@ -41,7 +41,7 @@
       "titlesValue": "{{n}} แปลง",
       "titlesSub": "{{area}} ไร่",
       "priced": "ยูนิตที่มีราคา",
-      "value": "มูลค่าประเมินรวม",
+      "value": "ราคาประเมินรวม",
       "force": "ราคาขายบังคับรวม"
     },
     "derived": {
@@ -220,9 +220,9 @@
       "roomLayout": "รูปแบบห้อง",
       "otherRoomLayout": "รูปแบบห้องอื่น ๆ",
       "numberOfHouses": "จำนวนหลัง",
-      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.วา)",
-      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.วา)",
-      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.วา)"
+      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.ว.)",
+      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.ว.)",
+      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.ว.)"
     },
     "navAnchors": {
       "images": "รูปภาพ",
@@ -316,7 +316,7 @@
       "houseNo": "เลขที่บ้าน",
       "modelName": "ชื่อแบบ",
       "numFloors": "จำนวนชั้น",
-      "landAreaSqWa": "เนื้อที่ดิน (ตร.วา)",
+      "landAreaSqWa": "เนื้อที่ดิน (ตร.ว.)",
       "saleStatus": "สถานะ"
     },
     "reappraisal": {
@@ -448,7 +448,7 @@
       "houseNo": "เลขที่บ้าน",
       "model": "แบบ",
       "numberOfFloors": "จำนวนชั้น",
-      "landAreaSqWa": "เนื้อที่ดิน (ตร.วา)",
+      "landAreaSqWa": "เนื้อที่ดิน (ตร.ว.)",
       "usableAreaSqm": "พื้นที่ใช้สอย (ตร.ม.)",
       "sellingPrice": "ราคาขาย",
       "corner": "มุม",
@@ -460,15 +460,15 @@
       "adjustPriceLocation": "ราคาปรับ/ที่ตั้ง",
       "standardPrice": "ราคามาตรฐาน",
       "priceIncrementFloor": "ราคาเพิ่ม/ชั้น",
-      "landDiffSqWa": "ผลต่างที่ดิน (ตร.วา)",
+      "landDiffSqWa": "ผลต่างที่ดิน (ตร.ว.)",
       "landPlusMinus": "ที่ดิน +/- (บาท)",
       "locationAdj": "ปรับที่ตั้ง",
-      "appraisalValue": "มูลค่าประเมิน",
+      "appraisalValue": "ราคาประเมิน",
       "roundedValue": "มูลค่าปัดเศษ",
       "forceSalePrice": "ราคาขายบังคับ",
       "coverageAmount": "จำนวนเงินคุ้มครอง",
       "usableAreaSqm2": "พื้นที่ใช้สอย (ตร.ม.)",
-      "standardLandSqWa": "ที่ดินมาตรฐาน (ตร.วา)",
+      "standardLandSqWa": "ที่ดินมาตรฐาน (ตร.ว.)",
       "standardPriceBahtSqm": "ราคามาตรฐาน (บาท/ตร.ม.)",
       "coverageAmountBahtSqm": "จำนวนเงินคุ้มครอง (บาท/ตร.ม.)",
       "fireInsuranceCode": "เงื่อนไขการประกันอัคคีภัย",
@@ -486,7 +486,7 @@
     },
     "switchToCalculated": {
       "title": "เปลี่ยนเป็นคำนวณในระบบ?",
-      "message": "ราคาที่นำเข้าจากไฟล์ยังเก็บอยู่จนกว่าจะกดบันทึก (โหมดนี้ไม่มีปุ่มบันทึกร่าง) ซึ่งระบบจะคำนวณราคาใหม่และเขียนทับทุกยูนิต ยอดรวมของใบประเมินจะเปลี่ยนตาม",
+      "message": "ราคาที่นำเข้าจากไฟล์ยังเก็บอยู่จนกว่าจะกดบันทึก (โหมดนี้ไม่มีปุ่มบันทึกฉบับร่าง) ซึ่งระบบจะคำนวณราคาใหม่และเขียนทับทุกยูนิต ยอดรวมของใบประเมินจะเปลี่ยนตาม",
       "confirm": "เปลี่ยนโหมด"
     },
     "import": {
@@ -517,7 +517,7 @@
         "blocking": "ต้องแก้ไฟล์",
         "missingFromFile": "ห้องที่ไม่มีราคาในไฟล์ (ราคาจะถูกล้าง)",
         "willClear": "ราคาจะถูกล้าง",
-        "totalValue": "มูลค่าประเมินรวม",
+        "totalValue": "ราคาประเมินรวม",
         "noSheetTotals": "ไม่มีค่านี้ในแถวรวมของไฟล์",
         "sheetMatch": "ตรงกับแถวรวมในไฟล์",
         "sheetMismatch": "ไม่ตรงกับแถวรวมในไฟล์ (ไฟล์ระบุ {{n}})",
@@ -553,7 +553,7 @@
           "AmbiguousMatch": "แถวนี้ตรงกับหลายยูนิต",
           "DuplicateUnit": "ยูนิตนี้ถูกอ้างโดยหลายแถว",
           "InvalidNumber": "ค่าตัวเลขไม่ถูกต้อง",
-          "MissingAppraisalValue": "ไม่มีมูลค่าประเมิน",
+          "MissingAppraisalValue": "ไม่มีราคาประเมิน",
           "MissingPrice": "ราคาบังคับขายในแถวที่มีราคาเป็นค่าว่าง"
         },
         "moreItems": "และอีก {{n}} รายการ",
@@ -643,14 +643,14 @@
       "titleUnchanged": "คำนวณราคาใหม่แล้ว · ราคาไม่เปลี่ยน",
       "changedLabel": "ยูนิตที่ราคาเปลี่ยน",
       "ofTotal": "จาก {{total}}",
-      "valueLabel": "มูลค่าประเมินรวม",
+      "valueLabel": "ราคาประเมินรวม",
       "forceLabel": "ราคาขายบังคับรวม",
       "baht": "บาท",
       "dismiss": "ปิดสรุปการคำนวณ"
     },
     "price": {
       "saved": "ราคาที่บันทึกไว้",
-      "previewNote": "กำลังดูตัวอย่างจากค่าที่แก้ — มูลค่าประเมินรวมเปลี่ยน {{delta}} บาท เทียบกับที่บันทึก · ช่องที่เปลี่ยนมีพื้นหลังเหลือง · ยังไม่มีการบันทึกจนกว่าจะกดบันทึก",
+      "previewNote": "กำลังดูตัวอย่างจากค่าที่แก้ — ราคาประเมินรวมเปลี่ยน {{delta}} บาท เทียบกับที่บันทึก · ช่องที่เปลี่ยนมีพื้นหลังเหลือง · ยังไม่มีการบันทึกจนกว่าจะกดบันทึก",
       "switchNote": "นี่คือตัวอย่างการคำนวณในระบบ ราคาที่นำเข้าจะถูกแทนที่ทุกยูนิตเมื่อกดบันทึกเท่านั้น",
       "recalcHint_one": "คำนวณใหม่จะเปลี่ยนราคา {{n}} ยูนิต",
       "recalcHint_other": "คำนวณใหม่จะเปลี่ยนราคา {{n}} ยูนิต",
@@ -686,7 +686,7 @@
       "landRate": "ปรับราคาที่ดิน (เพิ่ม/ลด)",
       "standardLandPrice": "ราคาที่ดินมาตรฐาน",
       "units": {
-        "bahtPerSqWa": "บาท/ตร.วา"
+        "bahtPerSqWa": "บาท/ตร.ว."
       }
     }
   },
@@ -720,17 +720,17 @@
       "Lumpsum": "02 - เหมาจ่าย"
     },
     "locationMethodByM": {
-      "AdjustPriceSqm": "01 - ปรับราคา/ตร.วา",
+      "AdjustPriceSqm": "01 - ปรับราคา/ตร.ว.",
       "Lumpsum": "02 - เหมาจ่าย"
     },
     "condoFireInsurance": {
-      "LessThan8Floors": "ความสูงคอนโด < 8 ชั้น",
-      "GreaterThan8Floors": "ความสูงคอนโด > 8 ชั้น",
-      "LessThan8FloorsWithMezzanine": "ความสูงคอนโด < 8 ชั้น และมีชั้นลอย",
-      "GreaterThan8FloorsWithMezzanine": "ความสูงคอนโด > 8 ชั้น และมีชั้นลอย"
+      "LessThan8Floors": "ความสูงอาคาร < 8 ชั้น",
+      "GreaterThan8Floors": "ความสูงอาคาร > 8 ชั้น",
+      "LessThan8FloorsWithMezzanine": "ความสูงอาคาร < 8 ชั้น และมีชั้นลอย",
+      "GreaterThan8FloorsWithMezzanine": "ความสูงอาคาร > 8 ชั้น และมีชั้นลอย"
     },
     "condoProjectType": {
-      "Condominium": "คอนโดมิเนียม",
+      "Condominium": "อาคารชุด",
       "Apartment": "อพาร์ตเมนต์",
       "ServicedApartment": "เซอร์วิสอพาร์ตเมนต์"
     },
@@ -856,9 +856,9 @@
       "otherRoomLayout": "รูปแบบห้องอื่น ๆ",
       "remark": "หมายเหตุ",
       "numberOfHouses": "จำนวนหลัง",
-      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.วา)",
-      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.วา)",
-      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.วา)",
+      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.ว.)",
+      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.ว.)",
+      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.ว.)",
       "groundFloorMaterials": "วัสดุพื้นชั้นล่าง",
       "otherGroundFloor": "วัสดุพื้นชั้นล่างอื่น ๆ",
       "upperFloorMaterials": "วัสดุพื้นชั้นบน",
@@ -920,7 +920,7 @@
     },
     "tower": {
       "towerName": "ชื่ออาคาร",
-      "condoRegistrationNumber": "ทะเบียนอาคารชุดเลขที่",
+      "condoRegistrationNumber": "เลขทะเบียนอาคารชุด",
       "numberOfUnits": "จำนวนยูนิต",
       "numberOfFloors": "จำนวนชั้น",
       "conditionType": "สภาพอาคาร",
@@ -960,9 +960,9 @@
       "standardUsableArea": "พื้นที่ใช้สอยมาตรฐาน (ตร.ม.)",
       "fireInsuranceCode": "เงื่อนไขการประกันอัคคีภัย",
       "numberOfHouse": "จำนวนหลัง",
-      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.วา)",
-      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.วา)",
-      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.วา)",
+      "landAreaMin": "เนื้อที่ดินต่ำสุด (ตร.ว.)",
+      "landAreaMax": "เนื้อที่ดินสูงสุด (ตร.ว.)",
+      "standardLandArea": "เนื้อที่ดินมาตรฐาน (ตร.ว.)",
       "constructionStyleRemark": "หมายเหตุ",
       "remark": "หมายเหตุ"
     },
@@ -982,13 +982,13 @@
     "pricing": {
       "floorIncrementEveryXFloor": "ทุก X ชั้น",
       "floorIncrementAmount": "จำนวนเงิน (บาท)",
-      "landIncreaseDecreaseRate": "ปรับเพิ่ม/ลดราคาที่ดิน (บาท/ตร.วา)",
+      "landIncreaseDecreaseRate": "ปรับเพิ่ม/ลดราคาที่ดิน (บาท/ตร.ว.)",
       "forceSalePercentage": "เปอร์เซ็นต์ขายบังคับ (%)"
     }
   },
   "validation": {
     "invalidPartialDate": "กรุณาใช้รูปแบบ ปปปป, ปปปป-ดด, หรือ ปปปป-ดด-วว",
-    "towerRequired": "ต้องระบุอาคารสำหรับโครงการคอนโด"
+    "towerRequired": "ต้องระบุอาคารสำหรับโครงการอาคารชุด"
   },
   "toasts": {
     "project": {
