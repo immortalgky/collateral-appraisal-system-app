@@ -362,7 +362,8 @@ describe('UnitListingTab (condo)', () => {
         id: 'u1',
         sequenceNumber: 1,
         towerName: 'A',
-        floor: 1,
+        floorNumber: '1',
+        floorLevel: 1,
         roomNumber: '101',
         usableArea: 30,
         sellingPrice: 3_000_000,
@@ -371,7 +372,8 @@ describe('UnitListingTab (condo)', () => {
         id: 'u2',
         sequenceNumber: 2,
         towerName: 'A',
-        floor: 2,
+        floorNumber: '2',
+        floorLevel: 2,
         roomNumber: '201',
         usableArea: 40.5,
         sellingPrice: 4_000_000,
@@ -381,7 +383,8 @@ describe('UnitListingTab (condo)', () => {
         id: 'u3',
         sequenceNumber: 3,
         towerName: 'B',
-        floor: 1,
+        floorNumber: '1',
+        floorLevel: 1,
         roomNumber: '301',
         usableArea: 50,
         sellingPrice: 5_000_000,
@@ -479,6 +482,55 @@ describe('UnitListingTab (condo)', () => {
     );
     expect(screen.queryByText('101')).toBeNull();
     expect(screen.getByText('301')).toBeInTheDocument();
+  });
+});
+
+describe('UnitListingTab floor names (condo)', () => {
+  it('lists floors by level, not string order, and filters on the name', async () => {
+    const mk = (id: string, room: string, floorNumber: string, floorLevel: number) => ({
+      id,
+      sequenceNumber: 1,
+      isSold: false,
+      towerName: 'A',
+      roomNumber: room,
+      floorNumber,
+      floorLevel,
+    });
+    // 12A is the 13th storey, so it sorts after 12 and before 14; string order would put it first.
+    // One 12A row has a mistyped level (15) and is seen first: the smallest level (13) decides,
+    // and the "12a" row is the same floor, not a second option.
+    state.units = {
+      units: [
+        mk('u1', '1401', '14', 14),
+        mk('u2', '1201', '12', 12),
+        mk('u3', '12A1', '12A', 15),
+        mk('u4', '1101', '11', 11),
+        mk('u5', '12A2', '12a', 13),
+      ],
+      totalCount: 5,
+      remainingCount: 5,
+      models: [] as string[],
+    } as unknown as typeof oneUnit;
+    state.unitsLoading = false;
+    state.unitsFetching = false;
+    state.failed = false;
+    const { user } = renderTab();
+
+    // The cell shows the name, not the level.
+    const row = screen.getByText('12A1').closest('tr') as HTMLElement;
+    expect(within(row).getByText('12A')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Floor' }));
+    const names = screen
+      .getAllByRole('option')
+      .map(o => o.textContent)
+      .filter(n => n !== 'All floors');
+    expect(names).toEqual(['11', '12', '12A', '14']);
+
+    await user.click(screen.getByRole('option', { name: '12A' }));
+    expect(screen.getByText('12A1')).toBeInTheDocument();
+    expect(screen.getByText('12A2')).toBeInTheDocument();
+    expect(screen.queryByText('1201')).toBeNull();
   });
 });
 

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import Modal from '@/shared/components/Modal';
 import { type ProjectType, isCondo } from '../types';
+import { formatFloor } from '../utils/formatFloor';
+import FloorName from './FloorName';
 import type {
   ReappraisalAddedUnit,
   ReappraisalPreviewResult,
@@ -165,7 +167,7 @@ function CondoTable({ units }: { units: ReappraisalPreviewUnit[] }) {
               <StatusBadge status={unit.status} />
             </td>
             <Cell
-              value={unit.floor}
+              value={formatFloor(unit.floorNumber, unit.floorLevel)}
               fieldName="floor"
               diffFields={unit.diffFields}
               incomingValues={unit.incomingValues}
@@ -395,7 +397,15 @@ function AddedUnitsTable({
   // floors or usable area.
   const columns: Column[] = condo
     ? [
-        { key: 'floor', label: t('unitListing.cols.floor'), align: 'left', value: u => u.floor },
+        {
+          key: 'floor',
+          label: t('unitListing.cols.floor'),
+          align: 'left',
+          value: u =>
+            u.floorNumber ? (
+              <FloorName floorNumber={u.floorNumber} floorLevel={u.floorLevel} />
+            ) : null,
+        },
         {
           key: 'towerName',
           label: t('unitListing.cols.towerName'),

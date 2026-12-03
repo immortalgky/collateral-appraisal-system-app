@@ -212,7 +212,7 @@ function BlockUnitSection({ unit }: { unit?: BlockUnitInfo }) {
             isCondo ? (
               <>
                 <Fact label={t('unit.fields.tower')}>{unit?.towerName}</Fact>
-                <Fact label={t('unit.fields.floor')}>{unit?.floor}</Fact>
+                <Fact label={t('unit.fields.floor')}>{unit?.floorNumber}</Fact>
                 <Fact label={t('unit.fields.room')}>{unit?.roomNumber}</Fact>
                 <Fact label={t('unit.fields.registration')}>{unit?.condoRegistrationNumber}</Fact>
                 <Fact label={t('unit.fields.usableArea')}>

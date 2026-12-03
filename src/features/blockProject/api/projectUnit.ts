@@ -122,7 +122,8 @@ export interface ReappraisalPreviewUnit {
   modelType: string | null;
   usableArea: number | null;
   sellingPrice: number | null;
-  floor: number | null;
+  floorNumber: string | null;
+  floorLevel: number | null;
   towerName: string | null;
   condoRegistrationNumber: string | null;
   roomNumber: string | null;
@@ -146,7 +147,8 @@ export interface ReappraisalAddedUnit {
   modelType: string | null;
   usableArea: number | null;
   sellingPrice: number | null;
-  floor: number | null;
+  floorNumber: string | null;
+  floorLevel: number | null;
   towerName: string | null;
   condoRegistrationNumber: string | null;
   roomNumber: string | null;

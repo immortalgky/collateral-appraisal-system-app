@@ -295,9 +295,9 @@ describe('buildHero: projects', () => {
           numberOfFloors: null,
           numberOfUnits: 30,
           floors: [
-            { floor: 4, units: 10, soldUnits: 0 },
-            { floor: 17, units: 20, soldUnits: 0 },
-            { floor: 9999, units: 1, soldUnits: 0 },
+            { floorLevel: 4, units: 10, soldUnits: 0 },
+            { floorLevel: 17, units: 20, soldUnits: 0 },
+            { floorLevel: 9999, units: 1, soldUnits: 0 },
           ],
         },
       ] as never,
@@ -356,13 +356,13 @@ describe('buildHero: projects', () => {
           towerName: 'A',
           numberOfFloors: 30,
           numberOfUnits: 2,
-          floors: [{ floor: 1, units: 2, soldUnits: 1 }],
+          floors: [{ floorLevel: 1, units: 2, soldUnits: 1 }],
         },
         {
           towerName: 'B',
           numberOfFloors: 12,
           numberOfUnits: 2,
-          floors: [{ floor: 1, units: 2, soldUnits: 0 }],
+          floors: [{ floorLevel: 1, units: 2, soldUnits: 0 }],
         },
       ] as never,
     });
