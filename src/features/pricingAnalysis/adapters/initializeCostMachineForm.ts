@@ -1,5 +1,5 @@
 import type { UseFormReset } from 'react-hook-form';
-import { NOT_FOUND_CONDITION_CODE } from '../schemas/costMachineForm';
+import { residualLife } from '../utils/residualLife';
 import type { CostMachineFormType } from '../schemas/costMachineForm';
 import type { MachineryItem, MachineryRowFormValue } from '../components/CostMachineSection';
 import type { MachineCostItemResponse } from '../api';
@@ -35,12 +35,8 @@ export function buildMachineryFormDefaults(
     if (saved) {
       // Populate from saved values
       const lifeSpan = saved.lifeSpanYears ?? 0;
-      const diffResidualLifeSpan = lifeSpan - durationInUse;
       const conditionFactor = saved.conditionFactor ?? 0;
-      const residualLifeSpan =
-        diffResidualLifeSpan < 5 && (machine.conditionUse ?? '') !== NOT_FOUND_CONDITION_CODE
-          ? 5
-          : diffResidualLifeSpan;
+      const residualLifeSpan = residualLife(lifeSpan, durationInUse, machine.conditionUse);
       const physicalDeterioration =
         lifeSpan !== 0 ? (1 - (lifeSpan - residualLifeSpan) / lifeSpan) * conditionFactor : 0;
 
@@ -60,6 +56,7 @@ export function buildMachineryFormDefaults(
         functionalObsolescence: saved.functionalObsolescence ?? null,
         economicObsolescence: saved.economicObsolescence ?? null,
         fmv: saved.fairMarketValue ?? 0,
+        insuranceValue: saved.insuranceValue ?? null,
         marketDemand: saved.marketDemandAvailable ? ('Y' as const) : ('N' as const),
         notes: saved.notes ?? '',
       };
@@ -79,6 +76,7 @@ export function buildMachineryFormDefaults(
       functionalObsolescence: 1,
       economicObsolescence: 1,
       fmv: 0,
+      insuranceValue: null,
       marketDemand: 'N' as const,
       notes: '',
     };

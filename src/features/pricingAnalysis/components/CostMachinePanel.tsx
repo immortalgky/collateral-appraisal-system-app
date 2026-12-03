@@ -3,11 +3,7 @@ import { useController, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormProvider } from '@/shared/components/form/FormProvider';
 import MissingFieldsChip from '@/shared/components/form/missing/MissingFieldsChip';
-import {
-  CostMachineFormSchema,
-  isMachineRowLocked,
-  type CostMachineFormType,
-} from '../schemas/costMachineForm';
+import { CostMachineFormSchema, type CostMachineFormType } from '../schemas/costMachineForm';
 import {
   CostMachineSection,
   type MachineryItem,
@@ -25,6 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useGetMachineCostItems, useResetMethod, useSaveMachineCostItems } from '../api';
 import type { SaveMachineCostItemInput } from '../api';
 import { pricingAnalysisKeys } from '../api/queryKeys';
+import { toSaveMachineCostItem } from '../utils/machineCostItem';
 import DataErrorState from '@/shared/components/DataErrorState';
 import type { MarketComparableDetailType } from '../schemas';
 import type { TemplateDtoType } from '@/shared/schemas/v1';
@@ -33,6 +30,7 @@ import { MethodTopBarPortal } from './MethodTopBarPortal';
 import { MethodTabs } from './MethodTabs';
 import { DenseProvider } from './table/RHFInputCell';
 import { fmt } from '../domain/formatters';
+import { compareMachines } from '../utils/machineOrder';
 
 interface CostMachinePanelProps {
   activeMethod?: {
@@ -93,8 +91,11 @@ export function CostMachinePanel({
   // Build machinery items from propertiesMap (all MAC-type properties in the group)
   const machineryItems: MachineryItem[] = useMemo(() => {
     if (!propertiesMap) return [];
+    // In the book's order (registered first, then the group's sequence): the ลำดับ column reads
+    // 1..N and a save writes displaySequence in that order.
     return Object.entries(propertiesMap)
       .filter(([, detail]) => (detail as any).propertyType === 'MAC')
+      .sort(([, a], [, b]) => compareMachines(a, b))
       .map(([propertyId, detail]) => {
         const d = detail as Record<string, any>;
         return {
@@ -203,25 +204,7 @@ export function CostMachinePanel({
     const data = getValues();
 
     // Map form rows to API request format
-    const items: SaveMachineCostItemInput[] = data.machineryCosts.map((row, idx) => ({
-      id: row.id ?? null,
-      appraisalPropertyId: row.appraisalPropertyId,
-      displaySequence: idx + 1,
-      // `?? null` so an empty cell is sent as an explicit null rather than dropped from the JSON.
-      // RCN and life span are sent as they are even on a locked row: those are the appraiser's own
-      // figures and re-certifying the price should find them still there.
-      rcnReplacementCost: row.rcn ?? null,
-      lifeSpanYears: row.lifeSpan ?? null,
-      conditionFactor: row.conditionFactor ?? 0,
-      functionalObsolescence: row.functionalObsolescence ?? 1,
-      economicObsolescence: row.economicObsolescence ?? 1,
-      // The value, though, is null for a locked row — that is the whole point of the lock. The
-      // server sums only items whose FairMarketValue has a value (MachineryCostCalculationService),
-      // so a null here drops the machine out of the group total while leaving its inputs intact.
-      fairMarketValue: isMachineRowLocked(row.machine) ? null : (row.fmv ?? null),
-      marketDemandAvailable: row.marketDemand === 'Y',
-      notes: row.notes || null,
-    }));
+    const items: SaveMachineCostItemInput[] = data.machineryCosts.map(toSaveMachineCostItem);
 
     try {
       const result = await saveMutation.mutateAsync({
@@ -432,7 +415,7 @@ export function CostMachinePanel({
                             disabled={isReadOnly}
                             // Green — same `.kv .final .in` palette as WQSAdjustFinalValueSection's
                             // Indicated Value inputs (mock:587-589).
-                            className="bg-(--palette-accent-wash)! border-(--palette-accent-line)! text-(--palette-accent-ink)! font-bold! text-[12.5px]! h-[26px]! py-0! px-[5px]! rounded-[4px]!"
+                            className="bg-(--palette-accent-wash)! border-(--palette-accent-line)! text-(--palette-accent-ink)! font-bold! text-[12.5px]! min-h-[26px]! py-0! px-[5px]! rounded-[4px]!"
                           />
                         }
                         hint={

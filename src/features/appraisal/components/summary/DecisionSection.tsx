@@ -18,6 +18,7 @@ import {
   useGetTaskHistory,
 } from '@/features/appraisal/api/workflow';
 import { useGetEligibleStaff } from '@/features/appraisal/api/administration';
+import { useGetApprovalTierCriterion } from '@/features/appraisal/api/decisionSummary';
 import { useParameterOptions } from '@/shared/utils/parameterUtils';
 import ActivityTrackingTimeline, {
   type ActivityStep,
@@ -25,7 +26,10 @@ import ActivityTrackingTimeline, {
   type TimelineReturnTo,
 } from './ActivityTrackingTimeline';
 import { ApprovalListPanel } from './ApprovalListPanel';
+import ApprovalTierPicker from './ApprovalTierPicker';
 import {
+  type ApprovalTier,
+  APPROVAL_TIER_ACTIVITY_ID,
   activityTitle,
   COMMITTEE_ACTIVITY_ID,
   countVotes,
@@ -38,8 +42,12 @@ import {
   movementOf,
   reasonGroupOf,
   resolveActionKind,
+  resolveApprovalTier,
   sameUser,
+  COMMENT_MAX_LENGTH,
+  commentMaxLength,
   currentStepOf,
+  TIER_COMMITTEE_CODE,
   useCommitteeApproval,
 } from './decisionHelpers';
 import '@/styles/decisionSection.css';
@@ -200,6 +208,12 @@ interface DecisionSectionProps {
   onAssigneeChange: (userId: string | null) => void;
   selectedReasonCode: string | null;
   onReasonChange: (code: string | null) => void;
+  /** The verifier's approval-tier pick (null = not touched: the value's own tier) and the reason
+   *  that goes with a pick above it. Only used at the verification step, on Proceed. */
+  tierPick: ApprovalTier | null;
+  onTierPickChange: (tier: ApprovalTier) => void;
+  tierReason: string;
+  onTierReasonChange: (reason: string) => void;
   // On the appraisal route the context has no workflow ids; the page resolves them
   // from workflow progress and passes them in so the activity timeline still loads.
   // Fall back to context (task route) when not provided.
@@ -225,6 +239,10 @@ const DecisionSection = ({
   onAssigneeChange,
   selectedReasonCode,
   onReasonChange,
+  tierPick,
+  onTierPickChange,
+  tierReason,
+  onTierReasonChange,
   workflowInstanceId: workflowInstanceIdProp,
   activityId: activityIdProp,
   showCommitteeVotes,
@@ -282,6 +300,14 @@ const DecisionSection = ({
   // Read-only if page is read-only OR user is not the task owner
   const isReadOnly = isPageReadOnly || !isTaskOwner;
 
+  // Approval tier: only the verifier, on Proceed. Without the criterion (loading / failed) there is
+  // no picker and nothing is sent, so the backend routes by value as before.
+  const isTierStep = activityId === APPROVAL_TIER_ACTIVITY_ID && !isReadOnly;
+  const { data: tierCriterion } = useGetApprovalTierCriterion(workflowInstanceId, isTierStep);
+  const tier = isTierStep ? resolveApprovalTier(tierCriterion, selectedAction, tierPick) : null;
+
+  const commentMax = commentMaxLength(tier, tierCriterion?.criterionTier);
+
   const historySteps = useMemo<ActivityStep[]>(
     () =>
       (taskHistoryData?.items ?? [])
@@ -303,6 +329,31 @@ const DecisionSection = ({
       ? { title: activityTitle(selectedAction.targetActivityId) }
       : null;
   const assigneeName = eligibleStaff?.find(s => sameUser(s.id, selectedAssigneeUserId))?.name;
+  // The tier decides the route: tier 3 waits for a meeting first, 1 / 2 go straight to the committee.
+  const committeeGhost: TimelineGhost = {
+    tone: 'F',
+    icon: 'arrow-right',
+    title: t('decision.approvalTier.ghost.committeeTitle'),
+    meta:
+      tier === 3
+        ? t('decision.approvalTier.ghost.committeeMeeting')
+        : t('decision.approvalTier.ghost.committee', {
+            tier,
+            name: t(`approvalListSection.committeeCodeLabels.${TIER_COMMITTEE_CODE[tier ?? 2]}`),
+          }),
+  };
+  const tierGhost: TimelineGhost | null =
+    tier === 3
+      ? {
+          tone: 'M',
+          icon: 'users',
+          title: t('decision.approvalTier.ghost.pendingMeeting'),
+          meta: t('decision.approvalTier.ghost.pendingMeetingMeta'),
+          then: committeeGhost,
+        }
+      : tier != null
+        ? committeeGhost
+        : null;
   const ghost: TimelineGhost | null = !previewing
     ? null
     : !selectedAction
@@ -319,26 +370,28 @@ const DecisionSection = ({
             title: t('decision.route.cancel'),
             meta: t('decision.route.cancelMeta'),
           }
-        : endsWorkflow(selectedAction)
-          ? {
-              tone: 'F',
-              icon: 'flag',
-              title: t('decision.route.final'),
-              meta: t('decision.route.finalMeta'),
-            }
-          : pickedMovement === 'F'
+        : tierGhost
+          ? tierGhost
+          : endsWorkflow(selectedAction)
             ? {
                 tone: 'F',
-                icon: 'arrow-right',
-                title: activityTitle(selectedAction.targetActivityId) ?? t('decision.nextStep'),
-                meta: !isManualAssignment
-                  ? null
-                  : assigneeName
-                    ? t('decision.route.assignee', { name: assigneeName })
-                    : t('decision.route.assigneeMissing'),
-                metaWarn: isManualAssignment && !assigneeName,
+                icon: 'flag',
+                title: t('decision.route.final'),
+                meta: t('decision.route.finalMeta'),
               }
-            : null;
+            : pickedMovement === 'F'
+              ? {
+                  tone: 'F',
+                  icon: 'arrow-right',
+                  title: activityTitle(selectedAction.targetActivityId) ?? t('decision.nextStep'),
+                  meta: !isManualAssignment
+                    ? null
+                    : assigneeName
+                      ? t('decision.route.assignee', { name: assigneeName })
+                      : t('decision.route.assigneeMissing'),
+                  metaWarn: isManualAssignment && !assigneeName,
+                }
+              : null;
 
   const labelOf = (action: ActivityAction) => decisionDisplayLabel(t, activityId, action);
   const badgeLabel = selectedAction ? labelOf(selectedAction) : selectedDecision;
@@ -364,6 +417,16 @@ const DecisionSection = ({
     if (!isCommitteeStep) {
       // No target step at all = the last step. A target we have no title for says nothing.
       if (endsWorkflow(action)) return t('decision.destination.final');
+      // The picked Proceed goes where its tier says, not where the workflow definition points.
+      if (tier != null && action.value === selectedDecision) {
+        return t('decision.destination.forward', {
+          name: t(
+            tier === 3
+              ? 'decision.approvalTier.ghost.pendingMeeting'
+              : 'decision.approvalTier.ghost.committeeTitle',
+          ),
+        });
+      }
       return destinationText(t, action);
     }
     switch (action.value.toLowerCase()) {
@@ -561,6 +624,16 @@ const DecisionSection = ({
                 </div>
               </div>
 
+              {tier != null && tierCriterion && (
+                <ApprovalTierPicker
+                  criterion={tierCriterion}
+                  tier={tier}
+                  onTierChange={onTierPickChange}
+                  reason={tierReason}
+                  onReasonChange={onTierReasonChange}
+                />
+              )}
+
               {/* Only the fields the pick needs: assignee (manual), reason (back / cancel), comment */}
               <div className="dz-fields">
                 {isManualAssignment &&
@@ -621,18 +694,13 @@ const DecisionSection = ({
                     placeholder={t(
                       `decision.commentPlaceholders.${placeholderKey}` as `decision.commentPlaceholders.default`,
                     )}
-                    maxLength={4000}
+                    maxLength={commentMax}
                   />
-                  <div className="mt-1 flex justify-end">
-                    <span
-                      className={clsx(
-                        'text-xs',
-                        comments.length > 4000 ? 'text-danger' : 'dz-hint',
-                      )}
-                    >
-                      {comments.length}/4000
-                    </span>
-                  </div>
+                  {comments.length > commentMax && commentMax < COMMENT_MAX_LENGTH && (
+                    <p className="mt-1 text-xs text-danger">
+                      {t('decision.approvalTier.commentReserved', { max: commentMax })}
+                    </p>
+                  )}
                 </div>
               </div>
             </>
@@ -652,6 +720,11 @@ interface DecisionConfirmSummaryProps {
   assigneeUserId: string | null;
   reasonCode: string | null;
   comments: string;
+  /** The approval tier being sent (verification step, Proceed); null when none is. */
+  approvalTier?: ApprovalTier | null;
+  /** The value's own tier: a higher `approvalTier` is an override, and needs its reason. */
+  criterionTier?: ApprovalTier | null;
+  approvalTierReason?: string;
 }
 
 /** What is about to be submitted, shown in the page's ConfirmDialog before completing. */
@@ -662,6 +735,9 @@ export const DecisionConfirmSummary = ({
   assigneeUserId,
   reasonCode,
   comments,
+  approvalTier = null,
+  criterionTier = null,
+  approvalTierReason = '',
 }: DecisionConfirmSummaryProps) => {
   const { t } = useTranslation('appraisal');
   const isManual = isManualAssignmentAction(action);
@@ -673,7 +749,30 @@ export const DecisionConfirmSummary = ({
     isManual,
   );
   const label = decisionDisplayLabel(t, activityId, action);
-  const destination = destinationName(t, action);
+  const destination =
+    approvalTier != null
+      ? t(
+          approvalTier === 3
+            ? 'decision.approvalTier.confirmDestinationMeeting'
+            : 'decision.approvalTier.ghost.committeeTitle',
+        )
+      : destinationName(t, action);
+  const isTierOverride =
+    approvalTier != null && criterionTier != null && approvalTier > criterionTier;
+  const tierName =
+    approvalTier != null
+      ? t(`approvalListSection.committeeCodeLabels.${TIER_COMMITTEE_CODE[approvalTier]}`)
+      : '';
+  const tierSummary =
+    approvalTier == null
+      ? null
+      : isTierOverride
+        ? t('decision.approvalTier.summaryOver', {
+            tier: approvalTier,
+            name: tierName,
+            criterion: criterionTier,
+          })
+        : t('decision.approvalTier.summaryOnCriterion', { tier: approvalTier, name: tierName });
   const assignee = isManual ? staff?.find(s => sameUser(s.id, assigneeUserId))?.name : null;
   const reason = reasonOptions.find(o => o.value === reasonCode)?.label;
 
@@ -682,6 +781,8 @@ export const DecisionConfirmSummary = ({
       ['decision', label],
       ['destination', activityId !== COMMITTEE_ACTIVITY_ID ? destination : null],
       ['assignee', assignee],
+      ['tier', tierSummary],
+      ['tierReason', isTierOverride ? approvalTierReason.trim() : null],
       ['reason', reason],
       ['comments', comments.trim() ? comments : null],
     ] as const

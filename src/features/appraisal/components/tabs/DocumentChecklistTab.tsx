@@ -12,7 +12,6 @@ import {
   useWorkflowInstanceId,
 } from '../../context/AppraisalContext';
 import { useGetActivityActions } from '../../api/workflow';
-import { useEnrichedPropertyGroups } from '../../hooks/useEnrichedPropertyGroups';
 import { useGetAppendices, useGetAppraisalDocuments, useGetRequestDocuments } from '../../api';
 import {
   appendixFileCount,
@@ -24,7 +23,7 @@ import CollapsibleSection from '../CollapsibleSection';
 import ValuationDocumentChecklist from './ValuationDocumentChecklist';
 import AppendixTab from './AppendixTab';
 import ReportPreviewTab from './ReportPreviewTab';
-import MachineryBookSection1Tab from './MachineryBookSection1Tab';
+import ReportIntroTab from './ReportIntroTab';
 
 type ChecklistTab = 'request' | 'valuation' | 'appendix';
 /** The valuation documents are the main tab: first, and what opens by default. */
@@ -100,11 +99,6 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
   const isReadOnly = contentReadOnly || !isTaskOwner;
   const canRaiseFollowup = !isReadOnly && (actionsData?.canRaiseFollowup ?? false);
   const [tab, selectTab] = useChecklistTab(embedded);
-
-  // Gate the Machinery Book Section 1 form on machinery presence — same signal
-  // PropertyInformationPage uses to gate its Machinery Summary tab.
-  const { groups } = useEnrichedPropertyGroups(appraisalId);
-  const hasMachinery = groups.some(g => g.items.some(i => (i.type as string) === 'MAC'));
 
   // The tabs' counts. The same queries the tabs use, so nothing is fetched twice.
   const { data: requestDocs } = useGetRequestDocuments(appraisal?.requestId);
@@ -213,18 +207,16 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
           {tab === 'valuation' && <ValuationDocumentChecklist allowGenerate={!embedded} />}
           {tab === 'appendix' && (
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-              {/* Left: editor — collapsible Machinery Book Section 1 + Appendix (Appendix last) */}
+              {/* Left: editor — collapsible report intro (every appraisal type) + Appendix (Appendix last) */}
               <div className="flex min-w-0 flex-col gap-6">
-                {hasMachinery && (
-                  <CollapsibleSection
-                    title={t('valuationDocuments.sections.machineryBookSection1')}
-                    defaultOpen
-                  >
-                    <section className="rounded-t-2xl rounded-b-none border border-(--palette-line-soft) bg-(--palette-surface) p-6 shadow-sm">
-                      <MachineryBookSection1Tab />
-                    </section>
-                  </CollapsibleSection>
-                )}
+                <CollapsibleSection
+                  title={t('valuationDocuments.sections.reportIntro')}
+                  defaultOpen
+                >
+                  <section className="rounded-t-2xl rounded-b-none border border-(--palette-line-soft) bg-(--palette-surface) p-6 shadow-sm">
+                    <ReportIntroTab />
+                  </section>
+                </CollapsibleSection>
 
                 <CollapsibleSection title={t('valuationDocuments.sections.appendix')} defaultOpen>
                   <AppendixTab />

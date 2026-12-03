@@ -169,6 +169,11 @@ function AppraisalResultsTable({
       if (isNaN(d.getTime())) return '—';
       return formatDate(d, 'dd/MM/yyyy HH:mm');
     }
+    if (key === 'appraisalDate') {
+      const d = new Date(val as string);
+      if (isNaN(d.getTime())) return '—';
+      return formatDate(d, 'dd/MM/yyyy');
+    }
     if (key === 'assignedDate') {
       return new Date(val as string).toLocaleDateString();
     }
@@ -731,6 +736,30 @@ function AppraisalResultsTable({
                                 className="inline-flex shrink-0 text-(--palette-danger)"
                               >
                                 <Icon style="solid" name="flag" className="size-3" />
+                              </span>
+                            )}
+                            {item.isSuspended && (
+                              <span
+                                role="img"
+                                title={t('list.isSuspended.tooltip')}
+                                aria-label={t('list.isSuspended.tooltip')}
+                                className="inline-flex shrink-0 text-(--palette-danger)"
+                              >
+                                <Icon style="solid" name="ban" className="text-xs" />
+                              </span>
+                            )}
+                            {item.prevAppraisalNumber && (
+                              <span
+                                title={t('list.prevAppraisal', {
+                                  number: item.prevAppraisalNumber,
+                                })}
+                                className="inline-flex shrink-0 items-center gap-1 rounded bg-(--palette-surface-3) px-1.5 text-xs font-normal tabular-nums text-(--palette-gray-500)"
+                              >
+                                <Icon style="solid" name="clock-rotate-left" aria-hidden="true" />
+                                <span className="sr-only">
+                                  {t('list.prevAppraisal', { number: '' })}
+                                </span>
+                                {item.prevAppraisalNumber}
                               </span>
                             )}
                           </span>

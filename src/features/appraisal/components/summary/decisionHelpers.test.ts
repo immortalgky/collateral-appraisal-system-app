@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivityAction } from '@/features/appraisal/api/workflow';
 import {
+  approvalTierInput,
+  commentMaxLength,
   COMMITTEE_ACTIVITY_ID,
   currentStepOf,
   deriveForceSellingPriceReview,
   endsWorkflow,
+  resolveApprovalTier,
   resolveLiftoff,
   sameUser,
   stepHasTitle,
@@ -239,5 +242,50 @@ describe('deriveForceSellingPriceReview', () => {
     expect(
       deriveForceSellingPriceReview({ ...block, unitTotal: 0, reviewedTotal: 9_000_000 }),
     ).toBe(6_300_000);
+  });
+});
+
+describe('resolveApprovalTier', () => {
+  const crit = (criterionTier: 1 | 2 | 3) => ({ appraisalValue: 1, criterionTier });
+
+  it('is the criterion until a higher tier is picked, and never below it', () => {
+    expect(resolveApprovalTier(crit(2), action('P', 'F'), null)).toBe(2);
+    expect(resolveApprovalTier(crit(2), action('P', 'F'), 3)).toBe(3);
+    expect(resolveApprovalTier(crit(2), action('P', 'F'), 1)).toBe(2);
+  });
+
+  it('is null without a criterion (loading / failed) or when the pick is not a Proceed', () => {
+    expect(resolveApprovalTier(undefined, action('P', 'F'), 3)).toBeNull();
+    expect(resolveApprovalTier(crit(1), null, null)).toBeNull();
+    expect(resolveApprovalTier(crit(1), action('R', 'B'), null)).toBeNull();
+  });
+});
+
+describe('approvalTierInput', () => {
+  it('sends nothing without a tier', () => {
+    expect(approvalTierInput(null, 2, 'x')).toEqual({});
+  });
+
+  it('sends only the tier when it is the criterion', () => {
+    expect(approvalTierInput(2, 2, 'ignored')).toEqual({ approvalTier: 2 });
+  });
+
+  it('adds the trimmed reason when above the criterion', () => {
+    expect(approvalTierInput(3, 2, '  complex  ')).toEqual({
+      approvalTier: 3,
+      approvalTierReason: 'complex',
+    });
+  });
+});
+
+describe('commentMaxLength', () => {
+  it('is the full 4000 unless the tier is above the criterion', () => {
+    expect(commentMaxLength(null, undefined)).toBe(4000);
+    expect(commentMaxLength(2, 2)).toBe(4000);
+  });
+
+  it('leaves room for the appended tier line with a 500-character reason', () => {
+    // "Approval tier 3 (criterion 2): " is 31 characters, plus 500 and the newline.
+    expect(commentMaxLength(3, 2)).toBe(4000 - (31 + 500 + 1));
   });
 });

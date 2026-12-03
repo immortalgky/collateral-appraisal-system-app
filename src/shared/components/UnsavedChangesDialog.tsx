@@ -9,9 +9,15 @@ interface UnsavedChangesDialogProps {
 
 // The blocker lives in the same component as its dialog, so a blocked navigation always has a
 // visible prompt to resolve it.
-const Guard = ({ skipRef }: { skipRef: UnsavedChangesGuard['skipRef'] }) => {
+const Guard = ({
+  skipRef,
+  pathnameOnly,
+}: Pick<UnsavedChangesGuard, 'skipRef' | 'pathnameOnly'>) => {
   const { t } = useTranslation('common');
-  const blocker = useBlocker(() => !skipRef.current);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !skipRef.current && (!pathnameOnly || currentLocation.pathname !== nextLocation.pathname),
+  );
 
   if (blocker.state !== 'blocked') return null;
 
@@ -31,6 +37,6 @@ const Guard = ({ skipRef }: { skipRef: UnsavedChangesGuard['skipRef'] }) => {
 
 // Mounted only while dirty: a clean form registers no router blocker at all.
 const UnsavedChangesDialog = ({ blocker }: UnsavedChangesDialogProps) =>
-  blocker.when ? <Guard skipRef={blocker.skipRef} /> : null;
+  blocker.when ? <Guard skipRef={blocker.skipRef} pathnameOnly={blocker.pathnameOnly} /> : null;
 
 export default UnsavedChangesDialog;

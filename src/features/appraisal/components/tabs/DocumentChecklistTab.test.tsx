@@ -28,10 +28,7 @@ vi.mock('./ReportPreviewTab', () => ({
     <div>book-preview generate:{String(allowGenerate)}</div>
   ),
 }));
-vi.mock('./MachineryBookSection1Tab', () => ({ default: () => <div>machinery</div> }));
-vi.mock('../../hooks/useEnrichedPropertyGroups', () => ({
-  useEnrichedPropertyGroups: () => ({ groups: [] }),
-}));
+vi.mock('./ReportIntroTab', () => ({ default: () => <div>report-intro</div> }));
 const loaded = vi.hoisted(() => ({ requestDocs: undefined as unknown }));
 vi.mock('../../api', () => ({
   useGetRequestDocuments: () => ({ data: loaded.requestDocs }),
@@ -132,6 +129,12 @@ describe('DocumentChecklistTab', () => {
     renderTab({}, '/?tab=appendix');
     expect(screen.getByText(/appendix readonly/)).toBeInTheDocument();
     expect(screen.getByText('book-preview generate:true')).toBeInTheDocument();
+  });
+
+  it('shows the report intro on the Report Book tab for every appraisal type (no machinery here)', () => {
+    renderTab({}, '/?tab=appendix');
+    expect(screen.getByText('report-intro')).toBeInTheDocument();
+    expect(screen.getByText('Purpose')).toBeInTheDocument();
   });
 
   it('moves between tabs with the arrow keys', async () => {

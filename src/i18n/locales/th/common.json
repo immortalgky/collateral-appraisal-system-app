@@ -48,8 +48,28 @@
     "Appraise": "ประเมิน",
     "Not Appraised": "ไม่ประเมิน",
     "isResidential": {
-      "Can": "ใช่",
-      "Can not": "ไม่ใช่"
+      "Can": "ได้",
+      "Can not": "ไม่ได้"
+    },
+    "isEncroached": {
+      "No": "ไม่มี",
+      "Yes": "มี"
+    },
+    "isRentedOut": {
+      "No": "ไม่มี",
+      "Yes": "มี"
+    },
+    "isLeaseRegistered": {
+      "Not Registered": "ไม่จดทะเบียน",
+      "Registered": "จดทะเบียน"
+    },
+    "isLeaseholdPledgeable": {
+      "Not Allowed": "ไม่ได้",
+      "Allowed": "ได้"
+    },
+    "isAppraisable": {
+      "Exclude": "ไม่พิจารณา",
+      "Include": "พิจารณา"
     }
   },
   "select": {
@@ -58,7 +78,6 @@
     "typeToSearch": "พิมพ์เพื่อค้นหา...",
     "noResults": "ไม่พบผลลัพธ์",
     "clearSelection": "ล้างที่เลือก",
-    "other": "อื่นๆ",
     "otherPlaceholder": "กรุณาระบุ",
     "clearOther": "ล้างและเลือกใหม่"
   },
@@ -180,7 +199,9 @@
     "dateTooSoon": "ต้องเลือกวันที่หลังจากวันนี้อย่างน้อย {{days}} วัน",
     "maxBelowMin": "ค่าสูงสุดต้องไม่น้อยกว่าค่าต่ำสุด",
     "invalidEmailList": "ต้องเป็นอีเมลที่ถูกต้อง (คั่นหลายรายการด้วย , หรือ ;)",
-    "recipientRequired": "ต้องระบุผู้รับอย่างน้อยหนึ่งราย (To, Cc หรือ Bcc)"
+    "recipientRequired": "ต้องระบุผู้รับอย่างน้อยหนึ่งราย (To, Cc หรือ Bcc)",
+    "machineRangeOrder": "เลขสุดท้ายต้องมากกว่าเลขเริ่มต้น",
+    "machineIncomplete": "กรอกเลขทะเบียนให้ครบ"
   },
   "hint": {
     "scrollWithArrowKeys": "เลื่อนตารางด้วยปุ่มลูกศร"
@@ -304,5 +325,37 @@
   "collateralMaster": {
     "allTypes": "ทุกประเภท",
     "masterTitle": "ข้อมูลหลัก {{type}}"
+  },
+  "chips": {
+    "other": "อื่นๆ",
+    "otherPlaceholder": "ระบุอื่นๆ...",
+    "otherEdit": "อื่นๆ: {{text}}, แก้ไข",
+    "otherRemove": "ลบอื่นๆ"
+  },
+  "units": {
+    "m": "ม.",
+    "sqm": "ตร.ม.",
+    "baht": "บาท",
+    "bahtPerYear": "บาท/ปี",
+    "year": "ปี",
+    "percent": "%",
+    "lane": "เลน",
+    "side": "ด้าน",
+    "floor": "ชั้น",
+    "rai": "ไร่",
+    "ngan": "งาน",
+    "sqwa": "ตร.ว.",
+    "cm": "ซม.",
+    "be": "พ.ศ.",
+    "machine": "เครื่อง"
+  },
+  "machineRegistration": {
+    "type": "ประเภทการจดทะเบียน",
+    "single": "เครื่องเดียว",
+    "multiple": "หลายเครื่อง",
+    "prefix": "เลขทะเบียน ส่วนหน้า",
+    "start": "เลขเริ่มต้น",
+    "end": "เลขสุดท้าย",
+    "count": "จำนวนที่จดทะเบียน {{n}} เครื่อง"
   }
 }

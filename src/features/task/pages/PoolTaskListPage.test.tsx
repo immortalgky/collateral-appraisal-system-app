@@ -89,7 +89,12 @@ beforeEach(() => {
   useAuthStore.setState({
     user: { username: 'me', roles: ['Admin'], groups: ['IntAdmin'], teams: ['t-1'] } as never,
   });
-  useGetPoolTasks.mockReturnValue({ data: undefined, isLoading: true, isError: false });
+  useGetPoolTasks.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isFetching: true,
+    isError: false,
+  });
 });
 
 describe('PoolTaskListPage', () => {
@@ -140,6 +145,9 @@ describe('PoolTaskListPage', () => {
     expect(mark).toHaveClass('text-amber-600');
     // an icon, not a pill: no text of its own beside the number
     expect(mark).toHaveTextContent('');
+    // beside the number in one row, not stacked under it
+    expect(mark.parentElement).toBe(screen.getByText('69000001').parentElement);
+    expect(mark.parentElement).not.toHaveClass('flex-col');
     expect(within(screen.getByText('69000002').closest('td')!).queryByRole('img')).toBeNull();
   });
 
@@ -245,7 +253,7 @@ describe('PoolTaskListPage', () => {
     });
     render(<PoolTaskListPage {...props} visibleColumns={['appraisalNumber', 'status']} />);
     const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[0];
-    expect(cell).toHaveTextContent(/^—Somchai Jaidee$/);
+    expect(cell).toHaveTextContent(/^SJSomchai Jaidee—$/);
     expect(cell).not.toHaveTextContent('REQ-');
     expect(within(cell).queryByRole('button')).toBeNull();
   });
@@ -401,17 +409,17 @@ describe('PoolTaskListPage', () => {
     expect(onCountChange).toHaveBeenLastCalledWith(null);
   });
 
-  it('reports loading while the pool loads, and clears it when the page goes away', () => {
-    const onLoadingChange = vi.fn();
+  it('reports fetching while the pool fetches, and clears it when the page goes away', () => {
+    const onFetchingChange = vi.fn();
     const { unmount } = render(
       <PoolTaskListPage
         {...props}
         visibleColumns={[...props.visibleColumns]}
-        onLoadingChange={onLoadingChange}
+        onFetchingChange={onFetchingChange}
       />,
     );
-    expect(onLoadingChange).toHaveBeenCalledWith(true);
+    expect(onFetchingChange).toHaveBeenCalledWith(true);
     unmount();
-    expect(onLoadingChange).toHaveBeenLastCalledWith(false);
+    expect(onFetchingChange).toHaveBeenLastCalledWith(false);
   });
 });

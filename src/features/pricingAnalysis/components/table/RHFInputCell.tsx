@@ -62,6 +62,8 @@ interface RHFInputCellProps {
   options?: ListBoxItem[];
   /** Optional element rendered inside the input on the right (number inputs only). */
   rightIcon?: React.ReactNode;
+  /** Ghost text of an empty number input (default: 0.00). */
+  placeholder?: string;
   /** Extra classes for the number input element (e.g. wider right padding for a rightIcon). */
   inputClassName?: string;
   /**
@@ -101,6 +103,7 @@ export const RHFInputCell = ({
   dropdown,
   options,
   rightIcon,
+  placeholder,
   inputClassName,
   inputSize,
   onUserChange,
@@ -173,6 +176,7 @@ export const RHFInputCell = ({
         inputMode="numeric"
         size={inputSize}
         rightIcon={rightIcon}
+        placeholder={placeholder}
         dense={dense}
         // This used to hardcode `rounded-lg px-1.5 py-0.5 text-xs` for every caller —
         // NumberInput's own `dense` branch now owns that sizing (4px radius, 0 vertical

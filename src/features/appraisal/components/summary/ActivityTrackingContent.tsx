@@ -507,6 +507,12 @@ const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) 
                     })}
                   </Badge>
                 )}
+                {appraisal?.isSuspended && (
+                  <Badge tone="red" size="sm">
+                    <Icon name="ban" />
+                    {t('list.isSuspended.suspended')}
+                  </Badge>
+                )}
               </div>
               <h2 className="mt-1.5 truncate text-[27px] font-bold leading-tight tracking-tight text-(--palette-ink)">
                 {customer?.name || '—'}

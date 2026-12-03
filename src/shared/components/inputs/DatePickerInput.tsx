@@ -92,7 +92,7 @@ interface DatePickerInputProps {
   id?: string;
   /** Names the box where there is no visible label (a table cell). */
   'aria-label'?: string;
-  /** A table cell field (DESIGN.md 17.7): 28px in a Compact form, the plain Standard box otherwise. */
+  /** A table cell field (DESIGN.md 17.7): as tall as the normal box in both layouts. */
   cell?: boolean;
   /** Value from react-hook-form (ISO string or Date) */
   value?: string | Date | null;
@@ -458,8 +458,8 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(
             type="text"
             className={clsx(
               'block',
-              controlFrame(layout, cell),
-              controlPad(layout, cell, 'l'),
+              controlFrame(layout, { cell }),
+              controlPad(layout, { cell, side: 'l' }),
               // The calendar button is absolutely positioned over the field's right end: keep the
               // text clear of it (a range, "11/08/2026 → 15/08/2026", is long enough to reach it).
               CALENDAR_BUTTON_PADDING,

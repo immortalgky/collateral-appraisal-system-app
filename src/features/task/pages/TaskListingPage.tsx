@@ -12,23 +12,30 @@ import Pagination from '@/shared/components/Pagination';
 import { hasValue } from '@/features/appraisal/components/search/filterOptions';
 import { useGetTaskCounts, useGetTasks, useTaskGroupCounts } from '../api';
 import type { GroupByField, Task, TaskFilterParams } from '../types';
-import { LIST_CONFIG, POOL_LIST_CONFIG, TASK_COLUMN_LAYOUT_VERSION } from '../config/columnDefs';
+import {
+  getActivityColumnConfig,
+  LIST_CONFIG,
+  POOL_LIST_CONFIG,
+  TASK_COLUMN_LAYOUT_VERSION,
+  type ActivityColumnConfig,
+} from '../config/columnDefs';
+import type { ActivityConfig } from '../config/activityConfig';
 import { useTaskListPaging } from '../hooks/useTaskListPaging';
+import { useTaskFilterPins } from '../hooks/useTaskFilterPins';
 import { useTaskListUrlState } from '../hooks/useTaskListUrlState';
 import { TaskKanbanBoard } from '../components/TaskKanbanBoard';
 import { TaskEmptyState } from '../components/list/TaskEmptyState';
 import { TaskFilterPanel } from '../components/list/TaskFilterPanel';
-import { TaskFilterSummary } from '../components/list/TaskFilterSummary';
 import { TaskLegend } from '../components/list/TaskLegend';
 import { TaskListHeader } from '../components/list/TaskListHeader';
 import { TaskListToolbar, type ViewMode } from '../components/list/TaskListToolbar';
 import { TaskLoadError } from '../components/list/TaskLoadError';
 import { TaskTable, type TaskRowMenuItem } from '../components/list/TaskTable';
+import { TaskTabs } from '../components/list/TaskTabs';
 import {
   FILTER_PANEL_MIN_WIDTH,
   GROUP_BY_VALUES,
   makeTaskFilters,
-  PINNED_TASK_FILTERS,
 } from '../components/list/taskFilters';
 import { useScaledWidths } from '../components/list/useRootFontScale';
 import { useTaskColumnLabels } from '../components/list/useTaskColumnLabels';
@@ -67,7 +74,24 @@ function readStoredPanelHidden(): boolean {
   }
 }
 
-function TaskListingPage() {
+/** The My layout of one activity page: its own column set, in the list page's pinnable shape. */
+function activityListConfig(activityId: string): ActivityColumnConfig {
+  const base = getActivityColumnConfig(activityId);
+  return {
+    ...base,
+    pinnable: true,
+    // The customer sits under the number, when the activity has a number column
+    defaultHidden: base.columns.includes('appraisalNumber') ? ['customerName'] : undefined,
+  };
+}
+
+interface TaskListingPageProps {
+  /** Set on an activity's page: every list is scoped to that task type, which the page fixes. */
+  activity?: ActivityConfig;
+}
+
+function TaskListingPage({ activity }: TaskListingPageProps = {}) {
+  const activityId = activity?.activityId;
   const navigate = useNavigate();
   const { t } = useTranslation(['task', 'appraisal', 'common']);
 
@@ -84,22 +108,27 @@ function TaskListingPage() {
     debouncedPoolSearch,
     poolFilters,
     setPoolFilters,
-  } = useTaskListUrlState();
+  } = useTaskListUrlState(activityId);
   const isPool = activeTab === 'pool';
 
   // ── Column layout: each tab keeps its own ────────────────────────────────────
   // Order, visibility and pins are versioned (see TASK_COLUMN_LAYOUT_VERSION); widths are not.
-  const columnLabels = useTaskColumnLabels();
-  const widthConfig = useScaledWidths(LIST_CONFIG);
+  const myConfig = useMemo(
+    () => (activityId ? activityListConfig(activityId) : LIST_CONFIG),
+    [activityId],
+  );
+  const myKey = `task-columns-${activityId ?? 'all'}`;
+  const widthConfig = useScaledWidths(myConfig);
   const poolWidthConfig = useScaledWidths(POOL_LIST_CONFIG);
-  const myCols = useColumnVisibility(`task-columns-all@${TASK_COLUMN_LAYOUT_VERSION}`, LIST_CONFIG);
-  const myWidths = useColumnWidths('task-columns-all', widthConfig);
+  const myCols = useColumnVisibility(`${myKey}@${TASK_COLUMN_LAYOUT_VERSION}`, myConfig);
+  const myWidths = useColumnWidths(myKey, widthConfig);
   const poolCols = useColumnVisibility(
     `task-columns-pool@${TASK_COLUMN_LAYOUT_VERSION}`,
     POOL_LIST_CONFIG,
   );
   const poolWidths = useColumnWidths('task-columns-pool', poolWidthConfig);
   const cols = isPool ? poolCols : myCols;
+  const columnLabels = useTaskColumnLabels(!cols.hidden.has('customerName'));
   const colWidths = isPool ? poolWidths : myWidths;
 
   // ── View ─────────────────────────────────────────────────────────────────────
@@ -134,8 +163,16 @@ function TaskListingPage() {
   const setCurFilters = isPool ? setPoolFilters : setFilters;
   const values = curFilters as Record<string, string>;
 
-  const allFields = useMemo(() => makeTaskFilters(t), [t]);
+  // The task type is the page's own on an activity page, so it is not a filter there
+  const allFields = useMemo(
+    () => makeTaskFilters(t).filter(f => !activityId || f.key !== 'activityId'),
+    [t, activityId],
+  );
   const inputFields = useMemo(() => allFields.filter(f => !f.hidden), [allFields]);
+  const filterPins = useTaskFilterPins(
+    activeTab,
+    inputFields.map(f => f.key),
+  );
   const activeFields = allFields.filter(f => hasValue(values, f));
   const hasFilters = activeFields.length > 0 || !!curSearch;
 
@@ -176,39 +213,47 @@ function TaskListingPage() {
   // ── My list: queried only while it is the one on show ────────────────────────
   const paging = useTaskListPaging(debouncedSearch, filters);
   const myListShown = !isPool && myViewMode === 'list';
-  const isSearchPending = searchTerm !== debouncedSearch;
 
   const {
     data: listData,
     isLoading: isListLoading,
+    isFetching: isListFetching,
     isPlaceholderData,
     isError,
     error,
   } = useGetTasks(
-    { search: debouncedSearch || undefined, ...paging.queryParams, ...filters },
+    {
+      search: debouncedSearch || undefined,
+      ...paging.queryParams,
+      ...filters,
+      ...(activityId && { activityId }),
+    },
     { enabled: myListShown },
   );
   const listTasks = (listData?.items ?? []) as Task[];
 
   // ── Counts ───────────────────────────────────────────────────────────────────
   const [poolTotalCount, setPoolTotalCount] = useState<number | null>(null);
-  const [poolLoading, setPoolLoading] = useState(false);
+  const [poolFetching, setPoolFetching] = useState(false);
   const { data: taskCounts } = useGetTaskCounts();
-  const poolBaseline = poolFilters.activityId
-    ? poolFilters.activityId
-        .split(',')
-        .reduce((sum, id) => sum + (taskCounts?.get(id)?.poolCount ?? 0), 0)
-    : taskCounts
-      ? Array.from(taskCounts.values()).reduce((sum, v) => sum + v.poolCount, 0)
-      : 0;
-  // On the Pool tab's table: its own total, hidden until it is known (like My's). Anywhere else
-  // (the board, or the other tab) the per-activity counts.
-  const poolBadge = isPool && poolViewMode === 'list' ? poolTotalCount : poolBaseline;
-  // With My not queried (Pool tab, or the board), its total is the unfiltered one the counts give
-  const myBadge = myListShown
-    ? (listData?.count ?? null)
-    : taskCounts
-      ? Array.from(taskCounts.values()).reduce((sum, v) => sum + v.myCount, 0)
+  // The tabs carry each tab's whole count, filters aside; null until the counts are known
+  const counts = taskCounts
+    ? activityId
+      ? [taskCounts.get(activityId) ?? { myCount: 0, poolCount: 0 }]
+      : Array.from(taskCounts.values())
+    : null;
+  const tabCounts = {
+    personal: counts?.reduce((sum, v) => sum + v.myCount, 0) ?? null,
+    pool: counts?.reduce((sum, v) => sum + v.poolCount, 0) ?? null,
+  };
+  // What the table shows under the search and filters: known only for the table on show (the
+  // board is not counted as a whole), hidden until it is
+  const shownCount = isPool
+    ? poolViewMode === 'list'
+      ? poolTotalCount
+      : null
+    : myListShown
+      ? (listData?.count ?? null)
       : null;
 
   // Tasks per task type, for the panel: under the search and the other filters (not the task type
@@ -224,7 +269,7 @@ function TaskListingPage() {
       search: (isPool ? debouncedPoolSearch : debouncedSearch) || undefined,
     },
     isPool ? 'pool' : 'me',
-    { enabled: panelOpen && !showsOthersTasks },
+    { enabled: panelOpen && !showsOthersTasks && !activityId },
   );
   const taskTypeCounts = useMemo(
     () => (typeCounts ? new Map(typeCounts.map(c => [c.value, c.count])) : null),
@@ -293,10 +338,8 @@ function TaskListingPage() {
     <div ref={setRootRef} className="flex h-full min-h-0 min-w-0 flex-col gap-4">
       <TaskListHeader
         activeTab={activeTab}
-        onTabChange={setActiveTab}
-        total={isPool ? poolBadge : myBadge}
-        myCount={myBadge}
-        poolCount={poolBadge}
+        title={activity?.title}
+        subtitle={activity?.description}
       />
 
       <div className="flex min-h-0 flex-1 gap-4">
@@ -316,20 +359,23 @@ function TaskListingPage() {
           aria-label={t('task:page.listLabel')}
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-(--palette-line-soft) bg-(--palette-surface) shadow-sm"
         >
+          <TaskTabs activeTab={activeTab} onTabChange={setActiveTab} counts={tabCounts} />
+
           <TaskListToolbar
             searchTerm={curSearch}
             onSearchChange={setCurSearch}
             isSearching={
               isPool
-                ? poolSearch !== debouncedPoolSearch || (poolLoading && !!debouncedPoolSearch)
-                : myListShown && (isSearchPending || (isListLoading && !!debouncedSearch))
+                ? poolFetching && !!debouncedPoolSearch
+                : myListShown && isListFetching && !!debouncedSearch
             }
             fields={allFields}
             values={values}
             onFilterChange={handleFilterChange}
             onFilterRemove={handleFilterRemove}
             onFilterClear={handleClearAll}
-            pinnedFilters={PINNED_TASK_FILTERS[activeTab]}
+            pinnedFilters={filterPins.pinned}
+            filterPinControls={filterPins.controls}
             showChips={!panelOpen}
             canDock={canDock}
             panelOpen={panelOpen}
@@ -340,25 +386,18 @@ function TaskListingPage() {
             groupBy={groupBy}
             onGroupByChange={isPool ? setPoolGroupBy : setMyGroupBy}
             columnsControl={columnsControl}
+            shownCount={shownCount}
           />
-
-          {panelOpen && activeFields.length > 0 && (
-            <TaskFilterSummary
-              fields={activeFields}
-              values={values}
-              onRemove={handleFilterRemove}
-              onClear={handleClearAll}
-            />
-          )}
 
           {isPool ? (
             <PoolTaskListPage
               bare
+              activityId={activityId}
               externalSearch={debouncedPoolSearch}
               externalFilters={poolFilters}
               onClearFilters={handleClearAll}
               onCountChange={setPoolTotalCount}
-              onLoadingChange={setPoolLoading}
+              onFetchingChange={setPoolFetching}
               visibleColumns={poolCols.visibleColumns}
               pinnedColumns={poolCols.pinnedColumns}
               colWidths={poolWidths.widths}
@@ -370,7 +409,11 @@ function TaskListingPage() {
             <div className="min-h-0 flex-1 p-4">
               <TaskKanbanBoard
                 groupBy={myGroupBy}
-                baseFilters={{ search: debouncedSearch || undefined, ...filters }}
+                baseFilters={{
+                  search: debouncedSearch || undefined,
+                  ...filters,
+                  ...(activityId && { activityId }),
+                }}
               />
             </div>
           ) : isError ? (

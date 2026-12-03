@@ -38,8 +38,25 @@ export type CommitteeMemberPosition =
   | 'Credit'
   | 'Member';
 
+export type RouteBackTarget = 'Internal' | 'External' | 'Offline';
+
+/**
+ * Set when the verifier chose approval tier 3 for a case whose value alone would not have been
+ * tier 3. `criterionTier` is the tier the value maps to (null = the case is tier 3 by value, so
+ * there is no override and the other four are null too).
+ */
+export interface TierOverrideDto {
+  criterionTier: number | null;
+  overrideReason: string | null;
+  overriddenBy: string | null;
+  overriddenByName: string | null;
+  overriddenAt: string | null;
+  /** The step an IntAdmin send-back returns the case to; null when the backend cannot tell. */
+  routeBackTarget: RouteBackTarget | null;
+}
+
 /** Item in the queue of tier-3 appraisals awaiting a meeting. */
-export interface MeetingQueueItemDto {
+export interface MeetingQueueItemDto extends TierOverrideDto {
   id: string;
   appraisalId: string;
   appraisalNo: string | null;
@@ -50,6 +67,7 @@ export interface MeetingQueueItemDto {
   meetingId: string | null;
   status: MeetingQueueItemStatus;
   enqueuedAt: string;
+  customerName: string | null;
 }
 
 /** A snapshot member belonging to a specific meeting. */
@@ -96,7 +114,7 @@ export interface ItemVoteDto {
 }
 
 /** A single appraisal that has been added to a meeting. */
-export interface MeetingItemDto {
+export interface MeetingItemDto extends TierOverrideDto {
   id: string;
   appraisalId: string;
   appraisalNumber: string | null;
@@ -105,6 +123,8 @@ export interface MeetingItemDto {
   activityId: string | null;
   kind: MeetingItemKind;
   appraisalType: AppraisalType | null;
+  /** Agenda the secretary moved this Decision item to; null = follows `appraisalType`. */
+  agendaOverride: AppraisalType | null;
   acknowledgementGroup: AcknowledgementGroup | null;
   itemDecision: ItemDecision;
   decisionAt: string | null;

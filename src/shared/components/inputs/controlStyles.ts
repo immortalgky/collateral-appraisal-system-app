@@ -9,14 +9,41 @@ import type { FormLayoutMode } from '../form/formLayoutContext';
  * utilities would resolve by stylesheet order, not by their order in the string.
  */
 
+type SizeKey = 'standard' | 'cell' | 'compact';
+
+/** Standard, a Compact table-cell input, or Compact: the one key every geometry table below uses. */
+function sizeKey(layout: FormLayoutMode, cell: boolean): SizeKey {
+  return layout === 'standard' ? 'standard' : cell ? 'cell' : 'compact';
+}
+
+// Full literals on purpose: Tailwind finds classes by scanning the source text.
+const HEIGHT = {
+  standard: { min: 'min-h-ctl', fixed: 'h-ctl' },
+  // The same height as a Compact field: a cell control matches the normal control (17.7)
+  cell: { min: 'min-h-ctl-c', fixed: 'h-ctl-c' },
+  compact: { min: 'min-h-ctl-c', fixed: 'h-ctl-c' },
+} as const;
+const RADIUS = {
+  standard: 'rounded-ctl',
+  cell: 'rounded-ctl-c',
+  compact: 'rounded-ctl-c',
+} as const;
+
 /**
- * Height and radius. The height is fixed, never derived from vertical padding, so a Thai line box
- * can neither grow nor clip the control (17.12). `cell`: a table cell input, which is 28px in
- * Compact and the plain Standard control in Standard (17.7).
+ * Height and radius. A native text `<input>` takes a `min-h-*`, never `h-*` and never vertical
+ * padding: Chromium clips the top of Thai tone marks in an input with a fixed height and no padding
+ * (line-height does not help), while `height:auto` + `min-height` renders the same box unclipped
+ * (17.12). Anything else (a button trigger, a read-only `<div>`, a native `<select>` that daisyUI
+ * sizes itself) passes `fixed` and keeps `h-*`, so its content can never grow it.
+ * `cell`: a table cell input, as tall as the normal control in both layouts (17.7); only the side
+ * padding is tighter.
  */
-export function controlFrame(layout: FormLayoutMode, cell = false): string {
-  if (layout === 'standard') return 'h-ctl rounded-ctl';
-  return cell ? 'h-8 rounded-ctl-c' : 'h-ctl-c rounded-ctl-c';
+export function controlFrame(
+  layout: FormLayoutMode,
+  { cell = false, fixed = false }: { cell?: boolean; fixed?: boolean } = {},
+): string {
+  const key = sizeKey(layout, cell);
+  return clsx(HEIGHT[key][fixed ? 'fixed' : 'min'], RADIUS[key]);
 }
 
 const PAD = {
@@ -26,13 +53,19 @@ const PAD = {
 } as const;
 
 /** Side padding: both sides, or one side when the other is taken by a suffix or an icon. */
-export function controlPad(layout: FormLayoutMode, cell = false, side: 'x' | 'l' | 'r' = 'x') {
-  return PAD[layout === 'standard' ? 'standard' : cell ? 'cell' : 'compact'][side];
+export function controlPad(
+  layout: FormLayoutMode,
+  { cell = false, side = 'x' }: { cell?: boolean; side?: 'x' | 'l' | 'r' } = {},
+) {
+  return PAD[sizeKey(layout, cell)][side];
 }
 
 /** Frame and side padding of a plain text control. */
-export function controlGeometry(layout: FormLayoutMode, cell = false): string {
-  return clsx(controlFrame(layout, cell), controlPad(layout, cell));
+export function controlGeometry(
+  layout: FormLayoutMode,
+  opts: { cell?: boolean; fixed?: boolean } = {},
+): string {
+  return clsx(controlFrame(layout, opts), controlPad(layout, { cell: opts.cell }));
 }
 
 /**
@@ -78,6 +111,11 @@ interface ControlSkinState {
   small?: boolean;
   /** Secondary text colour, for a value still being typed (a half-entered date). */
   muted?: boolean;
+  /**
+   * Read-only (computed / derived) value, DESIGN.md 17.3: the muted fill and text of a disabled box,
+   * but focusable and without `cursor-not-allowed`. No hover edge; the focus style stays.
+   */
+  computed?: boolean;
 }
 
 /** Border, fill, text colour and the single focus style. Geometry comes from `controlGeometry`. */
@@ -88,6 +126,7 @@ export function controlSkin({
   trigger,
   small,
   muted,
+  computed,
 }: ControlSkinState): string {
   return clsx(
     'border transition-colors duration-200 placeholder:text-(--palette-ink-2)',
@@ -97,10 +136,15 @@ export function controlSkin({
     error
       ? 'border-danger text-danger-900 dark:text-(--palette-danger)'
       : 'border-(--palette-input-edge)',
-    !error && (disabled || muted ? 'text-(--palette-ink-2)' : 'text-(--palette-ink)'),
-    disabled ? 'bg-(--palette-surface-2) cursor-not-allowed' : 'bg-(--form-input-bg)',
+    !error && (disabled || muted || computed ? 'text-(--palette-ink-2)' : 'text-(--palette-ink)'),
+    disabled
+      ? 'bg-(--palette-surface-2) cursor-not-allowed'
+      : computed
+        ? 'bg-(--palette-surface-2)'
+        : 'bg-(--form-input-bg)',
     !disabled &&
       !error &&
+      !computed &&
       (within
         ? 'not-focus-within:hover:border-(--palette-input-edge-hover)'
         : 'hover:border-(--palette-input-edge-hover)'),
@@ -117,11 +161,8 @@ const CHIP = {
   standard: { box: 'h-chip px-[0.8571rem]', gap: 'gap-[0.5714rem]' },
   compact: { box: 'h-chip-c px-[0.7143rem]', gap: 'gap-[0.3571rem]' },
 } as const;
-/** A chip holding a text input ("อื่นๆ: ___"): the toggle part pads the left edge itself. */
-const CHIP_WITH_INPUT = {
-  standard: 'h-chip pr-[0.2857rem]',
-  compact: 'h-chip-c pr-[0.2143rem]',
-} as const;
+/** The "other" chip while it is a text field: chip height, the input and a "×" inside. */
+const CHIP_TYPING = { standard: 'h-chip', compact: 'h-chip-c' } as const;
 
 /** Spacing between the chips of one group (17.5). */
 export const chipGroupGap = (layout: FormLayoutMode) => CHIP[layout].gap;
@@ -130,21 +171,10 @@ export const chipGroupGap = (layout: FormLayoutMode) => CHIP[layout].gap;
  * A radio pill / checkbox chip (17.5): fixed height, `leading-normal` for Thai, no `overflow-hidden`
  * (a chip wider than its row truncates its label span instead). Focus is the global outline.
  */
-export function chipClass(
-  layout: FormLayoutMode,
-  selected: boolean,
-  disabled: boolean,
-  withInput = false,
-): string {
+export function chipClass(layout: FormLayoutMode, selected: boolean, disabled: boolean): string {
   return clsx(
     'inline-flex items-center max-w-full rounded-full border text-sm leading-normal whitespace-nowrap transition-colors duration-200',
-    withInput
-      ? clsx(
-          CHIP_WITH_INPUT[layout],
-          // The input has no focus style of its own; the whole chip shows the global focus outline.
-          'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus-edge)',
-        )
-      : CHIP[layout].box,
+    CHIP[layout].box,
     selected
       ? clsx(
           'font-medium text-white',
@@ -158,6 +188,21 @@ export function chipClass(
   );
 }
 
+/**
+ * The "other" chip while the appraiser types in it: a light accent fill and a 1px accent border (red
+ * when its text is owed), the input inside, and a soft ring on focus instead of an outline.
+ */
+export function otherInputChipClass(layout: FormLayoutMode, invalid: boolean): string {
+  return clsx(
+    'inline-flex items-center max-w-full rounded-full border text-sm leading-normal whitespace-nowrap transition-[color,box-shadow] duration-200',
+    'bg-(--palette-accent-wash) text-(--palette-ink)',
+    CHIP_TYPING[layout],
+    invalid
+      ? 'border-danger focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-danger)_22%,transparent)]'
+      : 'border-(--palette-accent) focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--palette-accent)_22%,transparent)]',
+  );
+}
+
 /** Required mark after a label. */
 export const REQUIRED_MARK = 'text-(--palette-req) ml-0.5';
 /** Error message under a control (the caller adds the `mt-1`). */
@@ -167,7 +212,3 @@ export const HELPER_TEXT = 'text-xs text-(--palette-ink-2)';
 /** Character counter `n/max` (thousands separators, right-aligned by the caller). */
 export const counterClass = (over: boolean) =>
   clsx('text-xs tabular-nums', over ? ERROR_TEXT : 'text-(--palette-ink-2)');
-
-/** Left padding of the toggle part of a chip that holds a text input (same as a plain chip's). */
-export const chipTogglePad = (layout: FormLayoutMode) =>
-  layout === 'standard' ? 'pl-[0.8571rem] pr-[0.4286rem]' : 'pl-[0.7143rem] pr-[0.3571rem]';

@@ -18,7 +18,12 @@ import {
   useGetMeetings,
 } from '../api/meetings';
 import MeetingFormDialog from '../components/MeetingFormDialog';
+import DecisionActionButton from '../components/detail/DecisionActionButton';
+import RouteBackToAppraisalDialog from '../components/RouteBackToAppraisalDialog';
+import TierOriginChip from '../components/TierOriginChip';
 import { MEETING_PERMISSIONS } from '../constants';
+import { useCanRouteBackToAppraisal } from '../hooks/useCanRouteBackToAppraisal';
+import type { MeetingQueueItemDto } from '../api/types';
 
 // ── Add to Existing Meeting picker (MVP: inline <select>) ─────────────────────
 
@@ -130,6 +135,11 @@ const MeetingQueuePage = () => {
   const { t } = useTranslation('meeting');
   const navigate = useNavigate();
   const hasAdmin = useHasPermission(MEETING_PERMISSIONS.ADMIN);
+  const canRouteBack = useCanRouteBackToAppraisal();
+  // The item stays set after the dialog closes, so its text does not blank during the close
+  // transition; only `routeBackDialog` says whether it is open.
+  const [routeBackItem, setRouteBackItem] = useState<MeetingQueueItemDto | null>(null);
+  const routeBackDialog = useDisclosure();
   const [pageNumber, setPageNumber] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -220,6 +230,8 @@ const MeetingQueuePage = () => {
   };
 
   const isBusy = createMeeting.isPending || addItems.isPending;
+  // checkbox, appraisal no, customer, value, tier origin, enqueued (+ actions)
+  const columnCount = canRouteBack ? 7 : 6;
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-3">
@@ -286,18 +298,32 @@ const MeetingQueuePage = () => {
                 <th className="text-xs text-left font-semibold text-(--palette-gray-600) px-4 py-2.5">
                   {t('columns.appraisalNo')}
                 </th>
+                <th className="text-xs text-left font-semibold text-(--palette-gray-600) px-4 py-2.5">
+                  {t('columns.customerName')}
+                </th>
                 <th className="text-xs text-right font-semibold text-(--palette-gray-600) px-4 py-2.5">
                   {t('columns.appraisalValue')}
                 </th>
                 <th className="text-xs text-left font-semibold text-(--palette-gray-600) px-4 py-2.5">
+                  {t('columns.tierOrigin')}
+                </th>
+                <th className="text-xs text-left font-semibold text-(--palette-gray-600) px-4 py-2.5">
                   {t('columns.enqueued')}
                 </th>
+                {canRouteBack && (
+                  <th className="w-24 text-xs text-right font-semibold text-(--palette-gray-600) px-4 py-2.5">
+                    {t('columns.actions')}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-(--palette-gray-400)">
+                  <td
+                    colSpan={columnCount}
+                    className="px-4 py-8 text-center text-(--palette-gray-400)"
+                  >
                     <Icon
                       name="spinner"
                       style="solid"
@@ -307,7 +333,10 @@ const MeetingQueuePage = () => {
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center text-(--palette-gray-500)">
+                  <td
+                    colSpan={columnCount}
+                    className="px-4 py-12 text-center text-(--palette-gray-500)"
+                  >
                     {t('empty.noQueue')}
                   </td>
                 </tr>
@@ -339,8 +368,14 @@ const MeetingQueuePage = () => {
                           {label}
                         </Link>
                       </td>
+                      <td className="px-4 py-3 text-(--palette-ink) font-medium">
+                        {item.customerName ?? <span className="text-(--palette-ink-3)">—</span>}
+                      </td>
                       <td className="px-4 py-3 text-(--palette-ink) text-right">
                         {formatCurrency(item.appraisalValue)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <TierOriginChip item={item} />
                       </td>
                       <td className="px-4 py-3 text-(--palette-gray-500)">
                         {new Date(item.enqueuedAt).toLocaleString('en-GB', {
@@ -351,6 +386,19 @@ const MeetingQueuePage = () => {
                           minute: '2-digit',
                         })}
                       </td>
+                      {canRouteBack && (
+                        <td className="px-4 py-3 text-right">
+                          <DecisionActionButton
+                            tone="amber"
+                            icon="arrow-rotate-left"
+                            label={t('buttons.routeBack')}
+                            onClick={() => {
+                              setRouteBackItem(item);
+                              routeBackDialog.onOpen();
+                            }}
+                          />
+                        </td>
+                      )}
                     </tr>
                   );
                 })
@@ -381,6 +429,28 @@ const MeetingQueuePage = () => {
         onClose={newMeetingDialog.onClose}
         onSuccess={handleNewMeetingCreated}
       />
+
+      {canRouteBack && (
+        <RouteBackToAppraisalDialog
+          isOpen={routeBackDialog.isOpen}
+          onClose={routeBackDialog.onClose}
+          appraisalId={routeBackItem?.appraisalId ?? ''}
+          appraisalNo={routeBackItem?.appraisalNo ?? null}
+          workflowInstanceId={routeBackItem?.workflowInstanceId ?? null}
+          routeBackTarget={routeBackItem?.routeBackTarget ?? null}
+          onRoutedBack={() => {
+            // The row leaves the queue: drop it from the selection too.
+            const gone = routeBackItem?.id;
+            if (gone) {
+              setSelected(prev => {
+                const next = new Set(prev);
+                next.delete(gone);
+                return next;
+              });
+            }
+          }}
+        />
+      )}
 
       <AddToExistingMeetingModal
         isOpen={existingMeetingDialog.isOpen}

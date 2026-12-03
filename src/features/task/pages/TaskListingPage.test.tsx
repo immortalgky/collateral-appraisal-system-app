@@ -32,21 +32,21 @@ vi.mock('./PoolTaskListPage', async () => {
   return {
     // as the real page reports it: a layout effect on the loading value, cleared when it goes away
     default: (p: {
-      onLoadingChange?: (l: boolean) => void;
+      onFetchingChange?: (l: boolean) => void;
       visibleColumns?: string[];
       colWidths?: Record<string, number>;
     }) => {
-      const { onLoadingChange } = p;
+      const { onFetchingChange } = p;
       pool.props = p;
       const [loading, setLoading] = useState(pool.startLoading);
       useLayoutEffect(() => {
         pool.reports.push(loading);
-        onLoadingChange?.(loading);
+        onFetchingChange?.(loading);
         return () => {
           pool.reports.push(false);
-          onLoadingChange?.(false);
+          onFetchingChange?.(false);
         };
-      }, [loading, onLoadingChange]);
+      }, [loading, onFetchingChange]);
       return <button onClick={() => setLoading(false)}>pool list</button>;
     },
   };
@@ -236,16 +236,19 @@ describe('TaskListingPage', () => {
         expect.anything(),
       ),
     );
-    // and the summary row lists what is filtered
-    const summary = screen.getByText('Filtering:').parentElement!;
-    expect(within(summary).getByText('Pending +1')).toBeInTheDocument();
+    // and what is filtered shows as a chip in the toolbar, with no "add filter" beside the panel
+    expect(
+      screen.getByRole('button', { name: /^Request status : Pending \+1/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add filter' })).toBeNull();
 
-    // the panel can be closed: the chips come back, holding the same filter
+    // the panel can be closed: the chips stay, holding the same filter, and the pinned ones return
     await user.click(screen.getByRole('button', { name: 'Close filter panel' }));
     expect(screen.queryByRole('complementary', { name: 'Filters' })).toBeNull();
     expect(
-      screen.getByRole('button', { name: /^Request status: Pending \+1/ }),
+      screen.getByRole('button', { name: /^Request status : Pending \+1/ }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Task type/ })).toBeInTheDocument();
   });
 
   it('lists only the task types that have tasks (and ticked ones) until asked for the rest', async () => {
@@ -290,9 +293,9 @@ describe('TaskListingPage', () => {
         expect.anything(),
       ),
     );
-    const summary = screen.getByText('Filtering:').parentElement!;
-    expect(within(summary).getByText('Assigned date:')).toBeInTheDocument();
-    expect(within(summary).getByText('Appointment date:')).toBeInTheDocument();
+    // shown as chips in the toolbar while the panel is open
+    expect(screen.getByText('Assigned date :')).toBeInTheDocument();
+    expect(screen.getByText('Appointment date :')).toBeInTheDocument();
   });
 
   it('keeps the header, the switch and the Pool tab when the My query fails: only the table is lost', () => {
@@ -305,12 +308,28 @@ describe('TaskListingPage', () => {
     });
     render(<TaskListingPage />, { initialEntries: ['/tasks'] });
     expect(screen.getByRole('heading', { name: 'All Tasks' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Pool/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Pool/ })).toBeInTheDocument();
     expect(screen.getByText('Failed to load tasks')).toBeInTheDocument();
     expect(screen.getByText('boom')).toBeInTheDocument();
-    // no data is no count: not a 0
-    const count = screen.getByRole('button', { name: /My Tasks/ });
-    expect(count).not.toHaveTextContent(/\d/);
+    // no data is no count of what is shown (not a 0); the tab keeps the whole count
+    expect(screen.queryByText(/^\d+ items?$/)).toBeNull();
+    expect(screen.getByRole('tab', { name: /My Tasks/ })).toHaveTextContent('7');
+  });
+
+  it('names the My / Pool switch as a tab list and marks the open tab as selected', async () => {
+    contentWidth(1100);
+    const { user } = render(<TaskListingPage />, { initialEntries: ['/tasks'] });
+    const tabs = within(screen.getByRole('tablist', { name: 'Task view' }));
+    const my = tabs.getByRole('tab', { name: /My Tasks/ });
+    const pool = tabs.getByRole('tab', { name: /Pool/ });
+    expect(my).toHaveAttribute('aria-selected', 'true');
+    expect(pool).toHaveAttribute('aria-selected', 'false');
+
+    await user.click(pool);
+    // the same buttons, updated: a tab that remounts on every render would lose keyboard focus
+    expect(pool).toBeInTheDocument();
+    expect(pool).toHaveAttribute('aria-selected', 'true');
+    expect(my).toHaveAttribute('aria-selected', 'false');
   });
 
   it('brings the panel back after an error view (the page box is observed whenever it mounts)', () => {
@@ -385,7 +404,9 @@ describe('TaskListingPage', () => {
       isError: false,
     });
     render(<TaskListingPage />, { initialEntries: ['/tasks'] });
-    expect(screen.getByRole('button', { name: /My Tasks/ })).toHaveTextContent('60');
+    // the filtered count beside the controls; the tab has the whole count, filters aside
+    expect(screen.getByText('60 items')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /My Tasks/ })).toHaveTextContent('7');
     expect(screen.getByText('69000001')).toBeInTheDocument();
     expect(screen.getByText('69000001').closest('div[aria-busy]')).toHaveAttribute(
       'aria-busy',
@@ -395,31 +416,52 @@ describe('TaskListingPage', () => {
     expect(screen.queryByText('No results')).toBeNull();
   });
 
-  it('spins the search only while a search is actually running, not for a kept page', () => {
+  it('spins the search only while the query for the debounced term is fetching', () => {
     contentWidth(1100);
-    // a page change with the search unchanged: the last page's rows are the placeholder
+    // settled: no spinner
     useGetTasks.mockReturnValue({
       data: { items, count: 60 },
       isLoading: false,
-      isPlaceholderData: true,
+      isFetching: false,
       isError: false,
     });
     render(<TaskListingPage />, { initialEntries: ['/tasks?search=abc'] });
     expect(document.querySelector('[role=search] svg.animate-spin')).toBeNull();
     cleanup();
 
-    // first load of the search: the spinner
-    useGetTasks.mockReturnValue({ data: undefined, isLoading: true, isError: false });
+    // a later search keeps the old rows as placeholder but is fetching: the spinner
+    useGetTasks.mockReturnValue({
+      data: { items, count: 60 },
+      isLoading: false,
+      isFetching: true,
+      isPlaceholderData: true,
+      isError: false,
+    });
+    render(<TaskListingPage />, { initialEntries: ['/tasks?search=abc'] });
+    expect(document.querySelector('[role=search] svg.animate-spin')).not.toBeNull();
+    cleanup();
+
+    // fetching with no search term: no spinner
+    render(<TaskListingPage />, { initialEntries: ['/tasks'] });
+    expect(document.querySelector('[role=search] svg.animate-spin')).toBeNull();
+    cleanup();
+
+    useGetTasks.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isFetching: true,
+      isError: false,
+    });
     render(<TaskListingPage />, { initialEntries: ['/tasks?search=abc'] });
     expect(document.querySelector('[role=search] svg.animate-spin')).not.toBeNull();
   });
 
-  it('spins the search on the Pool tab while a typed term is still settling, like My', async () => {
+  it('does not spin the Pool search while a typed term is still settling', async () => {
     contentWidth(1100);
     const { user } = render(<TaskListingPage />, { initialEntries: ['/tasks?tab=pool'] });
     expect(document.querySelector('[role=search] svg.animate-spin')).toBeNull();
     await user.type(screen.getByRole('searchbox'), 'abc');
-    expect(document.querySelector('[role=search] svg.animate-spin')).not.toBeNull();
+    expect(document.querySelector('[role=search] svg.animate-spin')).toBeNull();
   });
 
   it('spins the Pool search while the pool loads for a search term, stops when it finishes, and clears on leaving the tab', async () => {
@@ -440,15 +482,41 @@ describe('TaskListingPage', () => {
 
       // loading again, then leaving the tab: the last thing it reported is "not loading"
       pool.startLoading = true;
-      await user.click(screen.getByRole('button', { name: /My Tasks/ }));
+      await user.click(screen.getByRole('tab', { name: /My Tasks/ }));
       expect(screen.queryByText('pool list')).toBeNull();
       expect(pool.reports.at(-1)).toBe(false);
-      await user.click(screen.getByRole('button', { name: /Pool/ }));
+      await user.click(screen.getByRole('tab', { name: /Pool/ }));
       expect(spinner()).not.toBeNull();
-      await user.click(screen.getByRole('button', { name: /My Tasks/ }));
+      await user.click(screen.getByRole('tab', { name: /My Tasks/ }));
       expect(pool.reports.at(-1)).toBe(false);
     } finally {
       pool.startLoading = false;
     }
+  });
+});
+
+describe('TaskListingPage on an activity page', () => {
+  const activity = {
+    activityId: 'int-appraisal-execution',
+    title: 'Execution',
+    description: 'Run the appraisal',
+    icon: 'x',
+    allowedRoles: [],
+  };
+
+  it('is titled by the activity, scopes the list to it and drops the Task type filter', () => {
+    contentWidth(1100);
+    render(<TaskListingPage activity={activity} />, {
+      initialEntries: ['/tasks?activityId=int-appraisal-execution'],
+    });
+
+    expect(screen.getByRole('heading', { name: 'Execution' })).toBeInTheDocument();
+    expect(screen.getByText('Run the appraisal')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Task type/ })).toBeNull();
+    expect(useGetTasks.mock.calls.at(-1)![0]).toMatchObject({
+      activityId: 'int-appraisal-execution',
+    });
+    // the tab counts are the activity's own
+    expect(screen.getByRole('tab', { name: /7/ })).toBeInTheDocument();
   });
 });

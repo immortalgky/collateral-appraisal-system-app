@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render, screen } from '@/test/test-utils';
 import Textarea from './Textarea';
@@ -23,6 +23,14 @@ describe('Textarea', () => {
 
     await user.type(screen.getByLabelText('Remark'), 'Hello');
     expect(screen.getByText('5/100')).toBeInTheDocument();
+  });
+
+  it('takes a null value (a field never saved) as an empty box, without the controlled warning', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Textarea label="Remark" value={null as never} onChange={() => {}} />);
+    expect(screen.getByLabelText('Remark')).toHaveValue('');
+    expect(error.mock.calls.flat().join(' ')).not.toContain('should not be null');
+    error.mockRestore();
   });
 
   it('hides the counter when a field opts out', () => {
