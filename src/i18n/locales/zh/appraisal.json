@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "估价编号",
       "appraisalNumberCustomer": "估价编号 / 客户",
+      "prevAppraisalNumber": "上次评估编号",
       "customer": "客户",
       "status": "状态",
       "priority": "优先级",
@@ -199,7 +200,6 @@
       "my-company-queue": "分配给贵公司的评估任务"
     },
     "priorityHigh": "高优先级",
-    "prevAppraisal": "来自评估 {{number}}",
     "saved": "已保存",
     "saveCurrentSearch": "保存当前搜索",
     "searchNamePlaceholder": "搜索名称...",
@@ -1040,7 +1040,11 @@
       "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "bands": {
+        "1": "价值不足 1000 万",
+        "2": "1000 万 – 3000 万",
+        "3": "超过 3000 万 · 须等待会议"
+      },
       "pills": {
         "below": "低于标准",
         "criterion": "符合标准",

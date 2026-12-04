@@ -102,20 +102,21 @@ describe('AppraisalSuspensionPage search and rows', () => {
     refetch: vi.fn(),
   });
   const lastParams = () => hooks.list.mock.calls.at(-1)![0];
+  const PROMPT = 'Type at least 3 characters to search by appraisal number or customer name';
 
-  it('does not send a term below the minimum length and shows the hint', async () => {
+  it('does not send a term below the minimum length and keeps the prompt', async () => {
     hooks.list.mockReturnValue(loaded());
     render(<AppraisalSuspensionPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Suspended' }));
     await userEvent.type(screen.getByRole('textbox'), '26');
-    expect(await screen.findByText('Type at least 3 characters to search')).toBeInTheDocument();
-    expect(lastParams().appraisalNumber).toBeUndefined();
+    expect(await screen.findByText(PROMPT)).toBeInTheDocument();
+    expect(lastParams().search).toBeUndefined();
     // Not shown as an (empty) search result either.
     expect(screen.queryByText('No appraisals found')).toBeNull();
 
     await userEvent.type(screen.getByRole('textbox'), '8');
-    await waitFor(() => expect(lastParams().appraisalNumber).toBe('268'));
-    expect(screen.queryByText('Type at least 3 characters to search')).toBeNull();
+    await waitFor(() => expect(lastParams().search).toBe('268'));
+    expect(screen.queryByText(PROMPT)).toBeNull();
   });
 
   it('shows the action time of a row in the Last Updated column', async () => {
