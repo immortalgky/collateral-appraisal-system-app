@@ -1,6 +1,6 @@
 // ─── Request types ────────────────────────────────────────────────────────────
 
-export type HistorySearchPeriod = 'Past3y' | 'Past2y' | 'Past1y' | 'Current';
+export type HistorySearchPeriod = 'Past3y' | 'Past2y' | 'Past1y' | 'Current' | 'Custom';
 
 export interface PaginationRequest {
   pageNumber: number;
@@ -109,6 +109,7 @@ export interface HistorySearchFormValues {
   centerLon: string;
   radiusKm: string;
   period: HistorySearchPeriod;
+  periodYears?: string;
   // Green-only filters (form holds strings; coerce on submit).
   appraisalReportNo: string;
   titleDeedNo: string;

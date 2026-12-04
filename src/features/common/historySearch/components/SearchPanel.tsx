@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { useForm, type SubmitHandler, Controller } from 'react-hook-form';
 import { useEffect, useMemo } from 'react';
 import type { HistorySearchFormValues, HistorySearchPeriod } from '../types';
+import { MAX_CUSTOM_PERIOD_YEARS, parsePeriodYears } from '../utils';
+import { vmsg } from '@/shared/components/form/validationMessage';
 import MultiSelectDropdown from '@shared/components/inputs/MultiSelectDropdown';
 import ProvinceAutocomplete from '@shared/components/inputs/ProvinceAutocomplete';
 import Autocomplete from '@shared/components/inputs/Autocomplete';
@@ -26,6 +28,7 @@ const PERIOD_OPTIONS: { value: HistorySearchPeriod; labelKey: string }[] = [
   { value: 'Past2y', labelKey: 'Past2y' },
   { value: 'Past1y', labelKey: 'Past1y' },
   { value: 'Current', labelKey: 'Current' },
+  { value: 'Custom', labelKey: 'Custom' },
 ];
 
 // FSD §2.6.7 — soft defaults: Collateral Type = All (empty), Period = "Past3y", Radius = 1 km.
@@ -34,6 +37,7 @@ const FORM_DEFAULTS: HistorySearchFormValues = {
   centerLon: '',
   radiusKm: '1',
   period: 'Past3y',
+  periodYears: '',
   appraisalReportNo: '',
   titleDeedNo: '',
   collateralType: '', // default "All" — collateral type is an optional filter
@@ -421,18 +425,42 @@ export function SearchPanel({
 
             {/* Appraisal Period */}
             <Controller
-              name="period"
+              name="periodYears"
               control={control}
-              render={({ field }) => (
-                <Dropdown
-                  label={t('searchPanel.period')}
-                  options={periodDropdownOptions}
-                  value={field.value}
-                  // Period is required — ignore the placeholder row (null) so the
-                  // value can never be cleared to an invalid state.
-                  onChange={v => field.onChange(v ?? field.value)}
-                  placeholder=""
-                  showValuePrefix={false}
+              rules={{
+                validate: (v, form) =>
+                  form.period !== 'Custom' ||
+                  parsePeriodYears(v) !== null ||
+                  vmsg('historySearch:searchPanel.periodYearsInvalid', {
+                    max: MAX_CUSTOM_PERIOD_YEARS,
+                  }),
+              }}
+              render={({ field: yearsField, fieldState }) => (
+                <Controller
+                  name="period"
+                  control={control}
+                  render={({ field }) => (
+                    <Dropdown
+                      label={t('searchPanel.period')}
+                      options={periodDropdownOptions}
+                      value={field.value}
+                      // Period is required — ignore the placeholder row (null) so the
+                      // value can never be cleared to an invalid state.
+                      onChange={v => field.onChange(v ?? FORM_DEFAULTS.period)}
+                      showPlaceholderOption={false}
+                      placeholder=""
+                      showValuePrefix={false}
+                      otherField
+                      otherTriggerValue="Custom"
+                      otherText={yearsField.value}
+                      onOtherTextChange={v => yearsField.onChange(v.replace(/\D/g, ''))}
+                      otherMaxLength={String(MAX_CUSTOM_PERIOD_YEARS).length}
+                      otherLabel={t('searchPanel.periodOptions.Custom')}
+                      otherPlaceholder={t('searchPanel.periodYearsPlaceholder')}
+                      otherInputMode="numeric"
+                      error={fieldState.error?.message}
+                    />
+                  )}
                 />
               )}
             />

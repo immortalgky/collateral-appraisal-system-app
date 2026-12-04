@@ -18,8 +18,13 @@
       "Past3y": "3 ปีที่ผ่านมา",
       "Past2y": "2 ปีที่ผ่านมา",
       "Past1y": "1 ปีที่ผ่านมา",
-      "Current": "ปีปัจจุบัน"
+      "Current": "ปีปัจจุบัน",
+      "Custom": "กำหนดเอง"
     },
+    "periodCustomValue_one": "{{count}} ปีที่ผ่านมา",
+    "periodCustomValue_other": "{{count}} ปีที่ผ่านมา",
+    "periodYearsPlaceholder": "จำนวนปีย้อนหลัง",
+    "periodYearsInvalid": "ระบุจำนวนปีเป็นตัวเลข",
     "filters": "ตัวกรองเพิ่มเติม",
     "collateralOnlyFilters": "ตัวกรองหลักประกัน",
     "addressFilters": "ตัวกรองที่อยู่",

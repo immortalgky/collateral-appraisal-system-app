@@ -18,8 +18,13 @@
       "Past3y": "Past 3 Years",
       "Past2y": "Past 2 Years",
       "Past1y": "Past 1 Year",
-      "Current": "Current Year"
+      "Current": "Current Year",
+      "Custom": "Custom"
     },
+    "periodCustomValue_one": "Past {{count}} year",
+    "periodCustomValue_other": "Past {{count}} years",
+    "periodYearsPlaceholder": "Number of years back",
+    "periodYearsInvalid": "Enter a number of years",
     "filters": "Additional Filters",
     "collateralOnlyFilters": "Collateral Filters",
     "addressFilters": "Address Filters",

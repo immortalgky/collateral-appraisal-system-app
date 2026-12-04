@@ -190,6 +190,10 @@ describe('HistorySearchMap', () => {
     // Open the search panel so the embedded auto-search fires and results load.
     await user.click(screen.getByTitle('searchPanel.title'));
 
+    // Search and the results list are exclusive: embedded mode keeps the search
+    // panel open after its auto-search, so switch to the results list.
+    await user.click(await screen.findByTitle('resultsList.title'));
+
     // Wait for the MC result row to appear (report-no column shows its
     // appraisalNumber; the survey name surfaces in the detail drawer).
     await waitFor(() => {

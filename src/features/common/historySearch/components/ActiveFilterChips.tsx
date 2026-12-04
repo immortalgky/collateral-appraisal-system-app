@@ -113,7 +113,10 @@ export function ActiveFilterChips({ query, onRemove, onClearAll }: ActiveFilterC
       id: 'period',
       label: t('searchPanel.period'),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      value: t(`searchPanel.periodOptions.${query.period}` as any) as string,
+      value:
+        query.period === 'Custom'
+          ? t('searchPanel.periodCustomValue', { count: Number(query.periodYears) || 0 })
+          : (t(`searchPanel.periodOptions.${query.period}` as any) as string),
     });
   }
 

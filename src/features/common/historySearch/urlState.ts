@@ -25,6 +25,7 @@ export function formValuesToParams(
   setIfPresent('centerLon', values.centerLon);
   setIfPresent('radiusKm', values.radiusKm);
   if (values.period) params.set('period', values.period);
+  if (values.period === 'Custom') setIfPresent('periodYears', values.periodYears ?? '');
 
   // Attribute filters
   setIfPresent('appraisalReportNo', values.appraisalReportNo);
@@ -72,11 +73,26 @@ export function paramsToFormValues(sp: URLSearchParams): ParsedUrlState {
 
   // Treat any recognised key being present as "has a search state"
   const knownKeys = [
-    'centerLat', 'centerLon', 'radiusKm', 'period',
-    'appraisalReportNo', 'titleDeedNo', 'collateralType', 'customerName',
-    'landAreaFromSqWa', 'landAreaToSqWa', 'valueFrom', 'valueTo',
-    'buildingTypeCodes', 'subDistrict', 'district', 'province',
-    'dateFrom', 'dateTo', 'page',
+    'centerLat',
+    'centerLon',
+    'radiusKm',
+    'period',
+    'periodYears',
+    'appraisalReportNo',
+    'titleDeedNo',
+    'collateralType',
+    'customerName',
+    'landAreaFromSqWa',
+    'landAreaToSqWa',
+    'valueFrom',
+    'valueTo',
+    'buildingTypeCodes',
+    'subDistrict',
+    'district',
+    'province',
+    'dateFrom',
+    'dateTo',
+    'page',
   ];
   const hasAny = knownKeys.some(k => sp.has(k));
 
@@ -85,6 +101,7 @@ export function paramsToFormValues(sp: URLSearchParams): ParsedUrlState {
     centerLon: getString('centerLon'),
     radiusKm: getString('radiusKm') || '1',
     period: (sp.get('period') as HistorySearchFormValues['period']) || 'Past3y',
+    periodYears: getString('periodYears'),
     appraisalReportNo: getString('appraisalReportNo'),
     titleDeedNo: getString('titleDeedNo'),
     collateralType: getString('collateralType'),
