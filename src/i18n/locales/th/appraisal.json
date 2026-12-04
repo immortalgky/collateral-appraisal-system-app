@@ -9,18 +9,18 @@
     "defaultTitle": "การตรวจสอบล้มเหลว"
   },
   "list": {
-    "title": "การประเมินราคา",
+    "title": "รายการงานประเมิน",
     "countFound": "พบ {{count}} รายการประเมิน",
     "browseHint": "ค้นหาและเรียกดูรายการประเมินราคา",
-    "searchPlaceholder": "ค้นหาด้วยเลขประเมิน ชื่อลูกค้า หรือเลขคำขอ...",
+    "searchPlaceholder": "ค้นหาด้วยเลขที่ประเมิน ชื่อลูกค้า หรือเลขคำขอ...",
     "export": "ส่งออก",
     "exportXlsx": "Excel (.xlsx)",
     "exportCsv": "CSV (.csv)",
     "empty": "ไม่พบรายการประเมินราคา",
     "emptyHint": "ลองปรับเงื่อนไขการค้นหาหรือตัวกรอง",
     "columns": {
-      "appraisalNumber": "เลขประเมิน",
-      "appraisalNumberCustomer": "เลขประเมิน / ลูกค้า",
+      "appraisalNumber": "เลขที่ประเมิน",
+      "appraisalNumberCustomer": "เลขที่ประเมิน / ลูกค้า",
       "customer": "ลูกค้า",
       "status": "สถานะ",
       "priority": "ความสำคัญ",
@@ -61,8 +61,8 @@
       "bankingSegmentPlaceholder": "ทุกกลุ่มลูกค้า",
       "purposeLabel": "วัตถุประสงค์",
       "purposePlaceholder": "ทุกวัตถุประสงค์",
-      "propertyTypeLabel": "ประเภทหลักประกัน",
-      "propertyTypePlaceholder": "ทุกประเภทหลักประกัน",
+      "propertyTypeLabel": "ประเภททรัพย์สิน",
+      "propertyTypePlaceholder": "ทุกประเภททรัพย์สิน",
       "assignedDateFrom": "วันมอบหมายตั้งแต่",
       "assignedDateTo": "วันมอบหมายถึง",
       "multiSelected": "{{label}}: เลือกไว้ {{count}} รายการ",
@@ -148,9 +148,9 @@
       "External": "ภายนอก"
     },
     "appraisalType": {
-      "New": "ใหม่",
-      "ReAppraisal": "ประเมินใหม่",
-      "Progressive": "ตามความคืบหน้า",
+      "New": "รายใหม่",
+      "ReAppraisal": "ประเมินทบทวน",
+      "Progressive": "ประเมินตามความคืบหน้า",
       "PreAppraisal": "ประเมินเบื้องต้น"
     },
     "searchTooShort": "พิมพ์อย่างน้อย {{count}} ตัวอักษรเพื่อค้นหา",
@@ -238,13 +238,13 @@
       "error": "โหลดจำนวนของกลุ่มไม่สำเร็จ"
     },
     "suggest": {
-      "goTo": "ไปที่ใบประเมิน",
+      "goTo": "ไปที่งานประเมิน",
       "scope": "ค้นในฟิลด์",
       "searchIn": "ค้นหา “{{term}}” ใน",
       "recent": "ค้นหาล่าสุด",
       "matches": "{{count}} รายการ",
       "none": "ไม่พบ",
-      "noMatch": "ไม่พบใบประเมินที่ตรงกัน",
+      "noMatch": "ไม่พบงานประเมินที่ตรงกัน",
       "navigate": "เลือก",
       "submit": "ค้นหา",
       "close": "ปิด",
@@ -438,10 +438,10 @@
     "assignmentDetails": {
       "titleInternal": "รายละเอียดการมอบหมายภายใน",
       "titleExternal": "รายละเอียดการมอบหมายภายนอก",
-      "subtitle": "กำหนดวิธีการมอบหมายและเลือกผู้รับมอบหมาย",
+      "subtitle": "กำหนดวิธีการมอบหมายและเลือกผู้รับผิดชอบ",
       "methodLabel": "วิธีการมอบหมาย",
       "manual": "เลือกเอง",
-      "manualDesc": "เลือกผู้รับมอบหมายโดยตรง",
+      "manualDesc": "เลือกผู้รับผิดชอบโดยตรง",
       "roundrobin": "อัตโนมัติ",
       "quotation": "ขอใบเสนอราคา",
       "quotationDesc": "ขอใบเสนอราคาจากบริษัทก่อน"
@@ -503,7 +503,7 @@
       "quotationLocked": "ล็อคการมอบหมาย — งานอยู่ใน Quotation #{{quotationNumber}} ({{status}}) ยกเลิกหรือนำออกเพื่อเปลี่ยนแปลง",
       "quotationNotFinalized": "ใบเสนอราคาต้องสรุปผลพร้อมผู้ชนะก่อนมอบหมายบริษัทภายนอก",
       "loadingActions": "กำลังโหลดตัวเลือก กรุณาลองใหม่อีกครั้ง",
-      "selectAssignee": "กรุณาเลือกผู้รับมอบหมายถัดไปก่อนส่ง",
+      "selectAssignee": "กรุณาเลือกผู้รับผิดชอบถัดไปก่อนส่ง",
       "draftSaved": "บันทึกฉบับร่างแล้ว",
       "draftSaveFailed": "ไม่สามารถบันทึกฉบับร่างได้"
     },
@@ -802,7 +802,7 @@
       "totalFeeAmount": "ค่าธรรมเนียมรวม",
       "totalDiscount": "ส่วนลดรวม",
       "totalNetAmount": "ยอดสุทธิรวม",
-      "totalEstimateManday": "จำนวนวันทำงานประมาณการ",
+      "totalEstimateManday": "จำนวนวันทำงาน (man-day)",
       "submittedAt": "ส่งเมื่อ",
       "status": "สถานะ"
     },
@@ -875,7 +875,7 @@
       "reviewPrices": "ราคาทบทวน",
       "totalAppraisalPriceReview": "ราคาประเมินรวม (ทบทวน)",
       "forceSellingPriceReview": "ราคาขายบังคับ (ทบทวน)",
-      "buildingInsuranceReview": "ประกันสิ่งปลูกสร้าง (ทบทวน)",
+      "buildingInsuranceReview": "ทุนประกันภัยสิ่งปลูกสร้าง (ทบทวน)",
       "condition": "เงื่อนไข",
       "conditionType": "ประเภทเงื่อนไข",
       "conditionTypePlaceholder": "เลือกประเภทเงื่อนไข...",
@@ -923,7 +923,7 @@
     },
     "empty": {
       "noApproachData": "ไม่มีข้อมูลวิธีการ",
-      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินภาครัฐ"
+      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินราชการ"
     },
     "historySearch": "ค้นหาประวัติ",
     "historySearchTitle": "ค้นหาประวัติ (งานประเมินและข้อมูลตลาดใกล้เคียง)",
@@ -940,7 +940,7 @@
       "summary": {
         "decision": "การตัดสินใจ",
         "destination": "ขั้นตอนถัดไป",
-        "assignee": "ผู้รับงาน",
+        "assignee": "ผู้รับผิดชอบ",
         "reason": "เหตุผล",
         "comments": "ความคิดเห็น",
         "tier": "ระดับการอนุมัติ",
@@ -969,7 +969,7 @@
     "commentsLabel": "ความคิดเห็น",
     "noDecision": "ยังไม่มีการตัดสินใจ",
     "assignNextTo": "มอบหมายถัดไปให้",
-    "assigneePlaceholder": "เลือกผู้รับมอบหมาย...",
+    "assigneePlaceholder": "เลือกผู้รับผิดชอบ...",
     "requestDocuments": "ขอเอกสารเพิ่มเติม",
     "loadingActivity": "กำลังโหลดกิจกรรม...",
     "loadingActions": "กำลังโหลดตัวเลือก...",
@@ -986,7 +986,7 @@
     },
     "groups": {
       "forward": "ส่งต่อ",
-      "back": "ส่งกลับ",
+      "back": "ส่งกลับแก้ไข",
       "cancel": "ยกเลิก / ปฏิเสธ"
     },
     "destination": {
@@ -1080,7 +1080,7 @@
       "legalSection": "สิทธิและกฎหมาย",
       "legalSubtitle": "กรรมสิทธิ์ ที่ตั้ง และภาระผูกพัน",
       "save": "บันทึก",
-      "saveDraft": "บันทึกร่าง",
+      "saveDraft": "บันทึกฉบับร่าง",
       "saved": "บันทึกสรุปเครื่องจักรแล้ว",
       "saveFailed": "บันทึกสรุปเครื่องจักรไม่สำเร็จ",
       "resetToTemplate": "ใช้ข้อความตั้งต้น",
@@ -1175,7 +1175,7 @@
         "model": "รุ่น",
         "series": "แบบ",
         "quantity": "จำนวน",
-        "manufacturer": "ผู้ผลิต",
+        "manufacturer": "ประเทศผู้ผลิต",
         "yearOfManufacture": "ปีที่ผลิต",
         "purchaseDate": "วันที่ซื้อ",
         "purchasePrice": "ราคาซื้อ",
@@ -1184,7 +1184,7 @@
         "registrationStatus": "สถานะการจดทะเบียน",
         "registrationNumber": "หมายเลขทะเบียน",
         "installationStatus": "สถานะเครื่องจักร",
-        "invoiceNumber": "เลขที่ใบเสนอราคา",
+        "invoiceNumber": "เลขที่ใบแจ้งหนี้",
         "isPriceCertified": "รับรองราคาประเมิน",
         "conditionUse": "สภาพการใช้งาน",
         "isOperational": "ใช้งานได้",
@@ -1221,10 +1221,10 @@
     "map": {
       "title": "ตำแหน่งทรัพย์สิน",
       "empty": "ไม่มีข้อมูลให้แสดงบนแผนที่",
-      "emptyHint": "ไม่มีทรัพย์สินหรือข้อมูลเปรียบเทียบตลาดในการประเมินนี้ที่มีพิกัด",
+      "emptyHint": "ไม่มีทรัพย์สินหรือข้อมูลตลาดเปรียบเทียบในการประเมินนี้ที่มีพิกัด",
       "legendSelected": "ทรัพย์สินที่เลือก",
       "legendOthers": "ทรัพย์สินอื่น",
-      "legendComparables": "ข้อมูลเปรียบเทียบตลาด",
+      "legendComparables": "ข้อมูลตลาดเปรียบเทียบ",
       "pinView": "ดูบนแผนที่",
       "pinNoLocation": "ไม่ได้ระบุตำแหน่ง"
     },
@@ -1306,7 +1306,7 @@
       "location": "ที่ตั้ง",
       "coordinates": "พิกัด",
       "actions": "จัดการ",
-      "buildingType": "ประเภทอาคาร"
+      "buildingType": "ประเภทสิ่งปลูกสร้าง"
     },
     "contextMenu": {
       "view": "ดู",
@@ -1383,7 +1383,7 @@
     "header": {
       "totalAppraisalPrice": "ราคาประเมินรวม",
       "forceSellingPrice": "ราคาขายบังคับ",
-      "buildingInsurance": "ประกันสิ่งปลูกสร้าง"
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง"
     },
     "requestInfo": {
       "sectionTitle": "ข้อมูลคำขอ"
@@ -1402,12 +1402,12 @@
     "decisionSummarySection": {
       "title": "การตัดสินใจและสรุป",
       "appraisalPriceSummary": "สรุปราคาประเมิน",
-      "governmentAppraisalPrice": "ราคาประเมินของทางราชการ",
+      "governmentAppraisalPrice": "ราคาประเมินราชการ",
       "totalAppraisalPrice": "ราคาประเมินรวม",
       "forceSellingPrice": "ราคาบังคับขาย",
-      "buildingInsurance": "ทุนประกันอาคาร",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "noApproachData": "ไม่มีข้อมูลวิธีการประเมิน",
-      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินของทางราชการ"
+      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินราชการ"
     },
     "pricingAnalysisSection": {
       "heading": "การวิเคราะห์ราคา",
@@ -1439,8 +1439,8 @@
         "surveyNumber": "หน้าสำรวจ",
         "sheetNumber": "แผ่นที่",
         "area": "เนื้อที่ (ไร่-งาน-ตร.ว.)",
-        "govPricePerSqWa": "ราคาราชการ / ตร.ว.",
-        "govPrice": "ราคาราชการ",
+        "govPricePerSqWa": "ราคาประเมินราชการ / ตร.ว.",
+        "govPrice": "ราคาประเมินราชการ",
         "missedOnSurvey": "ตกสำรวจ"
       }
     },
@@ -1450,7 +1450,7 @@
       "assessment": "การประเมิน",
       "building&Decoration": "อาคารและการตกแต่ง",
       "buildingInformation": "ข้อมูลสิ่งปลูกสร้าง",
-      "buildingType&Decoration": "ประเภทอาคารและการตกแต่ง",
+      "buildingType&Decoration": "ประเภทสิ่งปลูกสร้างและการตกแต่ง",
       "condition&Usage": "สภาพและการใช้งาน",
       "condominiumInformation": "ข้อมูลห้องชุด",
       "encroachment": "การรุกล้ำ",
@@ -1503,7 +1503,7 @@
       "condition": "สภาพ",
       "conditionOfUse": "สภาพการใช้งาน",
       "conditionValue": "มูลค่าตามสภาพ",
-      "condoName": "ชื่อคอนโด",
+      "condoName": "ชื่ออาคารชุด",
       "condoRegistrationNo": "เลขทะเบียนอาคารชุด",
       "constructionCompletionPercent": "ความคืบหน้าการก่อสร้าง %",
       "constructionMaterial": "วัสดุก่อสร้าง",
@@ -1546,7 +1546,7 @@
       "height": "ความสูง",
       "houseNo": "บ้านเลขที่",
       "inExpropriationLine": "อยู่ในแนวเวนคืน",
-      "insurancePrice": "ทุนประกันอาคาร",
+      "insurancePrice": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "interiorWall": "ผนังภายใน",
       "landCondition": "สภาพที่ดิน",
       "landDescription": "รายละเอียดที่ดิน",
@@ -1597,7 +1597,7 @@
       "roof": "หลังคา",
       "roofFrame": "โครงหลังคา",
       "roomLayout": "ผังห้อง",
-      "roomNo": "เลขที่ห้อง",
+      "roomNo": "ห้องชุดเลขที่",
       "royalDecree": "พระราชกฤษฎีกา",
       "series": "ซีรีส์",
       "sidesFacingRoad": "จำนวนด้านที่ติดถนน",
@@ -1677,7 +1677,7 @@
         "value": "มูลค่า",
         "status": "สถานะ"
       },
-      "legacyBook": "หมายเลขประเมินจาก AS400"
+      "legacyBook": "เลขที่ประเมินจาก AS400"
     }
   },
   "activityTracking": {
@@ -1782,7 +1782,7 @@
         "kinds": {
           "land": "ที่ดิน",
           "building": "สิ่งปลูกสร้าง",
-          "condo": "คอนโด",
+          "condo": "อาคารชุด",
           "machine": "เครื่องจักร"
         },
         "condoFloors": "ชั้น {{floors}} จาก {{total}}",
@@ -2097,8 +2097,8 @@
       },
       "noAccessTitle": "ไม่มีสิทธิ์ดูรายละเอียดใบนี้",
       "noAccessHint": "บัญชีของคุณไม่มีสิทธิ์เปิดดูข้อมูลงานประเมิน",
-      "notFoundTitle": "ไม่พบใบประเมินนี้",
-      "notFoundHint": "อาจถูกลบไปแล้ว หรือลิงก์ชี้ไปยังใบประเมินที่ไม่มีอยู่",
+      "notFoundTitle": "ไม่พบงานประเมินนี้",
+      "notFoundHint": "อาจถูกลบไปแล้ว หรือลิงก์ชี้ไปยังงานประเมินที่ไม่มีอยู่",
       "loadFailedTitle": "โหลดรายละเอียดไม่สำเร็จ",
       "loadFailedHint": "ลองใหม่อีกครั้ง หากยังไม่ได้กรุณาแจ้งฝ่ายเทคโนโลยีสารสนเทศ"
     }
@@ -2447,8 +2447,8 @@
     }
   },
   "markets": {
-    "pageTitle": "ข้อมูลตลาด",
-    "addComparable": "เพิ่มข้อมูลเปรียบเทียบ",
+    "pageTitle": "ข้อมูลตลาดเปรียบเทียบ",
+    "addComparable": "เพิ่มข้อมูลตลาดเปรียบเทียบ",
     "noComparables": "ยังไม่มีข้อมูลตลาดเปรียบเทียบ",
     "noComparablesHint": "เพิ่มข้อมูลตลาดเปรียบเทียบเพื่อสนับสนุนการประเมิน",
     "columns": {
@@ -2656,7 +2656,7 @@
       "summaryRegressed": "ต่ำกว่างวดก่อน — ใส่เหตุผลในหมายเหตุ"
     },
     "valueHint": {
-      "condo": "ห้องชุดใช้ราคาประเมินของทั้งใบงานเต็มจำนวน ไม่ว่าจะก่อสร้างไปกี่ % — ตัวเลข % ใช้บันทึกความคืบหน้าเท่านั้น ไม่ได้นำไปคูณราคา",
+      "condo": "อาคารชุดใช้ราคาประเมินของทั้งใบงานเต็มจำนวน ไม่ว่าจะก่อสร้างไปกี่ % — ตัวเลข % ใช้บันทึกความคืบหน้าเท่านั้น ไม่ได้นำไปคูณราคา",
       "noValueBase": "ยังไม่มีมูลค่าสิ่งปลูกสร้าง จึงยังคำนวณมูลค่าตามความคืบหน้าไม่ได้",
       "noValueBaseEditable": "ยังไม่มีมูลค่าสิ่งปลูกสร้าง จึงยังคำนวณมูลค่าตามความคืบหน้าไม่ได้ — กรอกมูลค่าสิ่งปลูกสร้างในแท็บอาคารก่อน"
     }
@@ -2724,7 +2724,7 @@
     },
     "condo": {
       "groups": {
-        "identification": "ข้อมูลห้องชุด",
+        "identification": "ข้อมูลอาคารชุด",
         "ownership": "กรรมสิทธิ์และภาระผูกพัน",
         "location": "ที่ตั้ง",
         "surroundings": "ย่าน ผังเมือง และการใช้ประโยชน์",
@@ -2747,14 +2747,14 @@
       "areaDetailRow": "รายละเอียดพื้นที่ แถวที่ {{n}}",
       "areaRow": "พื้นที่ แถวที่ {{n}}",
       "areaTotal": "รวม",
-      "sectionTitle": "รายละเอียดคอนโด",
+      "sectionTitle": "รายละเอียดอาคารชุด",
       "areaDetail": "รายละเอียดพื้นที่",
       "pma": "ข้อมูล PMA",
       "buildingInsuranceSectionTitle": "ประกันภัยอาคาร",
       "fireInsuranceCode": "เงื่อนไขการประกันอัคคีภัย",
       "buildingInsurancePrice": "ค่าที่คำนวณ",
-      "buildingInsurancePriceOverride": "ทุนประกันภัยห้องชุด (กรอกเอง)",
-      "buildingInsurance": "ทุนประกันภัยอาคาร",
+      "buildingInsurancePriceOverride": "ทุนประกันภัยสิ่งปลูกสร้าง (กรอกเอง)",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "buildingInsuranceEdited": "แก้ไขเอง · ค่าที่คำนวณ {{value}}",
       "buildingInsuranceFormula": "{{rate}} × {{area}} ตร.ม.",
       "useCalculatedValue": "ใช้ค่าที่คำนวณ"
@@ -2765,7 +2765,7 @@
     "pma": {
       "groups": {
         "titleInfo": "ข้อมูลเอกสารสิทธิ์",
-        "condoInfo": "ข้อมูลห้องชุด",
+        "condoInfo": "ข้อมูลอาคารชุด",
         "titleAddress": "ที่อยู่ตามเอกสารสิทธิ์",
         "value": "ข้อมูลราคา"
       }
@@ -2868,15 +2868,15 @@
     "provinceRequired": "กรุณาระบุจังหวัด",
     "builtOnTitleNumberRequired": "กรุณาระบุเลขที่โฉนดที่ดิน",
     "titleNumberRequired": "กรุณาระบุเลขที่โฉนดที่ดิน",
-    "condoRegistrationNumberRequired": "กรุณาระบุเลขทะเบียนคอนโด",
+    "condoRegistrationNumberRequired": "กรุณาระบุเลขทะเบียนอาคารชุด",
     "roomNumberRequired": "กรุณาระบุหมายเลขห้อง",
     "buildingNumberRequired": "กรุณาระบุหมายเลขตึก",
-    "condoNameRequired": "กรุณาระบุชื่อคอนโด",
+    "condoNameRequired": "กรุณาระบุชื่ออาคารชุด",
     "headerRequired": "กรุณาระบุหัวข้อ",
     "assignmentTypeRequired": "กรุณาเลือกประเภทการมอบหมาย",
     "assignmentMethodRequired": "กรุณาเลือกวิธีการมอบหมาย",
     "remarksMaxLength": "หมายเหตุต้องไม่เกิน {{max}} ตัวอักษร",
-    "selectAssignee": "กรุณาเลือกผู้รับมอบหมาย",
+    "selectAssignee": "กรุณาเลือกผู้รับผิดชอบ",
     "selectCompany": "กรุณาเลือกบริษัทภายนอก",
     "selectFollowupStaff": "กรุณาเลือกเจ้าหน้าที่ติดตามภายใน",
     "contactPersonRequired": "กรุณาระบุชื่อผู้ติดต่อ",
@@ -2966,8 +2966,8 @@
     "galleryPhotoDeletedCount": "ลบ {{count}} รูปภาพแล้ว",
     "galleryPhotoDeletedPartial": "ลบสำเร็จ {{deleted}}, ล้มเหลว {{failed}}",
     "galleryPhotoSelectFirst": "กรุณาเลือกรูปภาพอย่างน้อยหนึ่งรูป",
-    "comparableDeleted": "ลบข้อมูลเปรียบเทียบสำเร็จ",
-    "comparableDeleteFailed": "ลบข้อมูลเปรียบเทียบล้มเหลว",
+    "comparableDeleted": "ลบข้อมูลตลาดเปรียบเทียบสำเร็จ",
+    "comparableDeleteFailed": "ลบข้อมูลตลาดเปรียบเทียบล้มเหลว",
     "lawItemDeleted": "ลบรายการสำเร็จ",
     "lawItemDeleteFailed": "ลบรายการล้มเหลว",
     "lawImageUploaded": "อัปโหลด \"{{name}}\" สำเร็จ",
@@ -2980,12 +2980,12 @@
     "quotationStarted": "เริ่มต้นการประกวดราคาแล้ว — ได้รับเชิญบริษัทต่างๆ แล้ว",
     "quotationAddSelectDraft": "กรุณาเลือกใบเสนอราคาฉบับร่างที่ต้องการเพิ่ม",
     "quotationAddedToDraft": "เพิ่มงานประเมินใน {{quotationNumber}} แล้ว",
-    "propertyCondoUpdated": "อัปเดตทรัพย์สินคอนโดสำเร็จ",
-    "propertyCondoCreated": "สร้างทรัพย์สินคอนโดสำเร็จ",
+    "propertyCondoUpdated": "อัปเดตทรัพย์สินอาคารชุดสำเร็จ",
+    "propertyCondoCreated": "สร้างทรัพย์สินอาคารชุดสำเร็จ",
     "propertyLandUpdated": "อัปเดตทรัพย์สินที่ดินสำเร็จ",
     "propertyLandCreated": "สร้างทรัพย์สินที่ดินสำเร็จ",
-    "propertyLandBuildingUpdated": "อัปเดตทรัพย์สินที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "propertyLandBuildingCreated": "สร้างทรัพย์สินที่ดินและสิ่งปลูกสร้างสำเร็จ",
+    "propertyLandBuildingUpdated": "อัปเดตทรัพย์สินที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "propertyLandBuildingCreated": "สร้างทรัพย์สินที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
     "propertyBuildingUpdated": "อัปเดตทรัพย์สินสิ่งปลูกสร้างสำเร็จ",
     "propertyBuildingCreated": "สร้างทรัพย์สินสิ่งปลูกสร้างสำเร็จ",
     "propertyMachineryUpdated": "อัปเดตทรัพย์สินเครื่องจักรสำเร็จ",
@@ -2994,10 +2994,10 @@
     "leaseAgreementBuildingCreated": "สร้างสัญญาเช่าอาคารสำเร็จ",
     "leaseAgreementLandUpdated": "อัปเดตสัญญาเช่าที่ดินสำเร็จ",
     "leaseAgreementLandCreated": "สร้างสัญญาเช่าที่ดินสำเร็จ",
-    "leaseAgreementLandBuildingUpdated": "อัปเดตสัญญาเช่าที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "leaseAgreementLandBuildingCreated": "สร้างสัญญาเช่าที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "leaseAgreementCondoUpdated": "อัปเดตสัญญาเช่าคอนโดสำเร็จ",
-    "leaseAgreementCondoCreated": "สร้างสัญญาเช่าคอนโดสำเร็จ",
+    "leaseAgreementLandBuildingUpdated": "อัปเดตสัญญาเช่าที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "leaseAgreementLandBuildingCreated": "สร้างสัญญาเช่าที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "leaseAgreementCondoUpdated": "อัปเดตสัญญาเช่าอาคารชุดสำเร็จ",
+    "leaseAgreementCondoCreated": "สร้างสัญญาเช่าอาคารชุดสำเร็จ",
     "draftSaved": "บันทึกฉบับร่างสำเร็จ",
     "marketComparableUpdated": "อัปเดตข้อมูลตลาดเปรียบเทียบสำเร็จ",
     "marketComparableCreated": "สร้างข้อมูลตลาดเปรียบเทียบสำเร็จ",
@@ -3029,7 +3029,7 @@
     "status": "สถานะ"
   },
   "pageHeader": {
-    "appraisalNumber": "เลขประเมิน"
+    "appraisalNumber": "เลขที่ประเมิน"
   },
   "collateralSelectModal": {
     "title": "เลือกหลักประกัน",
@@ -3128,20 +3128,20 @@
     "landSection": "ข้อมูลที่ดิน",
     "leaseAgreementSection": "สัญญาเช่า",
     "rentalInfoSection": "ข้อมูลการเช่า",
-    "condoSection": "ข้อมูลคอนโด",
-    "buildingSection": "ข้อมูลอาคาร",
+    "condoSection": "ข้อมูลอาคารชุด",
+    "buildingSection": "ข้อมูลสิ่งปลูกสร้าง",
     "constructionSection": "รายละเอียดงานก่อสร้าง",
     "machinerySection": "ข้อมูลเครื่องจักร",
     "navPhotos": "รูปภาพ",
     "navLand": "ที่ดิน",
     "navLeaseAgreement": "สัญญาเช่า",
     "navRentalInfo": "ข้อมูลการเช่า",
-    "navCondo": "คอนโด",
-    "navBuilding": "อาคาร",
+    "navCondo": "อาคารชุด",
+    "navBuilding": "สิ่งปลูกสร้าง",
     "navConstructionInspection": "รายละเอียดงานก่อสร้าง",
     "navMachinery": "เครื่องจักร",
     "navPma": "ข้อมูล PMA",
-    "saveDraft": "บันทึกร่าง",
+    "saveDraft": "บันทึกฉบับร่าง",
     "save": "บันทึก"
   },
   "landCharacteristicsForm": {
@@ -3204,7 +3204,7 @@
       "roadFrontage": "หน้าที่ดินติดถนน",
       "numberOrSidesFacingRoad": "จำนวนด้านที่ติดถนน",
       "roadRunningInFrontOfLand": "ถนนหน้าที่ดิน",
-      "areaSqWa": "พื้นที่ (ตร.วา)",
+      "areaSqWa": "พื้นที่ (ตร.ว.)",
       "distance": "ระยะทาง",
       "remarkPlaceholder": "ใส่หมายเหตุ...",
       "isExpropriate": "อยู่ในแนวเวนคืน",
@@ -3289,9 +3289,9 @@
       "group": "กลุ่ม",
       "model": "รูปแบบ",
       "market": "วิธีเปรียบเทียบตลาด",
-      "cost": "วิธีต้นทุน",
-      "income": "วิธีรายได้",
-      "residual": "วิธีส่วนเหลือ",
+      "cost": "วิธีคิดจากต้นทุน",
+      "income": "วิธีพิจารณาจากรายได้",
+      "residual": "วิธีคำนวณมูลค่าคงเหลือสุทธิ",
       "summary": "สรุป"
     },
     "footer": {
@@ -3305,7 +3305,7 @@
       "unitCount": "จำนวนยูนิต",
       "totalAppraisalPrice": "ราคาประเมินรวม",
       "forceSellingPrice": "ราคาบังคับขาย",
-      "buildingInsurance": "ทุนประกันอาคาร"
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง"
     },
     "footer": {
       "project": "โครงการ"
@@ -3316,8 +3316,8 @@
     "condoSectionTitle": "ห้องชุด",
     "columns": {
       "titleDeedNo": "เลขที่โฉนด",
-      "sqWa": "ตร.วา",
-      "bahtPerSqWa": "บาท / ตร.วา",
+      "sqWa": "ตร.ว.",
+      "bahtPerSqWa": "บาท / ตร.ว.",
       "landPrice": "ราคาที่ดิน"
     },
     "condoColumns": {
@@ -3340,7 +3340,7 @@
     "villageLabel": "ชื่ออาคาร / โครงการ",
     "columns": {
       "milestone": "ช่วงการก่อสร้าง",
-      "totalAppraisalValue": "มูลค่าประเมินรวม",
+      "totalAppraisalValue": "ราคาประเมินรวม",
       "landValue": "มูลค่าที่ดิน",
       "constructionProgress": "ความคืบหน้าการก่อสร้าง (%)",
       "buildingValue": "มูลค่าอาคาร",
@@ -3376,7 +3376,7 @@
       "houseNumber": "บ้านเลขที่",
       "titleNumber": "เลขที่โฉนด",
       "modelName": "แบบบ้าน",
-      "appraisalValue": "มูลค่าประเมิน"
+      "appraisalValue": "ราคาประเมิน"
     },
     "totalRow": "รวม"
   },
@@ -3405,16 +3405,16 @@
       "votesReceived": "จำนวนโหวต",
       "approve": "เห็นด้วย",
       "reject": "ไม่เห็นด้วย",
-      "routeBack": "ส่งกลับ"
+      "routeBack": "ส่งกลับแก้ไข"
     },
     "voteLabels": {
       "approve": "เห็นด้วย",
       "reject": "ไม่เห็นด้วย",
-      "route_back": "ส่งกลับ"
+      "route_back": "ส่งกลับแก้ไข"
     }
   },
   "decisionSummaryPageExtra": {
-    "governmentAppraisalPrice": "ราคาประเมินของทางราชการ",
+    "governmentAppraisalPrice": "ราคาประเมินราชการ",
     "constructionSummaryTitle": "สรุปการก่อสร้าง",
     "constructionDocumentsTitle": "เอกสารประกอบ",
     "constructionDocumentsHint": "เอกสารประกอบที่แสดงในรายงานประเมิน กรุณาติ๊กด้วยตนเองเมื่อเล่มรายงานของบริษัทภายนอกรวมเอกสารเหล่านี้ไว้ในเอกสารเดียว",
@@ -3528,8 +3528,8 @@
   },
   "breadcrumb": {
     "tasks": "งาน",
-    "appraisalSearch": "ค้นหาใบประเมิน",
-    "appraisalList": "รายการใบประเมิน",
+    "appraisalSearch": "ค้นหางานประเมิน",
+    "appraisalList": "รายการงานประเมิน",
     "pricingAnalysis": "วิเคราะห์ราคา",
     "new": "เพิ่ม{{what}}",
     "pages": {
@@ -3550,17 +3550,17 @@
     },
     "types": {
       "land": "ที่ดิน",
-      "building": "อาคาร",
+      "building": "สิ่งปลูกสร้าง",
       "condo": "ห้องชุด",
-      "landBuilding": "ที่ดินและสิ่งปลูกสร้าง",
+      "landBuilding": "ที่ดินพร้อมสิ่งปลูกสร้าง",
       "machinery": "เครื่องจักร",
       "leaseLand": "สิทธิการเช่าที่ดิน",
-      "leaseBuilding": "สิทธิการเช่าอาคาร",
-      "leaseLandBuilding": "สิทธิการเช่าที่ดินและสิ่งปลูกสร้าง",
+      "leaseBuilding": "สิทธิการเช่าสิ่งปลูกสร้าง",
+      "leaseLandBuilding": "สิทธิการเช่าที่ดินพร้อมสิ่งปลูกสร้าง",
       "leaseCondo": "สิทธิการเช่าห้องชุด"
     },
     "things": {
-      "comparable": "ข้อมูลตลาด",
+      "comparable": "ข้อมูลตลาดเปรียบเทียบ",
       "law": "กฎหมายและข้อบังคับ",
       "tower": "อาคาร",
       "model": "แบบ"
@@ -3577,7 +3577,7 @@
     },
     "fields": {
       "template": "แบบสำรวจ",
-      "surveyName": "ชื่อข้อมูลเปรียบเทียบ",
+      "surveyName": "ชื่อข้อมูลตลาดเปรียบเทียบ",
       "infoDateTime": "วันที่ / เวลาที่ได้ข้อมูล",
       "sourceInfo": "แหล่งที่มา",
       "sourcePlaceholder": "เช่น ป้ายประกาศขาย, นายหน้า, เว็บไซต์",
@@ -3981,7 +3981,7 @@
       "floorNumber": "ชั้นที่",
       "modelName": "แบบห้องชุด",
       "buildingNumber": "อาคารเลขที่",
-      "condoRegistrationNumber": "ทะเบียนอาคารชุดเลขที่",
+      "condoRegistrationNumber": "เลขทะเบียนอาคารชุด",
       "titleNumber": "โฉนดที่ดินเลขที่",
       "isOwnerVerified": "ตรวจสอบกรรมสิทธิ์",
       "ownerName": "ผู้ถือกรรมสิทธิ์",
@@ -4001,8 +4001,8 @@
       "roadPassInFrontOfLand": "ถนนผ่านหน้า",
       "transportationAccessType": "การคมนาคม",
       "transportationAccessTypeOther": "อื่นๆ",
-      "locationType": "ตำแหน่งห้องชุด",
-      "locationRemark": "หมายเหตุตำแหน่งห้องชุด",
+      "locationType": "ตำแหน่งอาคารชุด",
+      "locationRemark": "หมายเหตุตำแหน่งอาคารชุด",
       "otherLegalLimitations": "ข้อจำกัดอื่นๆ ที่พบ",
       "otherLegalLimitationsChip": "อื่นๆ",
       "street": "ถนน",
@@ -4114,8 +4114,8 @@
       "surveyNumber": "หน้าสำรวจ",
       "areaRai": "ไร่",
       "areaNgan": "งาน",
-      "areaSquareWa": "ตร.วา",
-      "totalSquareWa": "เนื้อที่รวม (ตร.วา)",
+      "areaSquareWa": "ตร.ว.",
+      "totalSquareWa": "เนื้อที่รวม (ตร.ว.)",
       "subDistrict": "ตำบล/แขวง",
       "districtName": "อำเภอ/เขต",
       "provinceName": "จังหวัด",
@@ -4128,7 +4128,7 @@
       "roomNumber": "ห้องชุดเลขที่",
       "floorNumber": "ชั้นที่",
       "buildingNumber": "อาคารเลขที่",
-      "condoRegistrationNumber": "ทะเบียนอาคารชุดเลขที่",
+      "condoRegistrationNumber": "เลขทะเบียนอาคารชุด",
       "titleNumber": "โฉนดที่ดินเลขที่",
       "subDistrict": "ตำบล/แขวง",
       "districtName": "อำเภอ/เขต",

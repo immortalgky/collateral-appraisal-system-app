@@ -6,11 +6,11 @@
     }
   },
   "projectType": {
-    "condo": "คอนโด",
-    "landAndBuilding": "ที่ดินและสิ่งปลูกสร้าง"
+    "condo": "อาคารชุด",
+    "landAndBuilding": "ที่ดินพร้อมสิ่งปลูกสร้าง"
   },
   "columns": {
-    "oldAppraisalNumber": "เลขที่รายงานประเมินเดิม",
+    "oldAppraisalNumber": "เลขที่ประเมินเดิม",
     "projectName": "ชื่อโครงการ",
     "projectSellingPrice": "ราคาขายโครงการ (บาท)",
     "remainingTotalUnit": "คงเหลือ / ยูนิตทั้งหมด",
@@ -28,7 +28,7 @@
       "remainingDay": "วันคงเหลือ"
     },
     "placeholders": {
-      "search": "ชื่อโครงการ หรือ เลขที่รายงาน",
+      "search": "ชื่อโครงการ หรือ เลขที่ประเมิน",
       "min": "ต่ำสุด",
       "max": "สูงสุด"
     },
@@ -123,7 +123,7 @@
       "confirm": "ยืนยัน"
     },
     "filter": {
-      "searchPlaceholder": "เลขที่บ้าน / เลขแปลง / หมายเลขห้อง / ชื่อแบบ",
+      "searchPlaceholder": "บ้านเลขที่ / เลขแปลง / หมายเลขห้อง / ชื่อแบบ",
       "estimateMin": "ราคาประเมินต่ำสุด",
       "estimateMax": "ราคาประเมินสูงสุด",
       "all": "ทั้งหมด",
@@ -163,7 +163,7 @@
       "plotNo": "เลขแปลง",
       "houseNo": "เลขที่บ้าน",
       "numFloors": "จำนวนชั้น",
-      "landArea": "เนื้อที่ดิน (ตร.วา)",
+      "landArea": "เนื้อที่ดิน (ตร.ว.)",
       "isSold": "สถานะ",
       "lastUpdated": "อัปเดตล่าสุด"
     },
