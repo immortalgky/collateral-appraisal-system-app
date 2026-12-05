@@ -20,15 +20,11 @@ vi.mock('./ValuationDocumentChecklist', () => ({
     <Stub name="valuation-list" extra={`generate:${String(allowGenerate)}`} />
   ),
 }));
-vi.mock('./AppendixTab', () => ({
-  default: () => <Stub name="appendix" />,
-}));
-vi.mock('./ReportPreviewTab', () => ({
+vi.mock('../reportBook/ReportBookPage', () => ({
   default: ({ allowGenerate }: { allowGenerate?: boolean }) => (
-    <div>book-preview generate:{String(allowGenerate)}</div>
+    <Stub name="report-book" extra={`generate:${String(allowGenerate)}`} />
   ),
 }));
-vi.mock('./ReportIntroTab', () => ({ default: () => <div>report-intro</div> }));
 const loaded = vi.hoisted(() => ({ requestDocs: undefined as unknown }));
 vi.mock('../../api', () => ({
   useGetRequestDocuments: () => ({ data: loaded.requestDocs }),
@@ -127,14 +123,7 @@ describe('DocumentChecklistTab', () => {
   it('opens the tab named in the link, whatever was remembered', () => {
     localStorage.setItem('appraisal.documentChecklist.tab', 'request');
     renderTab({}, '/?tab=appendix');
-    expect(screen.getByText(/appendix readonly/)).toBeInTheDocument();
-    expect(screen.getByText('book-preview generate:true')).toBeInTheDocument();
-  });
-
-  it('shows the report intro on the Report Book tab for every appraisal type (no machinery here)', () => {
-    renderTab({}, '/?tab=appendix');
-    expect(screen.getByText('report-intro')).toBeInTheDocument();
-    expect(screen.getByText('Purpose')).toBeInTheDocument();
+    expect(screen.getByText(/report-book readonly:false generate:true/)).toBeInTheDocument();
   });
 
   it('moves between tabs with the arrow keys', async () => {
@@ -177,9 +166,8 @@ describe('DocumentChecklistTab', () => {
       await user.click(screen.getByRole('tab', { name: /Request documents/ }));
       expect(screen.getByText('request-list readonly:true')).toBeInTheDocument();
       await user.click(screen.getByRole('tab', { name: /Report Book/ }));
-      expect(screen.getByText('appendix readonly:true')).toBeInTheDocument();
       // the book is shown, not made, from here
-      expect(screen.getByText('book-preview generate:false')).toBeInTheDocument();
+      expect(screen.getByText('report-book readonly:true generate:false')).toBeInTheDocument();
     });
 
     it('leaves the host page URL and the page tab memory alone', async () => {

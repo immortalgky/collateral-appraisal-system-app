@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   addDocument: vi.fn(),
   removeDocument: vi.fn(),
   updateLayout: vi.fn(),
+  updateTopic: vi.fn(),
   uploadDocument: vi.fn(),
   download: vi.fn(),
   openViewer: vi.fn(),
@@ -61,6 +62,23 @@ vi.mock('@features/appraisal/api', () => ({
   useUpdateAppendixLayout: () => ({ mutate: h.updateLayout }),
   useAddGalleryPhoto: () => ({ mutateAsync: vi.fn() }),
 }));
+vi.mock('../../api/photo', () => ({
+  useGetPhotoTopics: () => ({
+    data: {
+      topics: [
+        {
+          id: 'tp1',
+          topicName: 'Collateral photos',
+          sortOrder: 1,
+          displayColumns: 2,
+          photoCount: 1,
+          photos: [{ id: 'ph1', documentId: 'dph1', photoNumber: 1, caption: null }],
+        },
+      ],
+    },
+  }),
+  useUpdatePhotoTopic: () => ({ mutate: h.updateTopic }),
+}));
 vi.mock('../../api/gallery', () => ({
   useGetGalleryPhotos: () => ({ data: { photos: [] }, isError: false }),
 }));
@@ -93,7 +111,7 @@ vi.mock('../AppendixChooserModal', () => ({
     ) : null,
 }));
 
-const renderTab = (readOnly = false) =>
+const renderTab = (readOnly = false, book?: React.ComponentProps<typeof AppendixTab>['book']) =>
   render(
     <AppraisalProvider
       value={{
@@ -104,7 +122,7 @@ const renderTab = (readOnly = false) =>
       }}
     >
       <PageReadOnlyContext.Provider value={readOnly}>
-        <AppendixTab />
+        <AppendixTab book={book} />
       </PageReadOnlyContext.Provider>
     </AppraisalProvider>,
   );
@@ -234,5 +252,54 @@ describe('AppendixTab', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit image' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open in new tab' })).toBeInTheDocument();
+  });
+
+  it('in the report book: groups in the outline order, with layout, add and chooser on the same behaviour', async () => {
+    const pages = [
+      { appendixId: 'a2', startPage: 1, pageCount: 1, pageLabel: '1', endPageLabel: '1' },
+      { appendixId: 'a1', startPage: 2, pageCount: 2, pageLabel: '2', endPageLabel: '3' },
+    ];
+    const { user } = renderTab(false, { title: 'Appendix', pages });
+    expect(screen.getByText('p. 2–3')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '3 per row' }));
+    expect(h.updateLayout).toHaveBeenCalledWith(
+      { appraisalId: 'A1', appendixId: 'a1', layoutColumns: 3 },
+      expect.any(Object),
+    );
+    await user.click(screen.getByRole('button', { name: 'Add a file to Land Map' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('photo-source: Add Land Map');
+  });
+
+  it('in the report book: the chip of an empty type opens the photo source for that type', async () => {
+    const { user } = renderTab(false, { title: 'Appendix' });
+    await user.click(screen.getByRole('button', { name: '+ City Plan' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('photo-source: Add City Plan');
+  });
+
+  it('in the report book: a Photos-tab topic saves its photos per row with its own name and position', async () => {
+    const pages = [
+      {
+        kind: 'photoTopic' as const,
+        appendixId: null,
+        topicId: 'tp1',
+        title: 'Collateral photos',
+        startPage: 1,
+        pageCount: 1,
+        pageLabel: '1',
+        endPageLabel: '1',
+      },
+    ];
+    const { user } = renderTab(false, { title: 'Appendix', pages });
+    await user.click(screen.getAllByRole('radio', { name: '3 per row' })[0]);
+    expect(h.updateTopic).toHaveBeenCalledWith(
+      {
+        appraisalId: 'A1',
+        topicId: 'tp1',
+        topicName: 'Collateral photos',
+        sortOrder: 1,
+        displayColumns: 3,
+      },
+      expect.any(Object),
+    );
   });
 });

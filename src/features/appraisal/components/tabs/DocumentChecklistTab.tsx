@@ -19,11 +19,8 @@ import {
   requestSections,
 } from '../../utils/checklistDocuments';
 import RequestDocumentsSection from '../RequestDocumentsSection';
-import CollapsibleSection from '../CollapsibleSection';
 import ValuationDocumentChecklist from './ValuationDocumentChecklist';
-import AppendixTab from './AppendixTab';
-import ReportPreviewTab from './ReportPreviewTab';
-import ReportIntroTab from './ReportIntroTab';
+import ReportBookPage from '../reportBook/ReportBookPage';
 
 type ChecklistTab = 'request' | 'valuation' | 'appendix';
 /** The valuation documents are the main tab: first, and what opens by default. */
@@ -205,30 +202,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
         <div role="tabpanel" id={`checklist-panel-${tab}`} aria-labelledby={`checklist-tab-${tab}`}>
           {tab === 'request' && <RequestDocumentsSection />}
           {tab === 'valuation' && <ValuationDocumentChecklist allowGenerate={!embedded} />}
-          {tab === 'appendix' && (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-              {/* Left: editor — collapsible report intro (every appraisal type) + Appendix (Appendix last) */}
-              <div className="flex min-w-0 flex-col gap-6">
-                <CollapsibleSection
-                  title={t('valuationDocuments.sections.reportIntro')}
-                  defaultOpen
-                >
-                  <section className="rounded-t-2xl rounded-b-none border border-(--palette-line-soft) bg-(--palette-surface) p-6 shadow-sm">
-                    <ReportIntroTab />
-                  </section>
-                </CollapsibleSection>
-
-                <CollapsibleSection title={t('valuationDocuments.sections.appendix')} defaultOpen>
-                  <AppendixTab />
-                </CollapsibleSection>
-              </div>
-
-              {/* Right: sticky report preview */}
-              <div className="min-w-0 self-start lg:sticky lg:top-4">
-                <ReportPreviewTab allowGenerate={!embedded} />
-              </div>
-            </div>
-          )}
+          {tab === 'appendix' && <ReportBookPage allowGenerate={!embedded} />}
         </div>
       </div>
 
