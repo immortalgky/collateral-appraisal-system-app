@@ -28,6 +28,7 @@ import type {
   ReorderCollateralPhotosResponse,
 } from '../types/photo';
 import { DEFAULT_TOPICS_BY_TYPE } from '../types/photo';
+import { reportBookKeys } from './reportBook';
 
 // ==================== Photo Topic APIs ====================
 
@@ -101,6 +102,8 @@ export const useUpdatePhotoTopic = () => {
       queryClient.invalidateQueries({
         queryKey: photoTopicKeys.all(variables.appraisalId),
       });
+      // The book's page numbers are stale now: the outline says so.
+      queryClient.invalidateQueries({ queryKey: reportBookKeys.outline(variables.appraisalId) });
     },
   });
 };
