@@ -151,6 +151,7 @@ const untitled: ReportSection = {
   ...SECTION,
   id: 'S7',
   title: '',
+  sortOrder: 5, // a gap: the API never renumbers after a removal
   anchorPartKey: 'title',
   replacesPartKey: null,
   contentJson: JSON.stringify({
@@ -568,14 +569,14 @@ describe('ReportBookPage', () => {
       );
     };
 
-    it('is created at the end of its anchor, then moved: PUT .../sections/order', async () => {
+    it('is created after the highest sortOrder of its anchor, then moved: PUT .../sections/order', async () => {
       serveUntitled();
       const { user } = renderPage();
       await add(user);
       await vi.waitFor(() => expect(api.put).toHaveBeenCalled());
       expect(api.post).toHaveBeenCalledWith(
         '/appraisals/A1/report-book/sections',
-        expect.objectContaining({ anchorPartKey: 'title', sortOrder: 1 }),
+        expect.objectContaining({ anchorPartKey: 'title', sortOrder: 6 }),
       );
       expect(api.put).toHaveBeenCalledWith('/appraisals/A1/report-book/sections/order', [
         { id: 'S2', anchorPartKey: 'title', sortOrder: 0 },

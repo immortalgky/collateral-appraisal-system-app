@@ -279,9 +279,14 @@ const isTitle = (node: DocNode | undefined): node is DocNode =>
 /** Does the doc start with a title line? */
 export const hasTitleLine = (doc: DocNode): boolean => isTitle(doc.content?.[0]);
 
-/** The title line's text, trimmed and cut to MAX_TITLE; '' when the doc has none. */
+/** The title line's text as the API stores it (whitespace and control runs become one space), cut to MAX_TITLE; '' when the doc has none. */
 export const titleOf = (doc: DocNode): string =>
-  isTitle(doc.content?.[0]) ? textOf(doc.content[0]).trim().slice(0, MAX_TITLE) : '';
+  isTitle(doc.content?.[0])
+    ? textOf(doc.content[0])
+        .replace(/[\s\p{Cc}]+/gu, ' ')
+        .trim()
+        .slice(0, MAX_TITLE)
+    : '';
 
 /** The doc with a title line first: kept when it already starts with a level-1 heading, else one built from `title`. */
 export const ensureTitle = (doc: DocNode, title: string): DocNode => {

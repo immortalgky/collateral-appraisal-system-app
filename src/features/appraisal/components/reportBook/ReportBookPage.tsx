@@ -82,6 +82,9 @@ const OUTLINE_LIST_ID = 'report-book-outline-list';
 
 const bySortOrder = (a: ReportSection, b: ReportSection) => a.sortOrder - b.sortOrder;
 
+/** Where a new section goes at the end of an anchor: the API's rule, max + 1 (removals leave gaps). */
+const endOf = (group: ReportSection[]) => Math.max(-1, ...group.map(s => s.sortOrder)) + 1;
+
 /**
  * "สร้างเล่มรายงาน": the book's outline (left), the editor for the selected part (middle) and its
  * preview (right). `allowGenerate` is false for the embedded, view-only copy. `onDirtyChange` tells
@@ -128,7 +131,10 @@ const ReportBookPage = ({
   const [restoreTarget, setRestoreTarget] = useState<OutlineItem | null>(null);
   // Row actions that ask first: delete a custom section, hide a system part.
   const [deleteTarget, setDeleteTarget] = useState<OutlineItem | null>(null);
-  const [hideTarget, setHideTarget] = useState<OutlineItem | null>(null);
+  // `unsaved` is read when the dialog opens, so its text does not change while it closes.
+  const [hideTarget, setHideTarget] = useState<{ item: OutlineItem; unsaved: boolean } | null>(
+    null,
+  );
 
   // Layout follows the container's width. A manual toggle holds until the container crosses its
   // threshold again (it remembers which side it was made on).
@@ -190,7 +196,7 @@ const ReportBookPage = ({
             title: introTitle,
             anchorPartKey: INTRO_KEY,
             replacesPartKey: INTRO_KEY,
-            sortOrder: sections.filter(s => s.anchorPartKey === INTRO_KEY).length,
+            sortOrder: endOf(sections.filter(s => s.anchorPartKey === INTRO_KEY)),
           },
     [introDoc, introTitle, sections],
   );
@@ -312,7 +318,7 @@ const ReportBookPage = ({
     let id: string | undefined;
     try {
       // created at the end of its anchor: if the move below fails, it is left there
-      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), group.length);
+      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), endOf(group));
       if (index < group.length) {
         // Not at the end of its anchor: renumber, so the new one lands where the user pointed.
         const order = [
@@ -370,7 +376,7 @@ const ReportBookPage = ({
         untitled: UNTITLED_PARTS.has(item.key),
         anchorPartKey: item.key,
         replacesPartKey: item.key,
-        sortOrder: sections.filter(s => s.anchorPartKey === item.key).length,
+        sortOrder: endOf(sections.filter(s => s.anchorPartKey === item.key)),
       };
       setSeedDrafts(prev => ({ ...prev, [item.key]: { seed, draft: draftFromSeed(seed) } }));
       setSelected(`s:${item.key}`);
@@ -604,7 +610,7 @@ const ReportBookPage = ({
                 onRestore={setRestoreTarget}
                 onDelete={setDeleteTarget}
                 isReplacement={i => !!sectionOf(i.sectionId)?.replacesPartKey}
-                onHide={setHideTarget}
+                onHide={item => setHideTarget({ item, unsaved: unsavedIds.has(rowId(item)) })}
                 onShow={item => hidePart(item, false)}
                 pendingAdd={pendingAdd}
                 startingKey={starting}
@@ -791,7 +797,9 @@ const ReportBookPage = ({
                     replacedByTitle={titleOf(current.replacedBySectionId)}
                     onReplace={() => startDraft(current)}
                     onRestore={() => setRestoreTarget(current)}
-                    onHide={() => setHideTarget(current)}
+                    onHide={() =>
+                      setHideTarget({ item: current, unsaved: unsavedIds.has(rowId(current)) })
+                    }
                     starting={starting === current.key}
                   />
                 )}
@@ -829,14 +837,12 @@ const ReportBookPage = ({
       <ConfirmDialog
         isOpen={!!hideTarget}
         onClose={() => setHideTarget(null)}
-        onConfirm={() => hideTarget && hidePart(hideTarget, true)}
+        onConfirm={() => hideTarget && hidePart(hideTarget.item, true)}
         variant="warning"
         isLoading={setHidden.isPending}
         title={t('reportBook.hide.title')}
         message={
-          hideTarget && unsavedIds.has(rowId(hideTarget))
-            ? t('reportBook.hide.messageUnsaved')
-            : t('reportBook.hide.message')
+          hideTarget?.unsaved ? t('reportBook.hide.messageUnsaved') : t('reportBook.hide.message')
         }
         confirmText={t('reportBook.hide.confirm')}
       />

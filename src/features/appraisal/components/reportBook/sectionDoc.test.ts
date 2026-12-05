@@ -457,6 +457,8 @@ describe('the title line', () => {
     expect(titleOf({ type: 'doc', content: [heading(1, '  Notes  '), body] })).toBe('Notes');
     expect(titleOf({ type: 'doc', content: [heading(1, 'x'.repeat(300))] })).toHaveLength(200);
     expect(titleOf({ type: 'doc', content: [body] })).toBe('');
+    // the API's own normal form: runs of whitespace and control characters are one space
+    expect(titleOf({ type: 'doc', content: [heading(1, ' A  \tB\u0007C ')] })).toBe('A B C');
     expect(titleOf({ type: 'doc', content: [heading(2, 'Sub')] })).toBe('');
   });
 
