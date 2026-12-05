@@ -279,19 +279,24 @@ const isTitle = (node: DocNode | undefined): node is DocNode =>
 /** Does the doc start with a title line? */
 export const hasTitleLine = (doc: DocNode): boolean => isTitle(doc.content?.[0]);
 
-/** The title line's text as the API stores it (whitespace and control runs become one space), cut to MAX_TITLE; '' when the doc has none. */
+/**
+ * A title in its normal form: runs of whitespace and control characters become one space, trimmed,
+ * cut to MAX_TITLE characters (by code point, so a surrogate pair is never split). A superset of what
+ * the API does, so its own pass over this output changes nothing. Compare titles only in this form.
+ */
+export const normalizeTitle = (title: string): string =>
+  Array.from(title.replace(/[\s\p{Cc}]+/gu, ' ').trim())
+    .slice(0, MAX_TITLE)
+    .join('');
+
+/** The title line's text in its normal form; '' when the doc has none. */
 export const titleOf = (doc: DocNode): string =>
-  isTitle(doc.content?.[0])
-    ? textOf(doc.content[0])
-        .replace(/[\s\p{Cc}]+/gu, ' ')
-        .trim()
-        .slice(0, MAX_TITLE)
-    : '';
+  isTitle(doc.content?.[0]) ? normalizeTitle(textOf(doc.content[0])) : '';
 
 /** The doc with a title line first: kept when it already starts with a level-1 heading, else one built from `title`. */
 export const ensureTitle = (doc: DocNode, title: string): DocNode => {
   if (isTitle(doc.content?.[0])) return doc;
-  const text = title.trim().slice(0, MAX_TITLE);
+  const text = normalizeTitle(title);
   const line: DocNode = {
     type: 'heading',
     attrs: { level: 1 },

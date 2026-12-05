@@ -493,7 +493,6 @@ describe('seedDocFromPartHtml: the book’s own look', () => {
       untitled: true,
       anchorPartKey: 'cover',
       replacesPartKey: 'cover',
-      sortOrder: 0,
     };
     expect(draftFromSeed(seed)).toMatchObject({
       title: '',

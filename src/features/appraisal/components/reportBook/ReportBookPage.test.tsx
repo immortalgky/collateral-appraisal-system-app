@@ -569,15 +569,16 @@ describe('ReportBookPage', () => {
       );
     };
 
-    it('is created after the highest sortOrder of its anchor, then moved: PUT .../sections/order', async () => {
+    it('is created without a sortOrder (the API appends it), then moved: PUT .../sections/order', async () => {
       serveUntitled();
       const { user } = renderPage();
       await add(user);
       await vi.waitFor(() => expect(api.put).toHaveBeenCalled());
       expect(api.post).toHaveBeenCalledWith(
         '/appraisals/A1/report-book/sections',
-        expect.objectContaining({ anchorPartKey: 'title', sortOrder: 6 }),
+        expect.objectContaining({ anchorPartKey: 'title' }),
       );
+      expect(api.post.mock.calls[0][1]).not.toHaveProperty('sortOrder');
       expect(api.put).toHaveBeenCalledWith('/appraisals/A1/report-book/sections/order', [
         { id: 'S2', anchorPartKey: 'title', sortOrder: 0 },
         { id: 'S7', anchorPartKey: 'title', sortOrder: 1 },
@@ -713,7 +714,6 @@ describe('ReportBookPage', () => {
             anchorPartKey: 'intro',
             replacesPartKey: 'intro',
             title: 'My title',
-            sortOrder: 0,
           }),
         ),
       );

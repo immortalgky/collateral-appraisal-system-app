@@ -43,7 +43,14 @@ import { draftFromSeed, seedDocFromPartHtml } from './seedDoc';
 import SystemSectionPane from './SystemSectionPane';
 import { useAutoToggle, useElementWidth } from './useElementWidth';
 import { APPENDIX_KEY, INTRO_KEY, isShown, numberText, rowId, sectionIdOf } from './partMeta';
-import { emptyDoc, parseSectionDoc, sameDoc, serializeSectionDoc, textOf } from './sectionDoc';
+import {
+  emptyDoc,
+  normalizeTitle,
+  parseSectionDoc,
+  sameDoc,
+  serializeSectionDoc,
+  textOf,
+} from './sectionDoc';
 
 const draftOf = (s: ReportSection): SectionDraft => ({
   title: s.title,
@@ -53,7 +60,7 @@ const draftOf = (s: ReportSection): SectionDraft => ({
 });
 
 const isDirty = (draft: SectionDraft, s: ReportSection) =>
-  draft.title.trim() !== s.title ||
+  normalizeTitle(draft.title) !== normalizeTitle(s.title) ||
   draft.startNewPage !== s.startNewPage ||
   draft.orientation !== s.orientation ||
   !sameDoc(draft.doc, parseSectionDoc(s.contentJson));
@@ -63,7 +70,7 @@ type SeedDraft = { seed: DraftSeed; draft: SectionDraft };
 
 /** Changed from the seed it started from (the same rule the pane shows its Save by). */
 const seedDirty = ({ seed, draft }: SeedDraft) =>
-  draft.title.trim() !== (seed.untitled ? '' : seed.title.trim()) ||
+  normalizeTitle(draft.title) !== (seed.untitled ? '' : normalizeTitle(seed.title)) ||
   !sameDoc(draft.doc, seed.doc) ||
   draft.startNewPage !== true ||
   draft.orientation !== 'Portrait';
@@ -81,9 +88,6 @@ const PENDING_ID = 'pending:new';
 const OUTLINE_LIST_ID = 'report-book-outline-list';
 
 const bySortOrder = (a: ReportSection, b: ReportSection) => a.sortOrder - b.sortOrder;
-
-/** Where a new section goes at the end of an anchor: the API's rule, max + 1 (removals leave gaps). */
-const endOf = (group: ReportSection[]) => Math.max(-1, ...group.map(s => s.sortOrder)) + 1;
 
 /**
  * "สร้างเล่มรายงาน": the book's outline (left), the editor for the selected part (middle) and its
@@ -196,9 +200,8 @@ const ReportBookPage = ({
             title: introTitle,
             anchorPartKey: INTRO_KEY,
             replacesPartKey: INTRO_KEY,
-            sortOrder: endOf(sections.filter(s => s.anchorPartKey === INTRO_KEY)),
           },
-    [introDoc, introTitle, sections],
+    [introDoc, introTitle],
   );
   const draftEntryOf = (key: string): SeedDraft | undefined =>
     seedDrafts[key] ??
@@ -290,7 +293,6 @@ const ReportBookPage = ({
     anchorPartKey: string,
     replacesPartKey: string | null,
     title: string,
-    sortOrder: number,
   ) => {
     const { id } = await create.mutateAsync({
       appraisalId,
@@ -300,7 +302,6 @@ const ReportBookPage = ({
       orientation: 'Portrait',
       anchorPartKey,
       replacesPartKey,
-      sortOrder,
     });
     return id;
   };
@@ -317,8 +318,8 @@ const ReportBookPage = ({
     setSelected(PENDING_ID);
     let id: string | undefined;
     try {
-      // created at the end of its anchor: if the move below fails, it is left there
-      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), endOf(group));
+      // the API appends it at the end of its anchor: if the move below fails, it is left there
+      id = await addSection(anchor, null, t('reportBook.newSectionTitle'));
       if (index < group.length) {
         // Not at the end of its anchor: renumber, so the new one lands where the user pointed.
         const order = [
@@ -376,7 +377,6 @@ const ReportBookPage = ({
         untitled: UNTITLED_PARTS.has(item.key),
         anchorPartKey: item.key,
         replacesPartKey: item.key,
-        sortOrder: endOf(sections.filter(s => s.anchorPartKey === item.key)),
       };
       setSeedDrafts(prev => ({ ...prev, [item.key]: { seed, draft: draftFromSeed(seed) } }));
       setSelected(`s:${item.key}`);

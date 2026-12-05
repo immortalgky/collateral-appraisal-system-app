@@ -28,6 +28,7 @@ import {
   type DocNode,
   ensureTitle,
   hasTitleLine,
+  normalizeTitle,
   sameDoc,
   serializeSectionDoc,
   textOf,
@@ -59,7 +60,6 @@ export interface DraftSeed {
   /** What the new section will be anchored to and replace (a replacement: both are the part's key). */
   anchorPartKey: string;
   replacesPartKey: string | null;
-  sortOrder: number;
 }
 
 interface CustomSectionPaneProps {
@@ -129,7 +129,7 @@ const CustomSectionPane = ({
   // in a draft, "unsaved" is "changed from the seed" (a section that is not saved cannot be clean)
   const dirty = isDraft
     ? !!seed &&
-      (draft.title.trim() !== (seed.untitled ? '' : seed.title.trim()) ||
+      (normalizeTitle(draft.title) !== (seed.untitled ? '' : normalizeTitle(seed.title)) ||
         !sameDoc(draft.doc, seed.doc) ||
         draft.startNewPage !== true ||
         draft.orientation !== 'Portrait')
@@ -262,16 +262,13 @@ const CustomSectionPane = ({
       );
     } else if (seed) {
       // the first save: the section is made now, from what is in the editor
-      create.mutate(
-        { ...body, sortOrder: seed.sortOrder },
-        {
-          onSuccess: ({ id }) => {
-            toast.success(t('reportBook.saved'));
-            onCreated?.(id);
-          },
-          onError,
+      create.mutate(body, {
+        onSuccess: ({ id }) => {
+          toast.success(t('reportBook.saved'));
+          onCreated?.(id);
         },
-      );
+        onError,
+      });
     }
   };
   const saving = update.isPending || create.isPending;

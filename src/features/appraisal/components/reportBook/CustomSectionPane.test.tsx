@@ -567,7 +567,6 @@ const SEED: DraftSeed = {
   },
   anchorPartKey: 'intro',
   replacesPartKey: 'intro',
-  sortOrder: 2,
 };
 const onCreated = vi.fn();
 const onCancelDraft = vi.fn();
@@ -752,7 +751,6 @@ describe('CustomSectionPane: a draft from the system’s text', () => {
     expect(body).toMatchObject({
       anchorPartKey: 'intro',
       replacesPartKey: 'intro',
-      sortOrder: 2,
       startNewPage: true,
       orientation: 'Portrait',
       title: 'New วัตถุประสงค์',

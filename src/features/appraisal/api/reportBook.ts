@@ -97,7 +97,6 @@ export interface SectionBody {
 export interface NewSectionBody extends SectionBody {
   anchorPartKey: string;
   replacesPartKey: string | null;
-  sortOrder: number;
 }
 
 export interface SectionOrderEntry {

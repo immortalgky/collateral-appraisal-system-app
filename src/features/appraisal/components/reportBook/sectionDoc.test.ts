@@ -4,6 +4,7 @@ import {
   fontSizeFromCss,
   FONT_SIZES,
   ensureTitle,
+  normalizeTitle,
   titleOf,
   type DocNode,
   MAX_CAPTION,
@@ -451,6 +452,11 @@ describe('the title line', () => {
     expect(sameDoc({ type: 'doc', content: [styled] }, { type: 'doc', content: [plain] })).toBe(
       false,
     );
+  });
+
+  it('normalizeTitle collapses whitespace and control runs and cuts by code point', () => {
+    expect(normalizeTitle(' A  \tB\u0007C ')).toBe('A B C');
+    expect(normalizeTitle('😀'.repeat(300))).toBe('😀'.repeat(200));
   });
 
   it('titleOf reads the first line, trimmed and cut at 200', () => {
