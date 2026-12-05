@@ -4221,7 +4221,9 @@
     "errors": {
       "partHasReplacement": "此部分有自编版本：请先删除，再隐藏该部分。",
       "partHidden": "此部分已隐藏。请先显示，再自行编写。",
-      "appraisalClosed": "评估已关闭，无法再修改报告册。"
+      "appraisalClosed": "评估已关闭，无法再修改报告册。",
+      "duplicateReplacement": "此部分已有自编版本。",
+      "addedNotMoved": "章节已添加，但未能移动到所选位置。请在目录中检查其位置。"
     },
     "pending": {
       "adding": "正在添加…",

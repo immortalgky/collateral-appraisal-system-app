@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { PageReadOnlyContext, usePageReadOnly } from '@/shared/contexts/PageReadOnlyContext';
+import ConfirmDialog from '@shared/components/ConfirmDialog';
 import { RaiseFollowupDialog } from '@/features/document-followup/components/RaiseFollowupDialog';
 import { OpenFollowupBanner } from '@/features/document-followup/components/OpenFollowupBanner';
 import {
@@ -96,6 +97,16 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
   const isReadOnly = contentReadOnly || !isTaskOwner;
   const canRaiseFollowup = !isReadOnly && (actionsData?.canRaiseFollowup ?? false);
   const [tab, selectTab] = useChecklistTab(embedded);
+  const { t: tCommon } = useTranslation('common');
+
+  // Leaving the Appendix tab unmounts the report book, and with it any unsaved draft: ask first,
+  // with the same words as the page-leave dialog (the book itself guards only a real page leave).
+  const [bookDirty, setBookDirty] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<ChecklistTab | null>(null);
+  const requestTab = (next: ChecklistTab) => {
+    if (tab === 'appendix' && next !== tab && bookDirty) setLeaveTo(next);
+    else selectTab(next);
+  };
 
   // The tabs' counts. The same queries the tabs use, so nothing is fetched twice.
   const { data: requestDocs } = useGetRequestDocuments(appraisal?.requestId);
@@ -137,7 +148,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
     if (!step) return;
     event.preventDefault();
     const next = TABS[(TABS.indexOf(current) + step + TABS.length) % TABS.length];
-    selectTab(next);
+    requestTab(next);
     document.getElementById(`checklist-tab-${next}`)?.focus();
   };
 
@@ -162,7 +173,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
                 aria-selected={tab === key}
                 aria-controls={`checklist-panel-${key}`}
                 tabIndex={tab === key ? 0 : -1}
-                onClick={() => selectTab(key)}
+                onClick={() => requestTab(key)}
                 onKeyDown={event => onTabKeyDown(event, key)}
                 className={clsx(
                   '-mb-px inline-flex cursor-pointer items-center gap-2 border-b-2 px-3.5 py-2 text-sm font-medium',
@@ -202,9 +213,25 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
         <div role="tabpanel" id={`checklist-panel-${tab}`} aria-labelledby={`checklist-tab-${tab}`}>
           {tab === 'request' && <RequestDocumentsSection />}
           {tab === 'valuation' && <ValuationDocumentChecklist allowGenerate={!embedded} />}
-          {tab === 'appendix' && <ReportBookPage allowGenerate={!embedded} />}
+          {tab === 'appendix' && (
+            <ReportBookPage allowGenerate={!embedded} onDirtyChange={setBookDirty} />
+          )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!leaveTo}
+        onClose={() => setLeaveTo(null)}
+        onConfirm={() => {
+          if (leaveTo) selectTab(leaveTo);
+          setLeaveTo(null);
+        }}
+        title={tCommon('unsaved.title')}
+        message={tCommon('unsaved.message')}
+        confirmText={tCommon('unsaved.leave')}
+        cancelText={tCommon('unsaved.stay')}
+        variant="warning"
+      />
 
       {/* Raise followup dialog */}
       {canRaiseFollowup && workflowInstanceId && taskId && (

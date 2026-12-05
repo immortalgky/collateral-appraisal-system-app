@@ -1,20 +1,12 @@
 import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { lazyWithRetry } from '@shared/utils/lazyWithRetry';
-import Icon from '@shared/components/Icon';
-import Button from '@shared/components/Button';
 import ConfirmDialog from '@shared/components/ConfirmDialog';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import PhotoSourceModal from '../PhotoSourceModal';
 import GallerySelectionModal from '../GallerySelectionModal';
 import AppendixChooserModal from '../AppendixChooserModal';
-import DocumentListView, {
-  type ListSection,
-} from '@/features/request/components/documentCard/DocumentListView';
-import type { TypeRow } from '@/features/request/utils/documentList';
-import type { UploadedDocument } from '@/features/request/types/document';
-import { isImageDocument, openDocumentById, openDocumentViewer } from '../documentShared';
-import { appendixSection } from '../../utils/checklistDocuments';
+import { openDocumentById } from '../documentShared';
 import type { GalleryImage } from '../../types/gallery';
 import { toGalleryImage } from '../../types/gallery';
 import { useAppraisalContext, useBasePath } from '../../context/AppraisalContext';
@@ -59,8 +51,8 @@ const MAX_APPENDIX_FILE_SIZE = 50 * 1024 * 1024;
 const isWithinSizeLimit = (file: File) => file.size <= MAX_APPENDIX_FILE_SIZE;
 
 interface AppendixTabProps {
-  /** Set by the report book: draws the appendix pane of the book (print order, page ranges) instead of the document list. */
-  book?: {
+  /** The report book's appendix pane (print order, page ranges). */
+  book: {
     title: string;
     pages?: readonly OutlineAppendixGroup[];
     onReplace?: () => void;
@@ -94,7 +86,7 @@ export const AppendixTab = ({ book }: AppendixTabProps) => {
   } = useGetGalleryPhotos(appraisalId);
 
   // The report book's appendix also prints the Photos-tab topics, so it reads them too.
-  const { data: topicsData } = useGetPhotoTopics(book ? appraisalId : undefined);
+  const { data: topicsData } = useGetPhotoTopics(appraisalId);
   const updateTopic = useUpdatePhotoTopic();
 
   // Mutations
@@ -591,17 +583,6 @@ export const AppendixTab = ({ book }: AppendixTabProps) => {
       }),
     [t],
   );
-  const appendixOf = (doc: UploadedDocument) =>
-    appendices.find(appendix => appendix.documents.some(d => d.id === doc.id));
-  const appendixOfRow = (row: TypeRow) =>
-    appendices.find(appendix => appendix.appendixTypeCode === row.documentType);
-  const sections = useMemo<ListSection[]>(
-    () =>
-      appendices.length
-        ? [appendixSection(appendices, typeName, t('valuationDocuments.appendix.title'))]
-        : [],
-    [appendices, typeName, t],
-  );
 
   if (isLoadingAppendices) {
     return (
@@ -634,7 +615,7 @@ export const AppendixTab = ({ book }: AppendixTabProps) => {
           message={(appendicesError as Error)?.message}
           onRetry={refetchAppendices}
         />
-      ) : book ? (
+      ) : (
         <AppendixBookView
           title={book.title}
           appendices={appendices}
@@ -653,79 +634,6 @@ export const AppendixTab = ({ book }: AppendixTabProps) => {
           onEdit={(appendixId, doc) => void handleEditDocument(appendixId, doc)}
           onRemove={handleDeleteDocument}
           onDropFiles={handleDropFiles}
-        />
-      ) : (
-        <DocumentListView
-          title={t('valuationDocuments.appendix.title')}
-          icon="folder-plus"
-          sections={sections}
-          typeName={(code, displayName) => displayName || code}
-          editable={!readOnly}
-          flat
-          showSource={false}
-          showNotes={false}
-          allTypesToggleKey="appraisal.documentChecklist.appendixAllTypes"
-          onView={doc => {
-            const original = appendixOf(doc)?.documents.find(d => d.id === doc.id);
-            if (original) openDocumentViewer(original);
-          }}
-          onUpload={
-            readOnly
-              ? undefined
-              : row => {
-                  const appendix = appendixOfRow(row);
-                  if (appendix) handleAddFiles(appendix.id);
-                }
-          }
-          onRemove={
-            readOnly
-              ? undefined
-              : doc => {
-                  const appendix = appendixOf(doc);
-                  if (appendix && doc.id) handleDeleteDocument(appendix.id, doc.id);
-                }
-          }
-          // PDFs have no annotation-editor path: Edit downloads the blob into the image canvas
-          onEdit={
-            readOnly
-              ? undefined
-              : doc => {
-                  const appendix = appendixOf(doc);
-                  const original = appendix?.documents.find(d => d.id === doc.id);
-                  if (appendix && original) void handleEditDocument(appendix.id, original);
-                }
-          }
-          canEdit={doc => {
-            const original = appendixOf(doc)?.documents.find(d => d.id === doc.id);
-            return !!original && isImageDocument(original.fileName, original.mimeType);
-          }}
-          editLabel={t('valuationDocuments.appendix.editImage')}
-          layoutOf={row => appendixOfRow(row)?.layoutColumns}
-          onLayoutChange={
-            readOnly
-              ? undefined
-              : (row, columns) => {
-                  const appendix = appendixOfRow(row);
-                  if (appendix) handleLayoutChange(appendix, columns);
-                }
-          }
-          onDropFiles={
-            readOnly
-              ? undefined
-              : (row, files) => {
-                  const appendix = appendixOfRow(row);
-                  if (appendix) handleDropFiles(files, appendix.id);
-                }
-          }
-          headerExtra={
-            !readOnly && appendices.length > 0 ? (
-              <Button variant="primary" size="sm" onClick={() => setShowAppendixChooser(true)}>
-                <Icon name="plus" className="mr-1.5" />
-                {t('valuationDocuments.appendix.addFiles')}
-              </Button>
-            ) : undefined
-          }
-          emptyLabel={t('valuationDocuments.appendix.empty')}
         />
       )}
 

@@ -290,6 +290,11 @@ describe('BookOutline', () => {
       expect(onHide).toHaveBeenCalledWith(expect.objectContaining({ key: 'title' }));
     });
 
+    it('offers no hide on a printed part the API does not let the appraiser replace', () => {
+      setup();
+      expect(within(rowOf('Analysis')).queryByRole('button', { name: /Hide/ })).toBeNull();
+    });
+
     it('offers no hide on a part that has a replacement, or on a custom row', () => {
       setup();
       expect(

@@ -227,6 +227,7 @@ const BookOutline = ({
                 run: () => onDelete(item),
               },
               !custom &&
+                item.replaceable && // the API only hides the parts it lets the appraiser replace
                 item.status === 'printed' && {
                   key: 'hide',
                   label: t('reportBook.outline.hide'),

@@ -247,10 +247,14 @@ const CustomSectionPane = ({
     orientation: draft.orientation,
   };
   // What the API refused last: the same body is not sent again until something in it changes.
+  // Only a refusal that repeats (400 / 409): a network or server error leaves Save open to retry.
   const bodyKey = JSON.stringify(body);
   const [refused, setRefused] = useState<string | null>(null);
   const save = () => {
-    const onError = () => setRefused(bodyKey);
+    const onError = (error: unknown) => {
+      const status = (error as { response?: { status?: number } } | null)?.response?.status;
+      if (status === 400 || status === 409) setRefused(bodyKey);
+    };
     if (section) {
       update.mutate(
         { ...body, sectionId: section.id },

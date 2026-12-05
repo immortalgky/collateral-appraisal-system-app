@@ -32,7 +32,7 @@ interface ReportPreviewStore {
   generate: (appraisalId: string) => void;
   /**
    * Show a preview that was made earlier (by this user or another, e.g. before a reload) when nothing
-   * is shown or running yet. `jobId` is a completed appraisal-book job; one that is gone shows nothing.
+   * is shown or running yet (a failed render counts as nothing shown). `jobId` is a completed appraisal-book job; one that is gone shows nothing.
    * `completed`: the caller already knows it finished (the outline says so), so the status call, which
    * only the job's owner may make, is skipped and the PDF is loaded straight from the download.
    */
@@ -94,7 +94,8 @@ export const useReportPreviewStore = create<ReportPreviewStore>((set, get) => {
     adopt: (appraisalId, jobId, options) => {
       const idle = () => {
         const status = get().previews.get(appraisalId)?.status;
-        return !status || status === 'idle';
+        // 'error' too: a failed regenerate must not hide the last good PDF
+        return !status || status === 'idle' || status === 'error';
       };
       if (!appraisalId || !idle()) return;
       void (async () => {

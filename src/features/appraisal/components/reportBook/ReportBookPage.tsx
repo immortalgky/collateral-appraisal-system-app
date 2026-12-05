@@ -83,9 +83,16 @@ const bySortOrder = (a: ReportSection, b: ReportSection) => a.sortOrder - b.sort
 
 /**
  * "สร้างเล่มรายงาน": the book's outline (left), the editor for the selected part (middle) and its
- * preview (right). `allowGenerate` is false for the embedded, view-only copy.
+ * preview (right). `allowGenerate` is false for the embedded, view-only copy. `onDirtyChange` tells
+ * the host when there are unsaved edits (false again on unmount), so it can guard its own tab switch.
  */
-const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) => {
+const ReportBookPage = ({
+  allowGenerate = true,
+  onDirtyChange,
+}: {
+  allowGenerate?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
+}) => {
   const { t } = useTranslation('appraisal');
   const queryClient = useQueryClient();
   const appraisalId = useAppraisalId();
@@ -197,12 +204,14 @@ const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) =
     ...unsavedSections.map(s => `c:${s.id}`),
     ...dirtySeedKeys.map(k => `s:${k}`),
   ]);
-  const { blocker } = useUnsavedChangesWarning(
-    unsavedSections.length + dirtySeedKeys.length > 0 && !readOnly,
-    {
-      pathnameOnly: true, // the Documents page switches its tabs through ?tab=
-    },
-  );
+  const hasUnsaved = unsavedSections.length + dirtySeedKeys.length > 0 && !readOnly;
+  const { blocker } = useUnsavedChangesWarning(hasUnsaved, {
+    pathnameOnly: true, // the Documents page switches its tabs through ?tab=; it asks through onDirtyChange
+  });
+  useEffect(() => {
+    onDirtyChange?.(hasUnsaved);
+    return () => onDirtyChange?.(false);
+  }, [hasUnsaved, onDirtyChange]);
 
   if (outlineQuery.isLoading) {
     return (
@@ -215,7 +224,8 @@ const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) =
       </div>
     );
   }
-  if (outlineQuery.isError || !appraisalId) {
+  // Only when there is nothing to show: a failed background refetch keeps the page it has.
+  if ((outlineQuery.isError && !outlineQuery.data) || !appraisalId) {
     return (
       <DataErrorState
         variant="inline"
@@ -297,8 +307,9 @@ const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) =
     const back = selected;
     setPendingAdd({ afterId: rowId(item) });
     setSelected(PENDING_ID);
+    let id: string | undefined;
     try {
-      const id = await addSection(anchor, null, t('reportBook.newSectionTitle'), index);
+      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), index);
       if (index < group.length) {
         // Not at the end of its anchor: renumber, so the new one lands where the user pointed.
         const order = [
@@ -313,8 +324,14 @@ const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) =
       }
       setSelected(`c:${id}`);
     } catch {
-      // the mutation's onError has toasted; the placeholder goes, and the page is where it was
-      setSelected(back);
+      // the mutation's onError has toasted. Not created: the page is where it was. Created but not
+      // moved: the section exists, so it is selected and the user is told it is not where they pointed.
+      if (id) {
+        setSelected(`c:${id}`);
+        toast.error(t('reportBook.errors.addedNotMoved'));
+      } else {
+        setSelected(back);
+      }
     } finally {
       setPendingAdd(null);
     }
@@ -402,7 +419,13 @@ const ReportBookPage = ({ allowGenerate = true }: { allowGenerate?: boolean }) =
   const hidePart = (item: OutlineItem, hidden: boolean) =>
     setHidden.mutate(
       { appraisalId, key: item.key, hidden },
-      { onSettled: () => setHideTarget(null) },
+      {
+        onSuccess: () => {
+          // a hidden part is not printed: its unsaved "write my own" draft must not keep guarding the page
+          if (hidden) resetPartDraft(item.key);
+        },
+        onSettled: () => setHideTarget(null),
+      },
     );
 
   const restorePart = (item: OutlineItem) => {

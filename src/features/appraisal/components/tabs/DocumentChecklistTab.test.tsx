@@ -21,8 +21,17 @@ vi.mock('./ValuationDocumentChecklist', () => ({
   ),
 }));
 vi.mock('../reportBook/ReportBookPage', () => ({
-  default: ({ allowGenerate }: { allowGenerate?: boolean }) => (
-    <Stub name="report-book" extra={`generate:${String(allowGenerate)}`} />
+  default: ({
+    allowGenerate,
+    onDirtyChange,
+  }: {
+    allowGenerate?: boolean;
+    onDirtyChange?: (dirty: boolean) => void;
+  }) => (
+    <>
+      <Stub name="report-book" extra={`generate:${String(allowGenerate)}`} />
+      <button onClick={() => onDirtyChange?.(true)}>make-dirty</button>
+    </>
   ),
 }));
 const loaded = vi.hoisted(() => ({ requestDocs: undefined as unknown }));
@@ -136,6 +145,39 @@ describe('DocumentChecklistTab', () => {
     );
     await user.keyboard('{ArrowLeft}{ArrowLeft}');
     expect(screen.getByRole('tab', { name: /Report Book/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('asks before leaving the Report Book tab with unsaved edits, and stays on Stay', async () => {
+    const { user } = renderTab({}, '/?tab=appendix');
+    await user.click(screen.getByRole('button', { name: 'make-dirty' }));
+    await user.click(screen.getByRole('tab', { name: /Request documents/ }));
+    expect(screen.getByText('Unsaved Changes')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Report Book/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await user.click(screen.getByText('Stay', { selector: 'button' }));
+    expect(screen.queryByText('Unsaved Changes')).toBeNull();
+    expect(screen.getByRole('tab', { name: /Report Book/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await user.click(screen.getByRole('tab', { name: /Request documents/ }));
+    await user.click(screen.getByText('Leave', { selector: 'button' }));
+    expect(screen.getByRole('tab', { name: /Request documents/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('switches at once when the Report Book has nothing unsaved', async () => {
+    const { user } = renderTab({}, '/?tab=appendix');
+    await user.click(screen.getByRole('tab', { name: /Request documents/ }));
+    expect(screen.queryByText('Unsaved Changes')).toBeNull();
+    expect(screen.getByRole('tab', { name: /Request documents/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );

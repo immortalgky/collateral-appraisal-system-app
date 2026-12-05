@@ -505,9 +505,31 @@ describe('CustomSectionPane', () => {
     });
   });
 
+  it('keeps Save open for a retry after a network or server error', async () => {
+    api.put.mockRejectedValue(
+      Object.assign(new Error('503'), { response: { status: 503 }, apiError: { detail: 'Busy' } }),
+    );
+    const { user } = render(
+      <>
+        <Toaster />
+        <Harness s={section()} />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Section settings' }));
+    await user.click(screen.getByRole('switch', { name: 'Start on a new page' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getAllByText('Busy')).toHaveLength(1));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
   it('does not send again what the API refused, until something in it changes', async () => {
     api.put.mockRejectedValue(
-      Object.assign(new Error('400'), { apiError: { detail: 'Invalid report section content.' } }),
+      Object.assign(new Error('400'), {
+        response: { status: 400 },
+        apiError: { detail: 'Invalid report section content.' },
+      }),
     );
     const { user } = render(
       <>

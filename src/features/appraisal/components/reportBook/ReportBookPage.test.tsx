@@ -1291,6 +1291,32 @@ describe('ReportBookPage', () => {
       rect.mockRestore();
     });
 
+    it('keeps the page up when a refetch of the outline fails after a successful change', async () => {
+      const rect = withLayout();
+      const { user } = renderPage();
+      await ready();
+      const served = api.get.getMockImplementation()!;
+      api.get.mockImplementation(async (url: string) => {
+        if (url.endsWith('/report-book/outline')) throw new Error('refetch failed');
+        return served(url);
+      });
+      await user.click(
+        within(await rowOf('Title deeds')).getByRole('button', {
+          name: 'Hide (not printed in the book)',
+        }),
+      );
+      await user.click(await screen.findByText('Hide'));
+      await vi.waitFor(() => expect(api.put).toHaveBeenCalled());
+      await vi.waitFor(() =>
+        expect(
+          api.get.mock.calls.filter(([url]) => String(url).endsWith('/report-book/outline')).length,
+        ).toBeGreaterThan(1),
+      );
+      expect(screen.queryByText('Could not load the report book')).toBeNull();
+      expect(await rowOf('Title deeds')).toBeInTheDocument();
+      rect.mockRestore();
+    });
+
     it('a hidden row is greyed with "Show", which DELETEs the mark at once, no confirm', async () => {
       serveWith(items =>
         items.map(i => (i.key === 'title' ? { ...i, status: 'hidden', number: null } : i)),

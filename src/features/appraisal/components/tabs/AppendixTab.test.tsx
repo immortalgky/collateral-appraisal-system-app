@@ -111,7 +111,10 @@ vi.mock('../AppendixChooserModal', () => ({
     ) : null,
 }));
 
-const renderTab = (readOnly = false, book?: React.ComponentProps<typeof AppendixTab>['book']) =>
+const renderTab = (
+  readOnly = false,
+  book: React.ComponentProps<typeof AppendixTab>['book'] = { title: 'Appendix' },
+) =>
   render(
     <AppraisalProvider
       value={{
@@ -136,34 +139,6 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('AppendixTab', () => {
-  it('lists the appendix types as rows with their files, and the empty one as a chip', () => {
-    renderTab();
-    expect(screen.getByText('Land Map')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /map\.png/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /plan\.pdf/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '+ City Plan' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Expand all|Collapse all/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('shows the empty types as rows, with their layout, once "show all types" is on', async () => {
-    const { user } = renderTab();
-    expect(screen.getAllByRole('group', { name: 'Layout' })).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Show all types' }));
-    expect(screen.getAllByRole('group', { name: 'Layout' })).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: '+ City Plan' })).not.toBeInTheDocument();
-  });
-
-  it('changes the layout of a type through the existing mutation', async () => {
-    const { user } = renderTab();
-    await user.click(screen.getByRole('button', { name: 'Layout: 3 per row' }));
-    expect(h.updateLayout).toHaveBeenCalledWith(
-      { appraisalId: 'A1', appendixId: 'a1', layoutColumns: 3 },
-      expect.any(Object),
-    );
-  });
-
   it('opens the photo source for a type from its row, and the chooser from "Add Files"', async () => {
     const { user } = renderTab();
     await user.click(screen.getByRole('button', { name: 'Add a file to Land Map' }));
@@ -174,56 +149,6 @@ describe('AppendixTab', () => {
     const { user } = renderTab();
     await user.click(screen.getByRole('button', { name: 'Add Files' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('chooser: Land Map|City Plan');
-  });
-
-  it('offers "Edit image" for an image only, never for a PDF', async () => {
-    const { user } = renderTab();
-    const menus = screen.getAllByRole('button', { name: 'File actions' });
-    await user.click(menus[0]); // map.png
-    expect(screen.getByRole('menuitem', { name: 'Edit image' })).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await user.click(screen.getAllByRole('button', { name: 'File actions' })[1]); // plan.pdf
-    expect(screen.queryByRole('menuitem', { name: 'Edit image' })).not.toBeInTheDocument();
-  });
-
-  it('asks before removing a file, then removes it from its own appendix', async () => {
-    const { user } = renderTab();
-    await user.click(screen.getByRole('button', { name: /plan\.pdf/ }));
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(h.removeDocument).not.toHaveBeenCalled();
-    // the pane's own Delete is still there; the dialog's confirm is the last one
-    await user.click(screen.getAllByText('Delete', { selector: 'button' }).at(-1) as HTMLElement);
-    expect(h.removeDocument).toHaveBeenCalledWith(
-      { appraisalId: 'A1', appendixId: 'a1', documentId: 'p2' },
-      expect.any(Object),
-    );
-  });
-
-  it('opens a file from its pane in the viewer', async () => {
-    const { user } = renderTab();
-    await user.click(screen.getByRole('button', { name: /plan\.pdf/ }));
-    await user.click(screen.getByRole('button', { name: 'Open in new tab' }));
-    expect(h.openViewer).toHaveBeenCalledWith(expect.objectContaining({ id: 'p2' }));
-    // appendix files have no notes and no request source: neither block is in the pane
-    expect(screen.queryByText('Notes')).not.toBeInTheDocument();
-    expect(screen.queryByText('Source')).not.toBeInTheDocument();
-  });
-
-  it('puts a PDF dropped on a row straight into that appendix, after its last file', async () => {
-    h.uploadDocument.mockResolvedValue({ documentId: 'new-doc' });
-    h.addDocument.mockResolvedValue({});
-    renderTab();
-    const row = screen.getByText('Land Map').closest('div[class*="min-h-10"]') as HTMLElement;
-    const pdf = new File(['x'], 'extra.pdf', { type: 'application/pdf' });
-    const transfer = { types: ['Files'], files: [pdf] };
-    fireEvent.dragOver(row, { dataTransfer: transfer });
-    fireEvent.drop(row, { dataTransfer: transfer });
-    await vi.waitFor(() => expect(h.addDocument).toHaveBeenCalled());
-    expect(h.addDocument).toHaveBeenCalledWith({
-      appraisalId: 'A1',
-      appendixId: 'a1',
-      body: { documentId: 'new-doc', displaySequence: 3 },
-    });
   });
 
   it('takes a PDF dropped on an empty type\'s "+ type" chip into that appendix', async () => {
@@ -244,14 +169,10 @@ describe('AppendixTab', () => {
   });
 
   it('is view-only when read-only: no layout, upload, edit, delete, drop or Add Files', async () => {
-    const { user } = renderTab(true);
+    renderTab(true);
     expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Add a file to/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add Files' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /map\.png/ }));
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit image' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open in new tab' })).toBeInTheDocument();
   });
 
   it('in the report book: groups in the outline order, with layout, add and chooser on the same behaviour', async () => {

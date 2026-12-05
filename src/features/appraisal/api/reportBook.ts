@@ -270,11 +270,13 @@ const useSectionError = () => {
   const { t } = useTranslation('appraisal');
   return (error: unknown) => {
     // The server's codes for "that cannot be done to this part" say it in the user's language.
-    const code = (error as { apiError?: { errorCode?: string | null } } | null)?.apiError?.errorCode;
+    const code = (error as { apiError?: { errorCode?: string | null } } | null)?.apiError
+      ?.errorCode;
     const known: Record<string, string> = {
       PART_HAS_REPLACEMENT: t('reportBook.errors.partHasReplacement'),
       PART_HIDDEN: t('reportBook.errors.partHidden'),
       APPRAISAL_CLOSED: t('reportBook.errors.appraisalClosed'),
+      DUPLICATE_REPLACEMENT: t('reportBook.errors.duplicateReplacement'),
     };
     const message = (code && known[code]) || errorText(error, t('reportBook.saveFailed'));
     // One toast per distinct error: the same failure again replaces it (and restarts its timer)
@@ -385,9 +387,9 @@ export const useDeleteReportSection = () => {
 };
 
 /** PUT /appraisals/{appraisalId}/report-book/sections/order  body [{ id, anchorPartKey, sortOrder }] */
+// No toast of its own: its only caller (inserting after a row) says what failed in its own words.
 export const useReorderReportSections = () => {
   const invalidate = useInvalidateBook();
-  const onError = useSectionError();
   return useMutation({
     mutationFn: async ({
       appraisalId,
@@ -399,6 +401,5 @@ export const useReorderReportSections = () => {
       await axios.put(`/appraisals/${appraisalId}/report-book/sections/order`, entries);
     },
     onSuccess: (_, { appraisalId }) => invalidate(appraisalId),
-    onError,
   });
 };

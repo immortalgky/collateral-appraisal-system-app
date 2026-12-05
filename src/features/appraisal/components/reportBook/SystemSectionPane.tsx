@@ -100,7 +100,7 @@ const SystemSectionPane = ({
                 {t('reportBook.outline.replace')}
               </Button>
             )}
-            {onHide && !readOnly && item.status === 'printed' && (
+            {onHide && !readOnly && item.replaceable && item.status === 'printed' && (
               <Button
                 type="button"
                 variant="ghost"
