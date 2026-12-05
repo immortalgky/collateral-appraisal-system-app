@@ -4214,6 +4214,7 @@
     "hide": {
       "title": "Hide this section?",
       "message": "The book will not print this part, and the numbers after it move up.",
+      "messageUnsaved": "The book will not print this part, and the numbers after it move up. Your unsaved edits to this part will be discarded.",
       "confirm": "Hide",
       "banner": "This section is hidden, so the book does not print it.",
       "showSection": "Show this section"

@@ -55,14 +55,11 @@ describe('reportPreviewStore', () => {
     expect(probe).not.toHaveBeenCalled();
   });
 
-  it('adopts an earlier preview after a failed regenerate, so the last good PDF opens', async () => {
+  it('keeps the last good PDF openable when a regenerate fails', async () => {
+    const ready = await generate('A-4');
+    expect(ready?.status).toBe('ready');
+
     getReportJob.mockResolvedValue({ status: 'Failed' });
-    expect(await generate('A-4')).toEqual({ status: 'error', pdfUrl: null });
-
-    getReportJob.mockResolvedValue({ status: 'Completed', fileName: 'book.pdf' });
-    useReportPreviewStore.getState().adopt('A-4', 'job-0');
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(useReportPreviewStore.getState().previews.get('A-4')?.status).toBe('ready');
+    expect(await generate('A-4')).toEqual({ status: 'error', pdfUrl: ready?.pdfUrl });
   });
 });

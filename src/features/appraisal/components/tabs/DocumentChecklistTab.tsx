@@ -103,9 +103,14 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
   // with the same words as the page-leave dialog (the book itself guards only a real page leave).
   const [bookDirty, setBookDirty] = useState(false);
   const [leaveTo, setLeaveTo] = useState<ChecklistTab | null>(null);
+  /** True when the tab changed: false while the leave dialog is asked. */
   const requestTab = (next: ChecklistTab) => {
-    if (tab === 'appendix' && next !== tab && bookDirty) setLeaveTo(next);
-    else selectTab(next);
+    if (tab === 'appendix' && next !== tab && bookDirty) {
+      setLeaveTo(next);
+      return false;
+    }
+    selectTab(next);
+    return true;
   };
 
   // The tabs' counts. The same queries the tabs use, so nothing is fetched twice.
@@ -148,8 +153,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
     if (!step) return;
     event.preventDefault();
     const next = TABS[(TABS.indexOf(current) + step + TABS.length) % TABS.length];
-    requestTab(next);
-    document.getElementById(`checklist-tab-${next}`)?.focus();
+    if (requestTab(next)) document.getElementById(`checklist-tab-${next}`)?.focus();
   };
 
   return (

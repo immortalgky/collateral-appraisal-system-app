@@ -560,6 +560,58 @@ describe('ReportBookPage', () => {
     );
   });
 
+  describe('a section added after a row that already has sections', () => {
+    const add = async (user: ReturnType<typeof renderPage>['user']) => {
+      api.post.mockResolvedValue({ data: { id: 'S2' } });
+      await user.click(
+        await screen.findByRole('button', { name: 'Add a section after Title deeds' }),
+      );
+    };
+
+    it('is created at the end of its anchor, then moved: PUT .../sections/order', async () => {
+      serveUntitled();
+      const { user } = renderPage();
+      await add(user);
+      await vi.waitFor(() => expect(api.put).toHaveBeenCalled());
+      expect(api.post).toHaveBeenCalledWith(
+        '/appraisals/A1/report-book/sections',
+        expect.objectContaining({ anchorPartKey: 'title', sortOrder: 1 }),
+      );
+      expect(api.put).toHaveBeenCalledWith('/appraisals/A1/report-book/sections/order', [
+        { id: 'S2', anchorPartKey: 'title', sortOrder: 0 },
+        { id: 'S7', anchorPartKey: 'title', sortOrder: 1 },
+      ]);
+    });
+
+    it('says the real reason when the move is refused, else that it was added but not moved', async () => {
+      const spy = vi.spyOn(toast, 'error').mockImplementation(() => '');
+      api.put.mockRejectedValueOnce(
+        Object.assign(new Error('409'), { apiError: { errorCode: 'APPRAISAL_CLOSED' } }),
+      );
+      serveUntitled();
+      const { user } = renderPage();
+      await add(user);
+      await vi.waitFor(() =>
+        expect(spy).toHaveBeenCalledWith(
+          'The appraisal is closed: the book can no longer be changed.',
+          expect.anything(),
+        ),
+      );
+      spy.mockClear();
+      api.put.mockRejectedValueOnce(new Error('network'));
+      await user.click(
+        await screen.findByRole('button', { name: 'Add a section after Title deeds' }),
+      );
+      await vi.waitFor(() =>
+        expect(spy).toHaveBeenCalledWith(
+          'The section was added, but it could not be moved to the spot you chose. Check its position in the outline.',
+          expect.anything(),
+        ),
+      );
+      spy.mockRestore();
+    });
+  });
+
   describe('"Write my own" starts from what the system prints', () => {
     const CREATED: ReportSection = {
       ...SECTION,
@@ -1314,6 +1366,24 @@ describe('ReportBookPage', () => {
       );
       expect(screen.queryByText('Could not load the report book')).toBeNull();
       expect(await rowOf('Title deeds')).toBeInTheDocument();
+      rect.mockRestore();
+    });
+
+    it('the hide confirm says unsaved edits of the part will be discarded', async () => {
+      const rect = withLayout();
+      const { user } = renderPage();
+      await ready();
+      await user.click((await rowOf('Title deeds')).querySelector('button')!);
+      await user.click((await screen.findAllByRole('button', { name: 'Write my own' })).at(-1)!);
+      await user.click(await screen.findByRole('button', { name: 'type in the editor' }));
+      await user.click(
+        within(await rowOf('Title deeds')).getByRole('button', {
+          name: 'Hide (not printed in the book)',
+        }),
+      );
+      expect(
+        await screen.findByText(/Your unsaved edits to this part will be discarded/),
+      ).toBeInTheDocument();
       rect.mockRestore();
     });
 

@@ -266,9 +266,10 @@ const useInvalidateBook = () => {
     ]);
 };
 
-const useSectionError = () => {
+/** Toasts why a section call failed. `fallback`, when given, replaces the generic message for an error with no known code. */
+export const useSectionErrorToast = () => {
   const { t } = useTranslation('appraisal');
-  return (error: unknown) => {
+  return (error: unknown, fallback?: string) => {
     // The server's codes for "that cannot be done to this part" say it in the user's language.
     const code = (error as { apiError?: { errorCode?: string | null } } | null)?.apiError
       ?.errorCode;
@@ -278,11 +279,17 @@ const useSectionError = () => {
       APPRAISAL_CLOSED: t('reportBook.errors.appraisalClosed'),
       DUPLICATE_REPLACEMENT: t('reportBook.errors.duplicateReplacement'),
     };
-    const message = (code && known[code]) || errorText(error, t('reportBook.saveFailed'));
+    const message =
+      (code && known[code]) || fallback || errorText(error, t('reportBook.saveFailed'));
     // One toast per distinct error: the same failure again replaces it (and restarts its timer)
     // instead of stacking another one on top.
     toast.error(message, { id: `report-book-error:${message}` });
   };
+};
+
+const useSectionError = () => {
+  const toastError = useSectionErrorToast();
+  return (error: unknown) => toastError(error);
 };
 
 /** POST /appraisals/{appraisalId}/report-book/sections  ->  { id } */
@@ -387,7 +394,7 @@ export const useDeleteReportSection = () => {
 };
 
 /** PUT /appraisals/{appraisalId}/report-book/sections/order  body [{ id, anchorPartKey, sortOrder }] */
-// No toast of its own: its only caller (inserting after a row) says what failed in its own words.
+// No toast of its own: its only caller (inserting after a row) reports through `useSectionErrorToast`.
 export const useReorderReportSections = () => {
   const invalidate = useInvalidateBook();
   return useMutation({

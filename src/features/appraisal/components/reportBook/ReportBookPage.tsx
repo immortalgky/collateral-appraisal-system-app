@@ -25,6 +25,7 @@ import {
   useGetReportOutline,
   useLatestBookPreviewJobId,
   useReorderReportSections,
+  useSectionErrorToast,
   useSetPartHidden,
 } from '../../api/reportBook';
 import { useReportFormat } from '../../api/reportFormat';
@@ -110,6 +111,7 @@ const ReportBookPage = ({
   const reorder = useReorderReportSections();
   const remove = useDeleteReportSection();
   const setHidden = useSetPartHidden();
+  const reportSectionError = useSectionErrorToast();
 
   const [selected, setSelected] = useState<string>();
   const [drafts, setDrafts] = useState<Record<string, SectionDraft>>({});
@@ -309,7 +311,8 @@ const ReportBookPage = ({
     setSelected(PENDING_ID);
     let id: string | undefined;
     try {
-      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), index);
+      // created at the end of its anchor: if the move below fails, it is left there
+      id = await addSection(anchor, null, t('reportBook.newSectionTitle'), group.length);
       if (index < group.length) {
         // Not at the end of its anchor: renumber, so the new one lands where the user pointed.
         const order = [
@@ -323,12 +326,13 @@ const ReportBookPage = ({
         });
       }
       setSelected(`c:${id}`);
-    } catch {
-      // the mutation's onError has toasted. Not created: the page is where it was. Created but not
-      // moved: the section exists, so it is selected and the user is told it is not where they pointed.
+    } catch (error) {
+      // Not created: the mutation's onError has toasted, and the page is where it was. Created but not
+      // moved: the section exists, so it is selected, and the toast gives the known reason or says it
+      // is not where they pointed.
       if (id) {
         setSelected(`c:${id}`);
-        toast.error(t('reportBook.errors.addedNotMoved'));
+        reportSectionError(error, t('reportBook.errors.addedNotMoved'));
       } else {
         setSelected(back);
       }
@@ -829,7 +833,11 @@ const ReportBookPage = ({
         variant="warning"
         isLoading={setHidden.isPending}
         title={t('reportBook.hide.title')}
-        message={t('reportBook.hide.message')}
+        message={
+          hideTarget && unsavedIds.has(rowId(hideTarget))
+            ? t('reportBook.hide.messageUnsaved')
+            : t('reportBook.hide.message')
+        }
         confirmText={t('reportBook.hide.confirm')}
       />
       <UnsavedChangesDialog blocker={blocker} />
