@@ -281,7 +281,7 @@ export const hasTitleLine = (doc: DocNode): boolean => isTitle(doc.content?.[0])
 
 /**
  * A title in its normal form: runs of whitespace and control characters become one space, trimmed,
- * cut to MAX_TITLE UTF-16 units (what the API counts), dropping a high surrogate the cut left alone.
+ * cut to MAX_TITLE UTF-16 units (what the API counts), dropping a high surrogate the cut left alone, and a trailing space it exposed.
  * A superset of what the API does, so its own pass over this output changes nothing. Compare titles
  * only in this form.
  */
@@ -290,7 +290,8 @@ export const normalizeTitle = (title: string): string =>
     .replace(/[\s\p{Cc}]+/gu, ' ')
     .trim()
     .slice(0, MAX_TITLE)
-    .replace(/[\uD800-\uDBFF]$/, '');
+    .replace(/[\uD800-\uDBFF]$/, '')
+    .trimEnd(); // the cut can leave a space last
 
 /** The title line's text in its normal form; '' when the doc has none. */
 export const titleOf = (doc: DocNode): string =>

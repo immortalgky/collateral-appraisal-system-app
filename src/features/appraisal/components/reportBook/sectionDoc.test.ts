@@ -458,6 +458,7 @@ describe('the title line', () => {
     expect(normalizeTitle(' A  \tB\u0007C ')).toBe('A B C');
     expect(normalizeTitle('😀'.repeat(300))).toBe('😀'.repeat(100));
     expect(normalizeTitle(`a${'😀'.repeat(150)}`)).toBe(`a${'😀'.repeat(99)}`);
+    expect(normalizeTitle(`${'a'.repeat(198)} ${'😀'.repeat(5)}`)).toBe('a'.repeat(198));
   });
 
   it('titleOf reads the first line, trimmed and cut at 200', () => {
