@@ -14,10 +14,10 @@ import {
   BODY_PT,
   COMPACT_PT,
   MAX_SPAN,
-  MAX_TITLE,
   colorFromCss,
   ensureTitle,
   fontSizeFromCss,
+  normalizeTitle,
   sanitizeDoc,
 } from './sectionDoc';
 import { geometry } from './pageLayout';
@@ -1045,7 +1045,7 @@ export const seedFromDocument = (
       els: Array.from(wide.doc.querySelectorAll('[data-orientation="landscape"]')),
     },
   };
-  const heading = untitled ? '' : `<h1>${esc(title.trim().slice(0, MAX_TITLE))}</h1>`;
+  const heading = untitled ? '' : `<h1>${esc(normalizeTitle(title))}</h1>`;
   const holder = document.createElement('div');
   holder.innerHTML = heading + tidyBreaks(blocksOf(doc.body));
   const parsed = SchemaParser.fromSchema(schemaOf(!untitled)).parse(holder).toJSON() as DocNode;

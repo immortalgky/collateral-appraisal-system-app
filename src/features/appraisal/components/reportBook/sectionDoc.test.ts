@@ -454,9 +454,10 @@ describe('the title line', () => {
     );
   });
 
-  it('normalizeTitle collapses whitespace and control runs and cuts by code point', () => {
+  it('normalizeTitle collapses whitespace and control runs and cuts at 200 UTF-16 units without splitting a pair', () => {
     expect(normalizeTitle(' A  \tB\u0007C ')).toBe('A B C');
-    expect(normalizeTitle('😀'.repeat(300))).toBe('😀'.repeat(200));
+    expect(normalizeTitle('😀'.repeat(300))).toBe('😀'.repeat(100));
+    expect(normalizeTitle(`a${'😀'.repeat(150)}`)).toBe(`a${'😀'.repeat(99)}`);
   });
 
   it('titleOf reads the first line, trimmed and cut at 200', () => {
