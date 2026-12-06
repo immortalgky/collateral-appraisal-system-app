@@ -93,3 +93,55 @@ export const useGetPreviousAppraisalChain = (appraisalId: string | undefined) =>
     enabled: !!appraisalId,
   });
 };
+
+// Appraisal Lineage: every appraisal linked to this one through Previous Appraisal links, in both
+// directions and across the block / unit boundary (a unit's lineage holds its block and the block's
+// other units). Null fields are omitted by the API, hence .nullish() throughout.
+//
+// - appraisalId is absent only on a Legacy Book (isLegacyBook), which cannot be opened.
+// - parentId is absent on a top node. When a Legacy Book node is present, it is the parent of
+//   every top node: the book has no id, so no node can name it.
+// - appraisalValue is absent when valueWithheld: the server applies the release rule per node, and
+//   the client must never treat a missing value as zero.
+const appraisalLineageNodeSchema = z.object({
+  appraisalId: z.string().nullish(),
+  parentId: z.string().nullish(),
+  appraisalNumber: z.string().nullish(),
+  status: z.string().nullish(),
+  appraisalType: z.string().nullish(),
+  purpose: z.string().nullish(),
+  inspectionNumber: z.number().nullish(),
+  appraisalDate: z.string().nullish(),
+  appraisalValue: z.number().nullish(),
+  valueWithheld: z.boolean(),
+  isLegacyBook: z.boolean(),
+  createdAt: z.string().nullish(),
+  // Set only on a cancelled appraisal, from the cancel action.
+  cancelReason: z.string().nullish(),
+});
+
+export type AppraisalLineageNode = z.infer<typeof appraisalLineageNodeSchema>;
+
+export const appraisalLineageResponseSchema = z.object({
+  selectedAppraisalId: z.string(),
+  truncated: z.boolean(),
+  nodes: z.array(appraisalLineageNodeSchema),
+});
+
+export type AppraisalLineage = z.infer<typeof appraisalLineageResponseSchema>;
+
+/**
+ * Fetch the Appraisal Lineage of an appraisal for the lineage canvas.
+ * GET /appraisals/{appraisalId}/lineage — internal callers only (external companies get 403).
+ * The canvas mounts only when the lineage view is opened, so this fetches only then.
+ */
+export const useGetAppraisalLineage = (appraisalId: string | undefined) => {
+  return useQuery({
+    queryKey: ['appraisal', appraisalId, 'lineage'],
+    queryFn: async ({ signal }): Promise<AppraisalLineage> => {
+      const { data } = await axios.get(`/appraisals/${appraisalId}/lineage`, { signal });
+      return appraisalLineageResponseSchema.parse(data);
+    },
+    enabled: !!appraisalId,
+  });
+};
