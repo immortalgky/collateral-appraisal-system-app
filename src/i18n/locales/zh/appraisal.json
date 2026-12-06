@@ -154,7 +154,7 @@
       "PreAppraisal": "预估价"
     },
     "searchTooShort": "请至少输入 {{count}} 个字符进行搜索",
-    "searchPrefixHint": "从开头匹配。在关键词前加 * 可匹配中间的内容。",
+    "searchPrefixHint": "从开头匹配。用 * 包住关键词（*关键词*）可匹配任意位置。",
     "searchSubstringHint": "匹配值中任意位置的内容。",
     "exportTruncatedTitle": "导出文件将被截断",
     "exportTruncatedWarning": "此搜索匹配 {{total}} 条评估记录，但导出最多包含 {{max}} 行。文件将被截断。是否继续？",
@@ -211,7 +211,8 @@
     "searchTips": {
       "title": "找不到？可以这样试试",
       "prefix": "默认从值的开头匹配 — 输入 691 可找到 69105467，输入 05467 则不行",
-      "wildcard": "以 * 开头可匹配值中间的内容，例如 *john",
+      "wildcard": "用 * 包住关键词可匹配任意位置，例如 *john*",
+      "suffix": "仅在开头加 * 可匹配值结尾的内容，例如 *john",
       "scoped": "在搜索框左侧选择单个字段，即可匹配该字段中的任意位置",
       "minLength": "至少输入 {{count}} 个字符才会开始搜索",
       "coverageTitle": "“全部字段”会搜索哪些内容",
@@ -249,6 +250,12 @@
       "submit": "搜索",
       "close": "关闭",
       "shortcut": "按 / 搜索 · j / k 移动 · Enter 打开"
+    },
+    "fallback": {
+      "notFound": "在{{field}}中未找到",
+      "showing": "显示以下字段的结果",
+      "back": "返回{{field}}",
+      "announce": "在{{from}}中未找到，显示{{shown}}的结果"
     },
     "emptyActions": {
       "searchAll": "搜索全部字段",
@@ -1040,7 +1047,11 @@
       "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "bands": {
+        "1": "价值不足 1000 万",
+        "2": "1000 万 – 3000 万",
+        "3": "超过 3000 万 · 须等待会议"
+      },
       "pills": {
         "below": "低于标准",
         "criterion": "符合标准",

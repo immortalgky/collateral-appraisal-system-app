@@ -6,9 +6,18 @@ import AppraisalListPage from './AppraisalListPage';
 // Wording comes from the same keys the page uses, so the test does not depend on the language.
 const L = (key: string) => i18n.t(`appraisal:list.${key}` as never) as string;
 
+const dataErrorRenders = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/components/DataErrorState', () => ({
+  default: () => {
+    dataErrorRenders();
+    return <div>data-error-state</div>;
+  },
+}));
+
 const useAppraisalSearch = vi.fn();
 const useAppraisalGroups = vi.fn();
 const exportAppraisals = vi.fn();
+const useAppraisalSearchCounts = vi.fn((..._args: unknown[]) => ({}));
 
 // The Export button is for users with APPRAISAL_VIEW.
 vi.mock('@/shared/hooks/useHasPermission', () => ({ useHasPermission: () => true }));
@@ -18,7 +27,7 @@ vi.mock('../api/appraisalSearch', () => ({
   exportAppraisals: (...args: unknown[]) => exportAppraisals(...args),
   useAppraisalSearch: (params: unknown) => useAppraisalSearch(params),
   useAppraisalGroups: (groupBy: unknown, params: unknown) => useAppraisalGroups(groupBy, params),
-  useAppraisalSearchCounts: () => ({}),
+  useAppraisalSearchCounts: (...args: unknown[]) => useAppraisalSearchCounts(...args),
   useSmartViews: () => ({ data: [] }),
   useSavedSearches: () => ({ data: [] }),
   useCreateSavedSearch: () => ({ mutate: vi.fn() }),
@@ -728,5 +737,319 @@ describe('AppraisalListPage accessible names', () => {
     expect(pill()).toHaveAttribute('aria-expanded', 'true');
     await user.keyboard('{Escape}');
     expect(pill()).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('AppraisalListPage search fallback (#598) and *term* (#597)', () => {
+  const result = (items: (typeof item)[], count: number) => ({
+    data: { result: { items, count, pageNumber: 0, pageSize: 25 } },
+    isLoading: false,
+    isFetching: false,
+    isPlaceholderData: false,
+    isError: false,
+    error: null,
+  });
+  let counts: Record<string, number>;
+
+  beforeEach(() => {
+    dataErrorRenders.mockClear();
+    localStorage.clear();
+    counts = { all: 0, customerName: 12, appraisalNumber: 3, requestNumber: 0 };
+    // only a customer or appraisal-no. search finds the row; all fields finds nothing
+    useAppraisalSearch
+      .mockReset()
+      .mockImplementation((p: Record<string, unknown>) =>
+        p.customerName || p.appraisalNumber ? result([item], 12) : result([], 0),
+      );
+    useAppraisalGroups.mockReset().mockReturnValue({ data: groups, isLoading: false });
+    useAppraisalSearchCounts
+      .mockReset()
+      .mockImplementation((...args: unknown[]) => (args[3] ? counts : {}));
+  });
+
+  const banner = () =>
+    screen.queryByText(i18n.t('appraisal:list.fallback.showing') as string, {
+      selector: 'span',
+    });
+  const chip = (field: string) =>
+    within(screen.getByRole('group', { name: L('fallback.showing') })).getByRole('button', {
+      name: new RegExp(L(`searchFieldOptions.${field}`)),
+    });
+  const scopePill = () =>
+    screen.getByRole('button', { name: `${L('suggest.scope')}: ${L('searchFieldOptions.all')}` });
+
+  it('shows the first other field with rows, without changing the selected field', async () => {
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    expect(
+      screen.getByText(L('fallback.notFound').replace('{{field}}', L('searchFieldOptions.all'))),
+    ).toBeTruthy();
+    expect(chip('customerName')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('appraisalNumber')).toHaveAttribute('aria-pressed', 'false');
+    // request no. has none, so no chip
+    expect(
+      within(screen.getByRole('group', { name: L('fallback.showing') })).getAllByRole('button'),
+    ).toHaveLength(2);
+    expect(lastListParams()).toMatchObject({ customerName: 'ทดสอบ' });
+    expect(lastListParams().search).toBeUndefined();
+    expect(screen.getByText('69105467')).toBeTruthy();
+    // the selected scope stays "All fields"
+    expect(scopePill()).toBeTruthy();
+  });
+
+  it('switches field with a chip, and Back returns to the plain empty state', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    await user.click(chip('appraisalNumber'));
+    expect(lastListParams()).toMatchObject({ appraisalNumber: 'ทดสอบ' });
+    expect(chip('appraisalNumber')).toHaveAttribute('aria-pressed', 'true');
+    expect(scopePill()).toBeTruthy();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: L('fallback.back').replace('{{field}}', L('searchFieldOptions.all')),
+      }),
+    );
+    expect(banner()).toBeNull();
+    expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' });
+    expect(scopePill()).toBeTruthy();
+
+    // the empty state's widen button now sends *term* (contains)
+    const tryIt = screen.getByRole('button', {
+      name: L('emptyActions.tryWildcard').replace('{{term}}', '*ทดสอบ*'),
+    });
+    await user.click(tryIt);
+    expect(screen.getByRole('search').querySelector('input')!.value).toBe('*ทดสอบ*');
+  });
+
+  it('does not fall back for a term the user already wrote as a glob', async () => {
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=*ทดสอบ'] });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: '*ทดสอบ' }));
+    expect(banner()).toBeNull();
+    expect(useAppraisalSearchCounts.mock.calls.every(c => !c[3])).toBe(true);
+  });
+
+  it('keeps the plain empty state when no other field has rows', async () => {
+    counts = { all: 0, customerName: 0, appraisalNumber: 0, requestNumber: 0 };
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() => expect(useAppraisalSearchCounts.mock.calls.some(c => c[3])).toBe(true));
+    expect(banner()).toBeNull();
+    expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' });
+    expect(
+      screen.getByRole('button', {
+        name: L('emptyActions.tryWildcard').replace('{{term}}', '*ทดสอบ*'),
+      }),
+    ).toBeTruthy();
+  });
+
+  it('keeps the chip pick and the fallback rows when a filter changes', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    await user.click(chip('appraisalNumber'));
+    await pickGroupBy(user, L('columns.status'));
+    await user.click(within(screen.getByRole('complementary')).getByText(L('status.Pending')));
+    expect(banner()).toBeTruthy();
+    expect(chip('appraisalNumber')).toHaveAttribute('aria-pressed', 'true');
+    expect(lastListParams()).toMatchObject({ appraisalNumber: 'ทดสอบ', status: 'Pending' });
+    // the rail counts the same field as the table
+    expect(lastGroupCall()[1]).toMatchObject({ appraisalNumber: 'ทดสอบ' });
+  });
+
+  it('does not switch field when the other counts change after the pick was made', async () => {
+    const { rerender } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(chip('customerName')).toHaveAttribute('aria-pressed', 'true'));
+    counts = { all: 0, customerName: 5, appraisalNumber: 7, requestNumber: 0 };
+    rerender(<AppraisalListPage />);
+    expect(lastListParams()).toMatchObject({ customerName: 'ทดสอบ' });
+  });
+
+  it('a new search starts fresh: retyping an earlier term does not restore its Back', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    useAppraisalSearchCounts.mockImplementation((...args: unknown[]) =>
+      args[3] ? (args[0] === 'สมชาย' ? { ...counts, all: 1 } : counts) : {},
+    );
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.search === 'สมชาย' || p.customerName ? result([item], 1) : result([], 0),
+    );
+    await user.click(
+      screen.getByRole('button', {
+        name: L('fallback.back').replace('{{field}}', L('searchFieldOptions.all')),
+      }),
+    );
+    expect(banner()).toBeNull();
+    const input = screen.getByRole('search').querySelector('input')!;
+    await user.clear(input);
+    await user.type(input, 'สมชาย');
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: 'สมชาย' }));
+    await user.clear(input);
+    await user.type(input, 'ทดสอบ');
+    await waitFor(() => expect(banner()).toBeTruthy());
+  });
+
+  it('still offers the widen suggestion for john* but not for *john*', async () => {
+    counts = { all: 0, customerName: 0, appraisalNumber: 0, requestNumber: 0 };
+    const { unmount } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=john*'],
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', {
+          name: L('emptyActions.tryWildcard').replace('{{term}}', '*john*'),
+        }),
+      ).toBeTruthy(),
+    );
+    unmount();
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=*john*'] });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: '*john*' }));
+    expect(screen.queryByRole('button', { name: /\*john\*/ })).toBeNull();
+  });
+
+  it('ends the fallback by itself when a filter gives the selected field rows', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    useAppraisalSearchCounts.mockImplementation((...args: unknown[]) =>
+      args[3] ? ((args[2] as Record<string, string>).status ? { ...counts, all: 5 } : counts) : {},
+    );
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.search || p.customerName ? result([item], 5) : result([], 0),
+    );
+    await pickGroupBy(user, L('columns.status'));
+    await user.click(within(screen.getByRole('complementary')).getByText(L('status.Pending')));
+    await waitFor(() => expect(banner()).toBeNull());
+    expect(lastListParams()).toMatchObject({ search: 'ทดสอบ', status: 'Pending' });
+  });
+
+  it('drops a failed fallback query instead of replacing the page with an error', async () => {
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.customerName
+        ? { ...result([], 0), data: undefined, isError: true, error: new Error('boom') }
+        : result([], 0),
+    );
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() => expect(banner()).toBeNull());
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' }));
+    expect(screen.queryByText('boom')).toBeNull();
+    // never rendered, not just absent at the end (a commit of it remounts the page tree)
+    expect(dataErrorRenders).not.toHaveBeenCalled();
+  });
+
+  it('keeps the fallback banner when a later page of the fallback errors, and a retry recovers', async () => {
+    const refetch = vi.fn();
+    let failPage = true;
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.customerName && p.pageNumber === 1 && failPage
+        ? { ...result([], 0), data: undefined, isError: true, error: new Error('boom'), refetch }
+        : p.customerName || p.appraisalNumber
+          ? { ...result([item], 60), refetch }
+          : result([], 0),
+    );
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(banner()).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: /^2$/ }));
+    await waitFor(() => expect(dataErrorRenders).toHaveBeenCalled());
+    expect(banner()).toBeTruthy();
+    failPage = false;
+    await user.click(screen.getByRole('button', { name: /^1$/ }));
+    await waitFor(() => expect(screen.getByText('69105467')).toBeTruthy());
+    expect(banner()).toBeTruthy();
+  });
+
+  it('trusts the list, not a stale 0 count, for the selected field', async () => {
+    useAppraisalSearch.mockImplementation(() => result([item], 12));
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' }));
+    expect(banner()).toBeNull();
+    expect(screen.getByText('69105467')).toBeTruthy();
+  });
+
+  it('tries the fallback again after a filter change once a fallback query has failed', async () => {
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.customerName && !p.status
+        ? { ...result([], 0), data: undefined, isError: true, error: new Error('boom') }
+        : p.customerName
+          ? result([item], 12)
+          : result([], 0),
+    );
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' }));
+    expect(banner()).toBeNull();
+    await pickGroupBy(user, L('columns.status'));
+    await user.click(within(screen.getByRole('complementary')).getByText(L('status.Pending')));
+    await waitFor(() => expect(banner()).toBeTruthy());
+  });
+
+  it('sends *term* to All fields as typed but the bare term to a pinned field', async () => {
+    render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=*ทดสอบ*&searchField=customerName'],
+    });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ customerName: 'ทดสอบ' }));
+    expect(lastListParams().search).toBeUndefined();
+  });
+
+  it('treats a pinned-field term that is too short without its stars as too short: no list request with it', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?searchField=customerName'],
+    });
+    const input = screen.getByRole('search').querySelector('input')!;
+    await user.type(input, '*ab*');
+    await waitFor(() =>
+      expect(screen.getByText(/3/, { selector: '#appraisal-search-too-short' })).toBeTruthy(),
+    );
+    expect(useAppraisalSearch.mock.calls.every(c => !c[0].customerName && !c[0].search)).toBe(true);
+  });
+
+  it('does not offer the try *term* action in a pinned field', async () => {
+    counts = { all: 0, customerName: 0, appraisalNumber: 0, requestNumber: 0 };
+    useAppraisalSearch.mockImplementation(() => result([], 0));
+    render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ&searchField=customerName'],
+    });
+    await waitFor(() => expect(lastListParams()).toMatchObject({ customerName: 'ทดสอบ' }));
+    expect(
+      screen.queryByRole('button', {
+        name: L('emptyActions.tryWildcard').replace('{{term}}', '*ทดสอบ*'),
+      }),
+    ).toBeNull();
+  });
+
+  it('takes a term of only stars, in any scope, down the too-short path', async () => {
+    const { user } = render(<AppraisalListPage />);
+    const input = screen.getByRole('search').querySelector('input')!;
+    await user.type(input, '*ab*');
+    await waitFor(() =>
+      expect(screen.getByText(/3/, { selector: '#appraisal-search-too-short' })).toBeTruthy(),
+    );
+    expect(useAppraisalSearch.mock.calls.every(c => !c[0].search)).toBe(true);
+  });
+
+  it('drops a fallback that settles empty (a stale count picked it) to the plain empty state', async () => {
+    counts = { all: 0, customerName: 12, appraisalNumber: 0, requestNumber: 0 };
+    useAppraisalSearch.mockImplementation(() => result([], 0));
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() =>
+      expect(useAppraisalSearch.mock.calls.some(c => c[0].customerName === 'ทดสอบ')).toBe(true),
+    );
+    await waitFor(() => expect(lastListParams()).toMatchObject({ search: 'ทดสอบ' }));
+    expect(banner()).toBeNull();
+    expect(
+      screen.getByRole('button', {
+        name: L('emptyActions.tryWildcard').replace('{{term}}', '*ทดสอบ*'),
+      }),
+    ).toBeTruthy();
   });
 });

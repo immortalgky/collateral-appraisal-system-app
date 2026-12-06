@@ -53,6 +53,9 @@ import FilterChipBar from '../components/search/FilterChipBar';
 import { needsOwnRow } from '../components/search/chipOverflow';
 import SearchSuggest from '../components/search/SearchSuggest';
 import AppraisalEmptyState from '../components/search/AppraisalEmptyState';
+import SearchFallbackBanner from '../components/search/SearchFallbackBanner';
+import { FALLBACK_ORDER, fallbackCandidates } from '../components/search/searchFallback';
+import { useSearchFallback } from '../components/search/useSearchFallback';
 import SmartViewBar from '../components/search/SmartViewBar';
 import SavedSearchesDropdown from '../components/search/SavedSearchesDropdown';
 import AppraisalResultsTable from '../components/search/AppraisalResultsTable';
@@ -68,7 +71,13 @@ import {
   usePointerMode,
 } from '@/shared/hooks/usePointerMode';
 import { useAuthStore } from '@/features/auth/store';
-import { MIN_SEARCH_LENGTH } from '@shared/api/search';
+import {
+  MIN_SEARCH_LENGTH,
+  containsGlob,
+  isWrappedGlob,
+  pinnedTerm,
+  searchableLength,
+} from '@shared/api/search';
 import { useAppraisalTypeLabel, useProvinceName } from '@/shared/hooks/useCodeLabels';
 
 // `q` is accepted as an inbound alias for `search` so a link built by the global search bar works
@@ -118,11 +127,18 @@ const COLUMN_LAYOUT_VERSION = '06a25b16';
  * in RESULTS but not necessarily faster — do not sell them to the user as a speed-up.
  *
  * All three pinned filters are `LIKE '%' + @x + '%'`, i.e. substring. That differs from 'all',
- * which goes through the glob helper (prefix by default, leading `*` to widen) — hence the two
+ * which goes through the glob helper (prefix by default, `*term*` to widen) — hence the two
  * hint strings below.
  */
 const SEARCH_FIELDS = ['all', 'appraisalNumber', 'customerName', 'requestNumber'] as const;
 type SearchField = (typeof SEARCH_FIELDS)[number];
+// Compile-time: the fallback order lists exactly the search fields (fails to build if one drifts).
+const _sameFields: [Exclude<SearchField, (typeof FALLBACK_ORDER)[number]>] extends [never]
+  ? [Exclude<(typeof FALLBACK_ORDER)[number], SearchField>] extends [never]
+    ? true
+    : never
+  : never = true;
+void _sameFields;
 
 const SEARCH_FIELD_ICONS: Record<SearchField, string> = {
   all: 'magnifying-glass',
@@ -386,19 +402,41 @@ function AppraisalListPage() {
   // number shares its first two digits, so a shorter term is not a search — and a request would
   // come back as an ordinary empty page, indistinguishable from "no such appraisal". The hint
   // below the box says so instead.
-  const isSearchTooShort =
-    searchTerm.trim().length > 0 && searchTerm.trim().length < MIN_SEARCH_LENGTH;
+  // Measured without stars and spaces in every scope: `*a*` is not a search.
+  const termLength = searchableLength(searchTerm);
+  const isSearchTooShort = searchTerm.trim().length > 0 && termLength < MIN_SEARCH_LENGTH;
   useEffect(() => {
-    const term = searchTerm.trim();
-    const next = term.length >= MIN_SEARCH_LENGTH ? searchTerm : '';
+    const next = termLength >= MIN_SEARCH_LENGTH ? searchTerm : '';
     const timer = setTimeout(() => setDebouncedSearch(next), 300);
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, termLength]);
 
   // Reset page on search/filter/sort change
   useEffect(() => {
     setPageNumber(0);
   }, [debouncedSearch, searchField, filters, sortBy, sortDir]);
+
+  /**
+   * Filters minus the ones that hold nothing.
+   *
+   * A chip whose values were all unticked stays on screen (so its panel does not close under the
+   * cursor) by keeping its key with an empty value — which has no business travelling to the API
+   * as `?status=`.
+   */
+  const activeFilters = useMemo(
+    () => Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '')),
+    [filters],
+  );
+
+  /**
+   * #598: when the selected field finds nothing, the table shows another field's rows for the same
+   * term. The decision lives in `useSearchFallback`; `searchField` itself never changes.
+   */
+  const fallback = useSearchFallback({
+    searchField,
+    term: debouncedSearch,
+    filters: activeFilters,
+  });
 
   // Sync all state to URL
   useEffect(() => {
@@ -407,7 +445,8 @@ function AppraisalListPage() {
     // Only when it is doing something: 'all' is the default, and writing it would put a parameter
     // in every shared link that means "no change".
     if (searchField !== 'all') params.searchField = searchField;
-    if (pageNumber > 0) params.page = String(pageNumber);
+    // Not while a fallback shows: its field is not in the URL, so the page would mislead on reload.
+    if (pageNumber > 0 && !fallback.field) params.page = String(pageNumber);
     if (pageSize !== 25) params.pageSize = String(pageSize);
     if (sortBy) params.sortBy = sortBy;
     if (sortBy && sortDir !== 'desc') params.sortDir = sortDir;
@@ -424,6 +463,7 @@ function AppraisalListPage() {
     debouncedSearch,
     searchField,
     pageNumber,
+    fallback.field,
     pageSize,
     sortBy,
     sortDir,
@@ -431,32 +471,40 @@ function AppraisalListPage() {
     activeViewKey,
     setSearchParams,
   ]);
+  const otherFields = useMemo(() => SEARCH_FIELDS.filter(f => f !== searchField), [searchField]);
+  // The same term searchParam sends (the hook strips stars and spaces for pinned fields), so each
+  // count matches the table the user lands on after picking that field. For the suggest panel.
+  const otherCounts = useAppraisalSearchCounts(
+    debouncedSearch,
+    otherFields,
+    activeFilters,
+    suggestOpen && Boolean(debouncedSearch),
+  );
+  /** The field the list query (and so the group rail) searches in. */
+  const queryField = fallback.field ?? searchField;
 
   // Data hooks
   // The term goes to exactly one parameter — either the broad `search` or the pinned column — so
   // the backend never sees both and cannot AND them together.
+  const [pagedField, setPagedField] = useState<SearchField>(init.searchField);
+  // pageNumber belongs to the field it was set for: a different table field starts at page 0, with
+  // no request at the old page in between.
+  const queryPage = pagedField === queryField ? pageNumber : 0;
+  useEffect(() => {
+    if (pagedField === queryField) return;
+    setPagedField(queryField);
+    setPageNumber(0);
+  }, [pagedField, queryField]);
   const searchParam = useMemo(() => {
     const term = debouncedSearch || undefined;
     if (!term) return {};
-    return searchField === 'all' ? { search: term } : { [searchField]: term };
-  }, [debouncedSearch, searchField]);
-
-  /**
-   * Filters minus the ones that hold nothing.
-   *
-   * A chip whose values were all unticked stays on screen (so its panel does not close under the
-   * cursor) by keeping its key with an empty value — which has no business travelling to the API
-   * as `?status=`.
-   */
-  const activeFilters = useMemo(
-    () => Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '')),
-    [filters],
-  );
+    return queryField === 'all' ? { search: term } : { [queryField]: pinnedTerm(term) };
+  }, [debouncedSearch, queryField]);
 
   const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
     useAppraisalSearch({
       ...searchParam,
-      pageNumber,
+      pageNumber: queryPage,
       pageSize,
       // Unsorted sends neither: the API orders by CreatedAt DESC when SortBy is missing.
       sortBy: sortBy || undefined,
@@ -464,8 +512,49 @@ function AppraisalListPage() {
       ...activeFilters,
     });
 
+  // A fallback whose own query failed, or settled empty (a stale count picked it), counts as no
+  // fallback from this very render (no frame of "showing results" over an empty table); the effect
+  // below records it.
+  const fallbackEmpty =
+    Boolean(data) && !isPlaceholderData && !isFetching && !isError && data?.result.count === 0;
+  // Once the fallback has shown rows, a later error (page 2, a sort) is a table error to retry, not
+  // a reason to drop the fallback. Before that, an error is the pick failing: drop it, no flash.
+  const shownFallbackKey = useRef<string | null>(null);
+  const fallbackKey = fallback.field ? `${fallback.field}|${debouncedSearch}` : null;
+  const fallbackConfirmed = fallbackKey !== null && shownFallbackKey.current === fallbackKey;
+  useEffect(() => {
+    if (!fallbackKey) shownFallbackKey.current = null;
+    else if (data && !isPlaceholderData && !isFetching && !isError && data.result.count > 0)
+      shownFallbackKey.current = fallbackKey;
+  }, [fallbackKey, data, isPlaceholderData, isFetching, isError]);
+  const fallbackField: SearchField | null =
+    fallback.field && (!isError || fallbackConfirmed) && !fallbackEmpty ? fallback.field : null;
+  /** The field the table, the empty state and the export read as searched. */
+  const tableField = fallbackField ?? searchField;
+
+  // A failed fallback query is not the user's search: drop back to the selected field's own empty
+  // state rather than replacing the page with an error for a query they never chose.
+  useEffect(() => {
+    if (fallback.field) {
+      if ((isError && !fallbackConfirmed) || fallbackEmpty) fallback.fail();
+    } else if (data && !isPlaceholderData && !isFetching && !isError) {
+      // Only a settled answer for the selected field itself decides the fallback.
+      fallback.settle(data.result.count);
+    }
+  }, [
+    fallback.field,
+    fallbackEmpty,
+    fallbackConfirmed,
+    data,
+    isPlaceholderData,
+    isFetching,
+    isError,
+    fallback.fail,
+    fallback.settle,
+  ]);
+
   // Loading feedback: true only while a request is in flight (not during typing/debounce)
-  const isSearchPending = isFetching;
+  const isSearchPending = isFetching || fallback.deciding;
 
   // The table skeleton shows immediately on the first load — there is nothing else to put on
   // screen — but on a refetch it waits until the request has actually been slow. Typical
@@ -473,7 +562,19 @@ function AppraisalListPage() {
   // that reads as the screen glitching rather than as feedback. `keepPreviousData` holds the
   // previous page in the meantime, and the search box keeps its own spinner throughout.
   const isSlowRefetch = useDelayedFlag(isFetching && !isLoading, 250);
-  const showSkeleton = isLoading || isSlowRefetch;
+  // keepPreviousData holds the last result while a new one loads. When that result belongs to
+  // another field than the one now queried (into or out of a fallback, or a term change under a new
+  // scope) it would read as this search's rows or as "not found" under the banner: show the
+  // skeleton instead. Plain paging and sorting keep the 250ms rule.
+  const [dataField, setDataField] = useState<SearchField | null>(null);
+  useEffect(() => {
+    if (data && !isPlaceholderData) setDataField(queryField);
+  }, [data, isPlaceholderData, queryField]);
+  const showSkeleton =
+    isLoading ||
+    isSlowRefetch ||
+    fallback.deciding ||
+    (isPlaceholderData && dataField !== queryField);
 
   const { data: smartViews = [] } = useSmartViews();
   const { data: savedSearches = [] } = useSavedSearches('appraisal');
@@ -649,7 +750,7 @@ function AppraisalListPage() {
   // ── Search suggestions ──────────────────────────────────────────────────────
   const addRecent = (term: string) => {
     const v = term.trim();
-    if (v.length < MIN_SEARCH_LENGTH || !recentKey) return;
+    if (searchableLength(v) < MIN_SEARCH_LENGTH || !recentKey) return;
     const next = [v, ...recentSearches.filter(r => r !== v)].slice(0, RECENT_MAX);
     setRecentSearches(next);
     try {
@@ -668,21 +769,20 @@ function AppraisalListPage() {
     !isPlaceholderData &&
     !isFetching;
 
-  const otherFields = useMemo(() => SEARCH_FIELDS.filter(f => f !== searchField), [searchField]);
-  // Untrimmed, as searchParam sends it — otherwise a trailing space makes the count disagree with
-  // the table the user lands on after picking that field.
-  const otherCounts = useAppraisalSearchCounts(
-    debouncedSearch,
-    otherFields,
-    activeFilters,
-    suggestOpen && Boolean(debouncedSearch),
-  );
   // Other fields' counts answer the debounced term; while the box is ahead of it they describe a
   // different search, so they read as loading. (Not memoised: otherCounts is new every render.)
   const fieldCounts = {
     ...(debouncedSearch.trim() === searchTerm.trim() ? otherCounts : {}),
-    // null on error (renders "—"), not the 0 an errored query leaves in totalCount.
-    [searchField]: isError ? null : isSuggestSettled ? totalCount : undefined,
+    // null on error (renders "—"), not the 0 an errored query leaves in totalCount. While the
+    // table shows a fallback field, totalCount is that field's, and the selected one is known to
+    // have none.
+    [searchField]: fallbackField
+      ? 0
+      : isError && !fallback.field
+        ? null
+        : isSuggestSettled
+          ? totalCount
+          : undefined,
   };
 
   // Also on settling: the spinner row gives way to result rows, so an index would point elsewhere.
@@ -912,7 +1012,8 @@ function AppraisalListPage() {
     }
   };
 
-  if (isError) {
+  // The raw state, not the derived field: a failed fallback is already null there for a frame.
+  if (isError && !fallback.field) {
     return (
       <DataErrorState
         title={t('common:status.failedToLoad')}
@@ -1140,9 +1241,9 @@ function AppraisalListPage() {
                 <SearchSuggest
                   term={searchTerm}
                   isSettled={isSuggestSettled}
-                  failed={isError}
+                  failed={isError && !fallback.field}
                   minLength={MIN_SEARCH_LENGTH}
-                  items={isSuggestSettled ? items.slice(0, 5) : []}
+                  items={isSuggestSettled && !fallbackField ? items.slice(0, 5) : []}
                   fieldOptions={searchFieldOptions}
                   field={searchField}
                   counts={fieldCounts}
@@ -1314,6 +1415,34 @@ function AppraisalListPage() {
         )}
       </div>
 
+      {/* Always mounted: a live region that arrives with its text is not announced. */}
+      <div role="status" className="sr-only">
+        {fallbackField &&
+          t('list.fallback.announce', {
+            from: t(`list.searchFieldOptions.${searchField}`),
+            shown: t(`list.searchFieldOptions.${fallbackField}`),
+          })}
+      </div>
+      {fallbackField && (
+        <SearchFallbackBanner
+          fromLabel={t(`list.searchFieldOptions.${searchField}`)}
+          shown={fallbackField}
+          options={fallbackCandidates(searchField).flatMap(f => {
+            const count = fallback.lastCounts[f];
+            // The shown field's chip stays (without a number) while its count refetches.
+            return count || f === fallbackField
+              ? [{ field: f, label: t(`list.searchFieldOptions.${f}`), count: count || undefined }]
+              : [];
+          })}
+          onShow={f => {
+            fallback.choose(f as SearchField);
+          }}
+          onBack={() => {
+            fallback.back();
+          }}
+        />
+      )}
+
       {/* Results Table */}
       {/* min-w-0: a flex child defaults to min-width:auto, so without it this card refuses to
           shrink below the table's own width. With user-set column widths the table is ~2,200px
@@ -1344,78 +1473,88 @@ function AppraisalListPage() {
           />
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <AppraisalResultsTable
-            columns={orderedVisibleColumns}
-            layout={{
-              visibleColumns,
-              widths,
-              setWidth,
-              getAutoFitWidth,
-              showRowNumber,
-              tableRef,
-            }}
-            items={items}
-            isLoading={showSkeleton}
-            sortBy={shownSort.by}
-            sortDir={shownSort.dir}
-            onSort={handleSort}
-            onRowClick={handleRowClick}
-            pageNumber={servedPageNumber}
-            pageSize={servedPageSize}
-            isStale={isFetching && !showSkeleton}
-            density={density}
-            pinnedColumn={columnConfig.pinnedColumn}
-            searchTerm={debouncedSearch}
-            searchField={searchField}
-            emptyState={
-              <AppraisalEmptyState
-                isFiltered={Boolean(debouncedSearch) || Object.keys(activeFilters).length > 0}
-                actions={[
-                  ...(debouncedSearch && searchField !== 'all'
-                    ? [
-                        {
-                          key: 'searchAll',
-                          label: t('list.emptyActions.searchAll'),
-                          onClick: () => setSearchField('all'),
-                        },
-                      ]
-                    : []),
-                  ...(activeViewKey
-                    ? [
-                        {
-                          key: 'exitView',
-                          label: t('list.emptyActions.exitView'),
-                          onClick: handleClearFilters,
-                        },
-                      ]
-                    : Object.keys(activeFilters).length > 0
+          {isError && fallbackConfirmed ? (
+            <DataErrorState
+              title={t('common:status.failedToLoad')}
+              message={(error as Error)?.message}
+              onRetry={refetch}
+            />
+          ) : (
+            <AppraisalResultsTable
+              columns={orderedVisibleColumns}
+              layout={{
+                visibleColumns,
+                widths,
+                setWidth,
+                getAutoFitWidth,
+                showRowNumber,
+                tableRef,
+              }}
+              items={items}
+              isLoading={showSkeleton}
+              sortBy={shownSort.by}
+              sortDir={shownSort.dir}
+              onSort={handleSort}
+              onRowClick={handleRowClick}
+              pageNumber={servedPageNumber}
+              pageSize={servedPageSize}
+              isStale={isFetching && !showSkeleton}
+              density={density}
+              pinnedColumn={columnConfig.pinnedColumn}
+              searchTerm={debouncedSearch}
+              searchField={tableField}
+              emptyState={
+                <AppraisalEmptyState
+                  searchField={searchField}
+                  isFiltered={Boolean(debouncedSearch) || Object.keys(activeFilters).length > 0}
+                  actions={[
+                    ...(debouncedSearch &&
+                    searchField !== 'all' &&
+                    tableField !== 'all' &&
+                    !(fallback.counting && fallback.counts.all === 0)
                       ? [
                           {
-                            key: 'clearFilters',
-                            label: t('list.emptyActions.clearFilters'),
-                            onClick: handleClearFilters,
+                            key: 'searchAll',
+                            label: t('list.emptyActions.searchAll'),
+                            onClick: () => setSearchField('all'),
                           },
                         ]
                       : []),
-                  ...(debouncedSearch &&
-                  searchField === 'all' &&
-                  !debouncedSearch.trim().startsWith('*')
-                    ? [
-                        {
-                          key: 'wildcard',
-                          label: t('list.emptyActions.tryWildcard', {
-                            term: `*${debouncedSearch.trim()}`,
-                          }),
-                          onClick: () => setSearchTerm(`*${debouncedSearch.trim()}`),
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-            }
-          />
+                    ...(activeViewKey
+                      ? [
+                          {
+                            key: 'exitView',
+                            label: t('list.emptyActions.exitView'),
+                            onClick: handleClearFilters,
+                          },
+                        ]
+                      : Object.keys(activeFilters).length > 0
+                        ? [
+                            {
+                              key: 'clearFilters',
+                              label: t('list.emptyActions.clearFilters'),
+                              onClick: handleClearFilters,
+                            },
+                          ]
+                        : []),
+                    ...(debouncedSearch && searchField === 'all' && !isWrappedGlob(debouncedSearch)
+                      ? [
+                          {
+                            key: 'wildcard',
+                            label: t('list.emptyActions.tryWildcard', {
+                              term: containsGlob(debouncedSearch),
+                            }),
+                            onClick: () => setSearchTerm(containsGlob(debouncedSearch)),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              }
+            />
+          )}
           <Pagination
-            currentPage={pageNumber}
+            currentPage={queryPage}
             totalPages={totalPages}
             totalCount={totalCount}
             pageSize={pageSize}

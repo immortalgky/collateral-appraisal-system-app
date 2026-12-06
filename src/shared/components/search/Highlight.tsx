@@ -1,4 +1,4 @@
-import { MIN_SEARCH_LENGTH } from '@shared/api/search';
+import { MIN_SEARCH_LENGTH, searchableLength } from '@shared/api/search';
 
 /** Thai and full-width digits as 0-9, one code unit each, so offsets are unchanged. */
 const asciiDigits = (s: string) =>
@@ -8,8 +8,8 @@ const asciiDigits = (s: string) =>
 
 /**
  * The matched part of the term in bold-tinted text. `*` is the search wildcard, so the longest run
- * between wildcards is what gets marked. Below MIN_SEARCH_LENGTH (counted like the server, `*`
- * included) the term is not searched at all, so nothing is marked.
+ * between wildcards is what gets marked. Below MIN_SEARCH_LENGTH (counted without the `*` and
+ * spaces around it) the term is not searched at all, so nothing is marked.
  *
  * `appraisalNumber` reads a term that is all digits ('๖๙๑๐๕') as 0-9, as the all-fields search
  * does for that field only (AppraisalSearchPredicate.NumberPattern); a term with anything else in
@@ -28,7 +28,7 @@ const Highlight = ({
 }) => {
   if (!text) return <>—</>;
   const trimmed = (term ?? '').trim();
-  if (trimmed.length < MIN_SEARCH_LENGTH) return <>{text}</>;
+  if (searchableLength(trimmed) < MIN_SEARCH_LENGTH) return <>{text}</>;
   const longest = trimmed
     .split('*')
     .reduce((a, b) => (b.length > a.length ? b : a))

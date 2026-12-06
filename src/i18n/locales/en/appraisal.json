@@ -154,7 +154,7 @@
       "PreAppraisal": "Pre-Appraisal"
     },
     "searchTooShort": "Type at least {{count}} characters to search",
-    "searchPrefixHint": "Matches from the start of a value. Prefix with * to match anywhere.",
+    "searchPrefixHint": "Matches from the start of a value. Wrap with * (*term*) to match anywhere.",
     "searchSubstringHint": "Matches anywhere in the value.",
     "exportTruncatedTitle": "The export will be cut short",
     "exportTruncatedWarning": "This search matches {{total}} appraisals, but an export contains at most {{max}} rows. The file will be cut short. Continue?",
@@ -211,7 +211,8 @@
     "searchTips": {
       "title": "Not finding it? Try this",
       "prefix": "Search matches from the start of a value — 691 finds 69105467, 05467 does not",
-      "wildcard": "Prefix with * to match anywhere, e.g. *john",
+      "wildcard": "Wrap with * to match anywhere, e.g. *john*",
+      "suffix": "Start with * only to match the end of a value, e.g. *john",
       "scoped": "Pick a single field in the selector left of the box to match anywhere in that field",
       "minLength": "Type at least {{count}} characters before the search runs",
       "coverageTitle": "What “all fields” looks at",
@@ -249,6 +250,12 @@
       "submit": "search",
       "close": "close",
       "shortcut": "Press / to search · j / k to move · Enter to open"
+    },
+    "fallback": {
+      "notFound": "Not found in {{field}}",
+      "showing": "Showing results from",
+      "back": "Back to {{field}}",
+      "announce": "Not found in {{from}}. Showing results from {{shown}}"
     },
     "emptyActions": {
       "searchAll": "Search all fields",
@@ -1037,10 +1044,18 @@
     "approvalTier": {
       "label": "Approval tier",
       "hint": "{{label}} {{value}} THB → criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "valueLabels": { "appraisalValue": "Appraisal value", "facilityLimit": "Facility limit", "other": "Value" },
+      "valueLabels": {
+        "appraisalValue": "Appraisal value",
+        "facilityLimit": "Facility limit",
+        "other": "Value"
+      },
       "commentReserved": "A tier above the criterion reserves room for the tier reason: the comment may be at most {{max}} characters. Please shorten it.",
       "hintNoValue": "Criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "bands": { "1": "Value under 10 million", "2": "10 – 30 million", "3": "Over 30 million · waits for a meeting" },
+      "bands": {
+        "1": "Value under 10 million",
+        "2": "10 – 30 million",
+        "3": "Over 30 million · waits for a meeting"
+      },
       "pills": {
         "below": "Below criterion",
         "criterion": "Per criterion",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Badge from '@/shared/components/Badge';
 import Icon from '@/shared/components/Icon';
 import { KEYBOARD_RING_PLAIN, NO_OUTLINE, usePointerMode } from '@/shared/hooks/usePointerMode';
+import { searchableLength } from '@shared/api/search';
 import type { AppraisalDto } from '../../api/appraisalSearch';
 import SearchTips from './SearchTips';
 
@@ -117,14 +118,19 @@ function SearchSuggest({
           )}
         <div className="p-3.5">
           <p className="text-sm font-medium text-(--palette-ink)">{t('list.searchTips.title')}</p>
-          <SearchTips minLength={minLength} showCoverage className="mt-2" />
+          <SearchTips
+            minLength={minLength}
+            showCoverage
+            allFields={field === 'all'}
+            className="mt-2"
+          />
           <p className="mt-3 border-t border-(--palette-line-soft) pt-2.5 text-[11px] text-(--palette-gray-400)">
             {t('list.suggest.shortcut')}
           </p>
         </div>
       </>
     );
-  } else if (trimmed.length < minLength) {
+  } else if (searchableLength(term) < minLength) {
     content = (
       <p className="p-3.5 text-xs text-amber-600 dark:text-amber-400">
         {t('list.searchTooShort', { count: minLength })}
@@ -172,7 +178,7 @@ function SearchSuggest({
           ),
         )}
         {section(
-          t('list.suggest.searchIn', { term: trimmed }),
+          t('list.suggest.searchIn', { term: term.trim() }),
           fieldOptions.map(f => {
             const i = ++index;
             const count = counts[f.value];
