@@ -1,10 +1,7 @@
 import type { ListSection } from '@/features/request/components/documentCard/DocumentListView';
 import type { UploadedDocument } from '@/features/request/types/document';
 import { groupByType, kpis } from '@/features/request/utils/documentList';
-import type {
-  AppraisalAppendixDto,
-  GetAppraisalAppendicesResponse,
-} from '../types/documentChecklist';
+import type { GetAppraisalAppendicesResponse } from '../types/documentChecklist';
 import type {
   DocumentItemDto,
   GetRequestDocumentsByRequestIdResponse,
@@ -105,64 +102,6 @@ export const valuationSection = (
           fileSizeBytes: file.fileSizeBytes,
         }));
   }),
-});
-
-/**
- * The appendices as one section, a row per appendix type: its files in book order, or an empty row
- * for a type with none. The row's type is the appendix type code (unique per appraisal).
- */
-export const appendixSection = (
-  appendices: readonly AppraisalAppendixDto[],
-  typeName: (appendix: AppraisalAppendixDto) => string,
-  label: string,
-): ListSection => ({
-  key: 'appendix',
-  kind: 'request',
-  index: -1,
-  label,
-  documents: [...appendices]
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .flatMap<UploadedDocument>(appendix => {
-      const base = {
-        documentType: appendix.appendixTypeCode,
-        displayName: typeName(appendix),
-        prefix: null,
-        filePath: null,
-        notes: null,
-        createdWorkstation: null,
-        isRequired: false,
-      };
-      return appendix.documents.length === 0
-        ? [
-            {
-              ...base,
-              id: `slot-${appendix.id}`,
-              fileName: null,
-              uploadedAt: '',
-              uploadedBy: null,
-              uploadedByName: null,
-            },
-          ]
-        : [...appendix.documents]
-            .sort((a, b) => a.displaySequence - b.displaySequence)
-            .map(doc => {
-              const extra = doc as {
-                uploadedAt?: string | null;
-                uploadedBy?: string | null;
-                uploadedByName?: string | null;
-              };
-              return {
-                ...base,
-                id: doc.id,
-                documentId: doc.documentId,
-                fileName: doc.fileName,
-                uploadedAt: extra.uploadedAt ?? '',
-                uploadedBy: extra.uploadedBy ?? null,
-                uploadedByName: extra.uploadedByName ?? null,
-                fileSizeBytes: doc.fileSizeBytes,
-              };
-            });
-    }),
 });
 
 /** Required request document types that still have no file (the "ขาด N" on the tab). */
