@@ -738,6 +738,24 @@ describe('CustomSectionPane: a draft from the system’s text', () => {
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
+  it('a full book (TOO_MANY_SECTIONS) is not remembered as a refused body: Save stays open to retry', async () => {
+    api.post.mockRejectedValueOnce(
+      Object.assign(new Error('409'), {
+        response: { status: 409 },
+        apiError: { errorCode: 'TOO_MANY_SECTIONS' },
+      }),
+    );
+    const { user } = render(<DraftHarness />);
+    focusEditor();
+    paste('New ');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('NEW1'));
+  });
+
   it('the first save POSTs the replacement with what is in the editor, then tells the page', async () => {
     const { user } = render(<DraftHarness />);
     focusEditor();

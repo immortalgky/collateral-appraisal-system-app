@@ -247,13 +247,20 @@ const CustomSectionPane = ({
     orientation: draft.orientation,
   };
   // What the API refused last: the same body is not sent again until something in it changes.
-  // Only a refusal that repeats (400 / 409): a network or server error leaves Save open to retry.
+  // Only a refusal that repeats (400 / 409, not the count cap): a network or server error leaves Save open to retry.
   const bodyKey = JSON.stringify(body);
   const [refused, setRefused] = useState<string | null>(null);
   const save = () => {
     const onError = (error: unknown) => {
-      const status = (error as { response?: { status?: number } } | null)?.response?.status;
-      if (status === 400 || status === 409) setRefused(bodyKey);
+      const e = error as {
+        response?: { status?: number };
+        apiError?: { errorCode?: string | null };
+      } | null;
+      const status = e?.response?.status;
+      // TOO_MANY_SECTIONS is about the book's count, not this body: it can pass after a delete
+      if ((status === 400 || status === 409) && e?.apiError?.errorCode !== 'TOO_MANY_SECTIONS') {
+        setRefused(bodyKey);
+      }
     };
     if (section) {
       update.mutate(

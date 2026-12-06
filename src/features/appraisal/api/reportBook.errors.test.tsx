@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import toast, { Toaster } from 'react-hot-toast';
 import { act, render, screen, waitFor } from '@/test/test-utils';
-import { useUpdateReportSection } from './reportBook';
+import { useCreateReportSection, useUpdateReportSection } from './reportBook';
 
 const http = vi.hoisted(() => ({ post: vi.fn(), put: vi.fn() }));
 vi.mock('@shared/api/axiosInstance', () => ({ default: { post: http.post, put: http.put } }));
@@ -36,6 +36,32 @@ beforeEach(() => {
 });
 
 describe('a failing section write', () => {
+  it("says why in the user's language when the book is full (TOO_MANY_SECTIONS)", async () => {
+    http.post.mockRejectedValue(
+      Object.assign(new Error('409'), {
+        response: { status: 409 },
+        apiError: { errorCode: 'TOO_MANY_SECTIONS', detail: 'raw server text' },
+      }),
+    );
+    const Adder = () => {
+      const create = useCreateReportSection();
+      return <button onClick={() => create.mutate({ ...BODY, sortOrder: 0 } as never)}>add</button>;
+    };
+    const { user } = render(
+      <>
+        <Toaster />
+        <Adder />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    expect(
+      await screen.findByText(
+        'A book can hold at most 50 custom sections. Delete one before adding another.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('raw server text')).toBeNull();
+  });
+
   it('shows one toast for the same error however many times it fails', async () => {
     http.put.mockRejectedValue(rejected('Invalid report section content: colwidth is invalid.'));
     render(

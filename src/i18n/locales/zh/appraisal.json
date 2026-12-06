@@ -4224,6 +4224,7 @@
       "partHidden": "此部分已隐藏。请先显示，再自行编写。",
       "appraisalClosed": "评估已关闭，无法再修改报告册。",
       "duplicateReplacement": "此部分已有自编版本。",
+      "tooManySections": "一本报告册最多可包含 50 个自编章节。请先删除不用的章节，再添加新的。",
       "addedNotMoved": "章节已添加，但未能移动到所选位置。请在目录中检查其位置。"
     },
     "pending": {

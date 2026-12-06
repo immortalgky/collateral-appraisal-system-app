@@ -4224,6 +4224,7 @@
       "partHidden": "This part is hidden. Show it before you write your own version.",
       "appraisalClosed": "The appraisal is closed: the book can no longer be changed.",
       "duplicateReplacement": "This part already has your own version.",
+      "tooManySections": "A book can hold at most 50 custom sections. Delete one before adding another.",
       "addedNotMoved": "The section was added, but it could not be moved to the spot you chose. Check its position in the outline."
     },
     "pending": {

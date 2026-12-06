@@ -277,6 +277,7 @@ export const useSectionErrorToast = () => {
       PART_HIDDEN: t('reportBook.errors.partHidden'),
       APPRAISAL_CLOSED: t('reportBook.errors.appraisalClosed'),
       DUPLICATE_REPLACEMENT: t('reportBook.errors.duplicateReplacement'),
+      TOO_MANY_SECTIONS: t('reportBook.errors.tooManySections'),
     };
     const message =
       (code && known[code]) || fallback || errorText(error, t('reportBook.saveFailed'));
