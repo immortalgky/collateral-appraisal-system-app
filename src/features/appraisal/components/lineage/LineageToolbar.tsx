@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/shared/components/Button';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
+import type { TimelineDate } from './lineageModel';
 import type { LineageMode } from './useLineageView';
 
 /** Above this many nodes, turning the full tree on asks first: the layout of every node takes a while. */
@@ -13,28 +14,37 @@ const TAB_OFF =
   'h-8 rounded-full px-4 text-sm font-medium text-(--palette-ink) hover:bg-(--palette-surface-2)';
 
 const MODES: LineageMode[] = ['path', 'timeline'];
+const TIMELINE_DATES: TimelineDate[] = ['appraisal', 'approval'];
 
 interface LineageToolbarProps {
   mode: LineageMode;
+  timelineDate: TimelineDate;
   fullTree: boolean;
   /** Nodes in the whole lineage, for the full-tree confirmation. */
   nodeCount: number;
   onModeChange: (mode: LineageMode) => void;
+  onTimelineDateChange: (by: TimelineDate) => void;
   onFullTreeChange: (on: boolean) => void;
   onReset: () => void;
 }
 
-/** View controls of the lineage canvas: path focus / timeline, full tree, reset view. */
+/**
+ * View controls of the lineage canvas: path focus / timeline, and in the timeline which date it orders by (an
+ * appraisal is often approved weeks after it was appraised, so the two orders can differ), full tree, reset view.
+ */
 function LineageToolbar({
   mode,
+  timelineDate,
   fullTree,
   nodeCount,
   onModeChange,
+  onTimelineDateChange,
   onFullTreeChange,
   onReset,
 }: LineageToolbarProps) {
   const { t } = useTranslation('appraisal');
   const [confirming, setConfirming] = useState(false);
+  const sortById = useId();
 
   const toggleFullTree = () => {
     if (!fullTree && nodeCount > FULL_TREE_ASK_ABOVE) setConfirming(true);
@@ -61,6 +71,32 @@ function LineageToolbar({
           </button>
         ))}
       </div>
+
+      {mode === 'timeline' && (
+        <div className="flex items-center gap-2">
+          <span id={sortById} className="text-xs text-(--palette-ink-2)">
+            {t('activityTracking.lineage.toolbar.sortBy')}
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby={sortById}
+            className="inline-flex rounded-full bg-(--palette-surface-3) p-1"
+          >
+            {TIMELINE_DATES.map(by => (
+              <button
+                key={by}
+                type="button"
+                role="radio"
+                aria-checked={timelineDate === by}
+                onClick={() => onTimelineDateChange(by)}
+                className={`cursor-pointer ${timelineDate === by ? TAB_ON : TAB_OFF}`}
+              >
+                {t(`activityTracking.lineage.toolbar.${by}Date`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <Button
         variant={fullTree ? 'primary' : 'outline'}

@@ -17,8 +17,10 @@ export interface LineagePosition {
 
 /** One month column of the timeline: the band its axis label and left separator are drawn over. */
 export interface TimelineColumn {
-  /** `YYYY-MM`, or empty when no shown node has a date. */
+  /** `YYYY-MM`, or empty when no shown node has a date or for the `noDate` column. */
   month: string;
+  /** By approval date only: the last column, holding the appraisals not approved (in progress or cancelled). */
+  noDate: boolean;
   /** Left edge of the band, halfway into the gap before the column. */
   x: number;
   /** Width of the band, the column plus the gap around it. */

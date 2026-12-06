@@ -39,6 +39,19 @@ export function dateOf(node: AppraisalLineageNode): string | null {
   return node.appraisalDate ?? node.createdAt ?? null;
 }
 
+/** Which date the timeline orders by. The star, the search and the path view always use `dateOf`. */
+export type TimelineDate = 'appraisal' | 'approval';
+
+/**
+ * The date a node is placed by on the timeline. By approval: when the committee approved it; null while it is
+ * still in progress or was cancelled. The Legacy Book has no approval date but was approved in the old system, so it
+ * keeps its valuation date rather than joining the appraisals not approved.
+ */
+export function timelineDateOf(node: AppraisalLineageNode, by: TimelineDate): string | null {
+  if (by === 'appraisal' || node.isLegacyBook) return dateOf(node);
+  return node.completedAt ?? null;
+}
+
 // Newest first by `dateOf`, like the star, the timeline and the search, so the siblings a folded node keeps are
 // the latest ones by the same date. Undated counts as oldest; ties broken by number so the order is stable.
 function newestFirst(a: AppraisalLineageNode, b: AppraisalLineageNode): number {

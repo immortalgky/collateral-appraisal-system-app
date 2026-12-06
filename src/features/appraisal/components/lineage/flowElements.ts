@@ -1,6 +1,6 @@
 import type { Edge, Node } from '@xyflow/react';
 import type { LineageLayout, LineagePosition } from './layoutTree';
-import type { LineageLabels, LineageModel } from './lineageModel';
+import type { LineageLabels, LineageModel, TimelineDate } from './lineageModel';
 import { edgeStyle } from './lineageStyles';
 import type { LineageCardItem, LineageChipItem, LineageEdge, VisibleLineage } from './visibleNodes';
 
@@ -8,8 +8,8 @@ export type LineageCardData = {
   item: LineageCardItem;
   onPick: (key: string) => void;
   labels: LineageLabels;
-  /** Timeline view: the card shows the date its column is chosen by. */
-  showDate: boolean;
+  /** Timeline view: the card shows the date its column is chosen by. Null in the path view: no date. */
+  timelineDate: TimelineDate | null;
 };
 export type LineageCardNode = Node<LineageCardData, 'lineageCard'>;
 
@@ -46,11 +46,11 @@ export function toFlowNodes(
   layout: LineageLayout,
   model: LineageModel,
   handlers: FlowHandlers,
-  showDate: boolean,
+  timelineDate: TimelineDate | null,
 ): LineageFlowNode[] {
   const separators = layout.columns.map(
     (column, i): MonthSeparatorFlowNode => ({
-      id: `month:${column.month}`,
+      id: column.noDate ? 'month:none' : `month:${column.month}`,
       type: 'monthSeparator',
       position: { x: column.x, y: 0 },
       width: column.width,
@@ -78,7 +78,7 @@ export function toFlowNodes(
       ? {
           ...base,
           type: 'lineageCard',
-          data: { item, onPick: handlers.onPick, labels: handlers.labels, showDate },
+          data: { item, onPick: handlers.onPick, labels: handlers.labels, timelineDate },
         }
       : {
           ...base,

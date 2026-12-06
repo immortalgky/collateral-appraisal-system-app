@@ -1037,10 +1037,18 @@
     "approvalTier": {
       "label": "Approval tier",
       "hint": "{{label}} {{value}} THB → criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "valueLabels": { "appraisalValue": "Appraisal value", "facilityLimit": "Facility limit", "other": "Value" },
+      "valueLabels": {
+        "appraisalValue": "Appraisal value",
+        "facilityLimit": "Facility limit",
+        "other": "Value"
+      },
       "commentReserved": "A tier above the criterion reserves room for the tier reason: the comment may be at most {{max}} characters. Please shorten it.",
       "hintNoValue": "Criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "bands": { "1": "Value under 10 million", "2": "10 – 30 million", "3": "Over 30 million · waits for a meeting" },
+      "bands": {
+        "1": "Value under 10 million",
+        "2": "10 – 30 million",
+        "3": "Over 30 million · waits for a meeting"
+      },
       "pills": {
         "below": "Below criterion",
         "criterion": "Per criterion",
@@ -1695,7 +1703,8 @@
       "timeline": {
         "axis": "Timeline months",
         "range": "{{first}} – {{last}}",
-        "lineage": "whole lineage {{first}} – {{last}}"
+        "lineage": "whole lineage {{first}} – {{last}}",
+        "noApprovalDate": "No approval date"
       },
       "search": {
         "placeholder": "Search appraisal number",
@@ -1706,6 +1715,9 @@
         "mode": "Lineage view",
         "path": "Path focus",
         "timeline": "Timeline",
+        "sortBy": "Sort by",
+        "appraisalDate": "Appraisal date",
+        "approvalDate": "Approval date",
         "fullTree": "Full tree",
         "reset": "Reset view",
         "confirmFullTree": {
@@ -1729,6 +1741,8 @@
         "status": "Status",
         "cancelReason": "Cancellation reason",
         "date": "Appraisal date",
+        "approvalDate": "Approval date",
+        "awaitingApproval": "Awaiting approval",
         "value": "Appraisal value",
         "baht": "THB",
         "withheld": "Shown after committee approval",
@@ -1750,7 +1764,7 @@
         "root": "Lineage root",
         "selected": "This appraisal",
         "mainPath": "Path to this appraisal",
-        "latest": "Latest appraisal",
+        "latest": "Latest appraisal (by appraisal date)",
         "viewing": "Viewing",
         "more": "More appraisals, click to show"
       }

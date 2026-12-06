@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { LineageModel } from './lineageModel';
+import type { LineageModel, TimelineDate } from './lineageModel';
 import { visibleNodes, type LineageChipItem, type VisibleLineage } from './visibleNodes';
 
 /** Up to this many children, opening a chip fits the parent with all of them; above it, the parent only. */
@@ -20,6 +20,8 @@ export interface CameraRequest {
 
 export interface LineageView {
   mode: LineageMode;
+  /** The date the timeline orders by; starts at the appraisal date. */
+  timelineDate: TimelineDate;
   fullTree: boolean;
   /** The node whose details the panel shows and whose path is the focus path; null shows the selected one. */
   viewingKey: string | null;
@@ -34,6 +36,7 @@ export interface LineageViewActions {
   openChip: (chip: LineageChipItem) => void;
   reset: () => void;
   setMode: (mode: LineageMode) => void;
+  setTimelineDate: (by: TimelineDate) => void;
   setFullTree: (on: boolean) => void;
 }
 
@@ -47,6 +50,7 @@ export function useLineageView(
   selectedKey: string,
 ): [LineageView, LineageViewActions] {
   const [mode, setModeState] = useState<LineageMode>('path');
+  const [timelineDate, setTimelineDateState] = useState<TimelineDate>('appraisal');
   const [fullTree, setFullTreeState] = useState(false);
   const [viewingKey, setViewingKey] = useState<string | null>(null);
   const [openedKeys, setOpenedKeys] = useState<ReadonlySet<string>>(new Set());
@@ -95,6 +99,10 @@ export function useLineageView(
         setModeState(next);
         moveCamera(anchor);
       },
+      setTimelineDate: by => {
+        setTimelineDateState(by);
+        moveCamera(anchor);
+      },
       setFullTree: on => {
         setFullTreeState(on);
         moveCamera(anchor);
@@ -103,5 +111,5 @@ export function useLineageView(
     [moveCamera, model, anchor],
   );
 
-  return [{ mode, fullTree, viewingKey, openedKeys, camera, visible }, actions];
+  return [{ mode, timelineDate, fullTree, viewingKey, openedKeys, camera, visible }, actions];
 }

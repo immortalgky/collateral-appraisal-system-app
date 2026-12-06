@@ -1040,7 +1040,11 @@
       "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "bands": {
+        "1": "价值不足 1000 万",
+        "2": "1000 万 – 3000 万",
+        "3": "超过 3000 万 · 须等待会议"
+      },
       "pills": {
         "below": "低于标准",
         "criterion": "符合标准",
@@ -1695,7 +1699,8 @@
       "timeline": {
         "axis": "时间线月份",
         "range": "{{first}} – {{last}}",
-        "lineage": "整个谱系 {{first}} – {{last}}"
+        "lineage": "整个谱系 {{first}} – {{last}}",
+        "noApprovalDate": "无批准日期"
       },
       "search": {
         "placeholder": "搜索估价编号",
@@ -1706,6 +1711,9 @@
         "mode": "谱系视图",
         "path": "路径聚焦",
         "timeline": "时间线",
+        "sortBy": "排序依据",
+        "appraisalDate": "评估日期",
+        "approvalDate": "批准日期",
         "fullTree": "完整树",
         "reset": "重置视图",
         "confirmFullTree": {
@@ -1729,6 +1737,8 @@
         "status": "状态",
         "cancelReason": "取消原因",
         "date": "评估日期",
+        "approvalDate": "批准日期",
+        "awaitingApproval": "待批准",
         "value": "评估价值",
         "baht": "泰铢",
         "withheld": "委员会批准后显示",
@@ -1750,7 +1760,7 @@
         "root": "谱系起点",
         "selected": "本估价",
         "mainPath": "到本估价的路径",
-        "latest": "最新估价",
+        "latest": "最新估价（按评估日期）",
         "viewing": "正在查看",
         "more": "更多估价，点击显示"
       }

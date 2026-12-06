@@ -61,6 +61,15 @@ function TimelineAxisBar({ columns }: TimelineAxisBarProps) {
         ),
       )}
 
+      {axis.noDateLeft !== null && (
+        <span
+          className="absolute top-0 flex h-full items-center px-3 text-sm font-semibold whitespace-nowrap text-(--palette-ink-2)"
+          style={{ left: axis.noDateLeft }}
+        >
+          {t('activityTracking.lineage.timeline.noApprovalDate')}
+        </span>
+      )}
+
       {axis.inView && axis.lineage && (
         <p className="absolute top-full right-3 mt-2 rounded-full border border-(--palette-line) bg-(--palette-surface) px-3 py-1 text-xs whitespace-nowrap text-(--palette-ink-2) shadow-sm">
           <span className="font-medium text-(--palette-ink)">

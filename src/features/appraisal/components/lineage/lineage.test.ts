@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppraisalLineageNode } from '../../api/appraisal';
-import { buildLineageModel } from './lineageModel';
+import { layoutTimeline } from './layoutTimeline';
+import { buildLineageModel, timelineDateOf } from './lineageModel';
 import { visibleNodes, type LineageViewState } from './visibleNodes';
 
 // One appraisal; `day` is its date in March 2026, used as both appraisal and created date.
@@ -121,5 +122,46 @@ describe('visibleNodes: folding, chips and full tree', () => {
     const v = view({ fullTree: true });
     expect(cards(v)).toHaveLength(8);
     expect(chips(v)).toEqual([]);
+  });
+});
+
+describe('timeline by approval date', () => {
+  const approved = (day: number) => ({
+    completedAt: `2026-05-${String(day).padStart(2, '0')}T00:00:00`,
+  });
+
+  it('dates a node by its approval, the Legacy Book by its own date', () => {
+    expect(timelineDateOf(node('a', null, 1, approved(3)), 'approval')).toBe('2026-05-03T00:00:00');
+    expect(timelineDateOf(node('a', null, 1, approved(3)), 'appraisal')).toBe(
+      '2026-03-01T00:00:00',
+    );
+    expect(timelineDateOf(node('b', null, 1), 'approval')).toBeNull();
+    expect(timelineDateOf(legacyBook, 'approval')).toBe('2030-01-01T00:00:00');
+  });
+
+  it('puts appraisals not approved in a last column and keeps the star by appraisal date', () => {
+    // `c` is appraised last but not approved yet.
+    const model = buildLineageModel([
+      node('a', null, 1, approved(2)),
+      node('b', 'a', 5, approved(20)),
+      node('c', 'b', 9),
+    ]);
+    const visible = visibleNodes(model, {
+      selectedKey: 'c',
+      viewingKey: null,
+      openedKeys: new Set(),
+      fullTree: true,
+    });
+    const layout = layoutTimeline(visible, 'approval');
+
+    expect(layout.columns.map(c => (c.noDate ? 'none' : c.month))).toEqual(['2026-05', 'none']);
+    const xOf = (key: string) => layout.positions.get(key)!.x;
+    expect(xOf('a')).toBeLessThan(xOf('b'));
+    expect(xOf('b')).toBeLessThan(xOf('c'));
+    expect(model.latestKey).toBe('c');
+
+    const byAppraisal = layoutTimeline(visible, 'appraisal');
+    expect(byAppraisal.columns.map(c => c.month)).toEqual(['2026-03']);
+    expect(byAppraisal.columns.some(c => c.noDate)).toBe(false);
   });
 });

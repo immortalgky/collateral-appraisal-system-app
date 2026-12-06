@@ -6,7 +6,7 @@ import Badge from '@/shared/components/Badge';
 import Icon from '@/shared/components/Icon';
 import { CARD_SIZE } from './layoutTree';
 import type { LineageCardNode } from './flowElements';
-import { dateOf } from './lineageModel';
+import { timelineDateOf } from './lineageModel';
 import { cardClass } from './lineageStyles';
 
 // Edges attach here; the handles are invisible and never connectable (the canvas is read-only).
@@ -38,10 +38,10 @@ const CARD_DATE: Intl.DateTimeFormatOptions = {
  */
 function LineageNode({ data }: NodeProps<LineageCardNode>) {
   const { t } = useTranslation('appraisal');
-  const { item, onPick, labels, showDate } = data;
+  const { item, onPick, labels, timelineDate } = data;
   const { node, selected, viewing, isRoot, isLatest } = item;
   const formatDate = useDateFormatter(CARD_DATE);
-  const iso = showDate ? dateOf(node) : null;
+  const iso = timelineDate ? timelineDateOf(node, timelineDate) : null;
   const date = iso ? formatDate.format(calendarDate(iso)) : null;
 
   const subtitle = node.isLegacyBook

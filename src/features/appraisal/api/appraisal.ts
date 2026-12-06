@@ -118,6 +118,8 @@ const appraisalLineageNodeSchema = z.object({
   createdAt: z.string().nullish(),
   // Set only on a cancelled appraisal, from the cancel action.
   cancelReason: z.string().nullish(),
+  // When the committee approved the appraisal; absent until then and on a cancelled one.
+  completedAt: z.string().nullish(),
 });
 
 export type AppraisalLineageNode = z.infer<typeof appraisalLineageNodeSchema>;

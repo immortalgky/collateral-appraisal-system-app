@@ -41,8 +41,9 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
   const [view, actions] = useLineageView(model, selectedKey);
   const { visible, viewingKey } = view;
   const layout = useMemo(
-    () => (view.mode === 'timeline' ? layoutTimeline(visible) : layoutTree(visible)),
-    [view.mode, visible],
+    () =>
+      view.mode === 'timeline' ? layoutTimeline(visible, view.timelineDate) : layoutTree(visible),
+    [view.mode, view.timelineDate, visible],
   );
 
   const flowNodes = useMemo(
@@ -52,9 +53,9 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
         layout,
         model,
         { onPick: actions.pick, onOpenChip: actions.openChip, labels },
-        view.mode === 'timeline',
+        view.mode === 'timeline' ? view.timelineDate : null,
       ),
-    [visible, layout, model, actions, labels, view.mode],
+    [visible, layout, model, actions, labels, view.mode, view.timelineDate],
   );
   // The focus path stops moving when the user asks the OS for reduced motion.
   const animate = !useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -93,9 +94,11 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
       {nodes.length > 0 && (
         <LineageToolbar
           mode={view.mode}
+          timelineDate={view.timelineDate}
           fullTree={view.fullTree}
           nodeCount={nodes.length}
           onModeChange={actions.setMode}
+          onTimelineDateChange={actions.setTimelineDate}
           onFullTreeChange={actions.setFullTree}
           onReset={actions.reset}
         />

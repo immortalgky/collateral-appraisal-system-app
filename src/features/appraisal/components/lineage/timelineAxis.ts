@@ -42,6 +42,8 @@ export interface TimelineAxis {
   /** First and last month in view, and of the whole lineage; null when there is no dated column. */
   inView: { first: string; last: string } | null;
   lineage: { first: string; last: string } | null;
+  /** Where the label of the no-approval-date column starts; null when that column is absent or out of view. */
+  noDateLeft: number | null;
 }
 
 /** React Flow's viewport: the flow-space origin's on-screen `x`, the `zoom`, and the canvas `width`. */
@@ -102,6 +104,18 @@ export function timelineAxis(
     previous = column.month;
   }
 
+  const noDate = columns.find(c => c.noDate);
+  const noDateLeft = noDate ? noDate.x * viewport.zoom + viewport.x : null;
+  const noDateInView =
+    noDateLeft !== null &&
+    noDateLeft + noDate!.width * viewport.zoom > 0 &&
+    noDateLeft < viewport.width;
+
   const inView = shown.length > 0 ? { first: shown[0].month, last: shown.at(-1)!.month } : null;
-  return { columns: shown, inView, lineage };
+  return {
+    columns: shown,
+    inView,
+    lineage,
+    noDateLeft: noDateInView ? Math.max(noDateLeft, 0) : null,
+  };
 }

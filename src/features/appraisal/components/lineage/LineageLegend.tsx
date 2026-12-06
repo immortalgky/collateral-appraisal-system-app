@@ -26,6 +26,7 @@ function LineageLegend() {
     { mark: card({ onMainPath: true }), label: t('activityTracking.lineage.legend.mainPath') },
     {
       mark: <Icon name="star" style="solid" className="text-xs text-sky-600 dark:text-sky-400" />,
+      // The star follows the appraisal date whichever date the timeline orders by.
       label: t('activityTracking.lineage.legend.latest'),
     },
     { mark: card({ viewing: true }), label: t('activityTracking.lineage.legend.viewing') },

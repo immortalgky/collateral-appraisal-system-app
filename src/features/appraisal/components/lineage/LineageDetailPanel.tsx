@@ -84,6 +84,22 @@ function LineageDetailPanel({
     empty
   );
 
+  // Not for a cancelled appraisal (never approved) or the Legacy Book (the old system gives no approval date).
+  const approvalRow: [string, ReactNode][] =
+    node.isLegacyBook || node.status === 'Cancelled'
+      ? []
+      : [
+          [
+            t('activityTracking.lineage.detail.approvalDate'),
+            node.completedAt ? (
+              formatDate.format(new Date(node.completedAt))
+            ) : (
+              <span className="text-(--palette-ink-2)">
+                {t('activityTracking.lineage.detail.awaitingApproval')}
+              </span>
+            ),
+          ],
+        ];
   const cancelRow: [string, ReactNode][] = node.cancelReason
     ? [[t('activityTracking.lineage.detail.cancelReason'), node.cancelReason]]
     : [];
@@ -103,6 +119,7 @@ function LineageDetailPanel({
       t('activityTracking.lineage.detail.date'),
       node.appraisalDate ? formatDate.format(new Date(node.appraisalDate)) : empty,
     ],
+    ...approvalRow,
     [t('activityTracking.lineage.detail.value'), value],
     [t('activityTracking.lineage.detail.purpose'), labels.purpose(node.purpose) ?? empty],
     [t('activityTracking.lineage.detail.type'), labels.type(node.appraisalType) ?? empty],
