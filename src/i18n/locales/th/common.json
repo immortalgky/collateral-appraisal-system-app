@@ -29,7 +29,7 @@
     "print": "พิมพ์",
     "refresh": "รีเฟรช",
     "viewDetails": "ดูรายละเอียด",
-    "apply": "ใช้งาน",
+    "apply": "นำไปใช้",
     "openCalendar": "เปิดปฏิทิน",
     "clear": "ล้าง",
     "clearAll": "ล้างทั้งหมด",
@@ -319,7 +319,7 @@
     "done": "ตกลง",
     "approveStamp": "เห็นด้วย",
     "rejectStamp": "ไม่เห็นด้วย",
-    "routeBackStamp": "ส่งกลับ",
+    "routeBackStamp": "ส่งกลับแก้ไข",
     "finalNote": "ทุกขั้นตอนของใบงานนี้เสร็จสมบูรณ์แล้ว"
   },
   "collateralMaster": {

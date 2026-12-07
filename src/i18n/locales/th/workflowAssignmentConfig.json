@@ -49,7 +49,7 @@
     "excludeAssigneesFromInherit": "ใช้ค่าจากนิยาม workflow — คลิกเพื่อแทนที่",
     "excludeAssigneesFromReset": "กลับไปใช้ค่าจากนิยาม workflow",
     "excludeAssigneesFromNoActivities": "ไม่พบรายการกิจกรรม",
-    "sameAssigneeAsActivity": "ผู้รับงานคนเดียวกับกิจกรรม",
+    "sameAssigneeAsActivity": "ผู้รับผิดชอบคนเดียวกับกิจกรรม",
     "sameAssigneeAsActivityHint": "(สำหรับกลยุทธ์ same_assignee_as_activity)",
     "sameAssigneeInherit": "ใช้ค่าจากนิยาม workflow ({{value}})",
     "sameAssigneeFreePlaceholder": "เช่น ext-appraisal-assignment",
@@ -70,7 +70,7 @@
     "routeBack": "กลยุทธ์เมื่อตีกลับ",
     "baseline": "ค่าตั้งต้น: {{list}}",
     "baselineNone": "ไม่มี",
-    "orderHint": "ลำดับมีผล: กลยุทธ์แรกที่หาผู้รับงานได้จะถูกใช้",
+    "orderHint": "ลำดับมีผล: กลยุทธ์แรกที่หาผู้รับผิดชอบได้จะถูกใช้",
     "moveUp": "เลื่อน {{strategy}} ขึ้น",
     "moveDown": "เลื่อน {{strategy}} ลง"
   },
