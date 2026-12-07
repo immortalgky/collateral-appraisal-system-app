@@ -9,6 +9,7 @@ import axios from '@shared/api/axiosInstance';
 import { uploadForm } from '@shared/api/blobTransfer';
 import { appraisalDocumentKeys } from '@/features/appraisal/api/appraisalDocuments';
 import { propertyGroupKeys } from '@/features/appraisal/api/propertyGroup';
+import { CALCULATE_TIMEOUT_MS } from '@/features/blockProject/api/projectUnitPrice';
 import type {
   AppraisalSearchParams,
   AppraisalSearchResponse,
@@ -220,10 +221,14 @@ export function useCorrectProjectData() {
       const { data } = await axios.put(
         `/appraisals/${params.appraisalId}/project/data-correction/${path}`,
         { reason: params.reason, data: params.data },
+        // A unit-prices correction recalculates every unit on the server, past the shared 10 s cap.
+        params.target === 'unit-prices' ? { timeout: CALCULATE_TIMEOUT_MS } : undefined,
       );
       return data;
     },
-    onSuccess: (_, variables) =>
+    // onSettled: a write that was committed but whose response the client lost (a dropped
+    // connection) must not leave stale data. A client timeout may still be racing the server.
+    onSettled: (_data, _error, variables) =>
       invalidateAfterProjectCorrection(queryClient, variables.appraisalId),
   });
 }

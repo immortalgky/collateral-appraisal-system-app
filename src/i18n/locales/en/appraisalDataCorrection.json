@@ -31,7 +31,8 @@
     "latestEdit": "Latest edit",
     "viewAll": "View all →",
     "moreChanges": "+{{count}} more",
-    "propertiesLoadFailed": "Failed to load the properties"
+    "propertiesLoadFailed": "Failed to load the properties",
+    "projectLoadFailed": "Failed to load the project"
   },
   "header": {
     "sourceSystem": "Source system",

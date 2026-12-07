@@ -234,4 +234,13 @@ describe('project entries', () => {
       'Unit Prices #12 A-101 · Is Corner',
     );
   });
+
+  it('keeps a row key that holds dots or brackets whole', () => {
+    expect(propertyFieldLabel('Assumption.ModelAssumptions.#Type 2.5.CoverageAmount')).toBe(
+      'Model Assumptions #Type 2.5 · Coverage Amount',
+    );
+    expect(propertyFieldLabel('UnitPrices.#12 A[2].5.IsCorner')).toBe(
+      'Unit Prices #12 A[2].5 · Is Corner',
+    );
+  });
 });

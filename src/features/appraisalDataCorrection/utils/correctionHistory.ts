@@ -141,8 +141,20 @@ interface PathSegment {
  * Splits an audit path into its segments. A bracket may hold anything but `]`, dots included —
  * a business key such as a title number can contain them.
  */
-const parsePath = (path: string): PathSegment[] =>
+const splitPath = (path: string): PathSegment[] =>
   Array.from(path.matchAll(/([^.[\]]+)(?:\[([^\]]*)\])?/g), m => ({ name: m[1], index: m[2] }));
+
+/**
+ * A project row key (`UnitPrices.#12 A.5.IsCorner`, `ModelAssumptions.#Type 2.5.CoverageAmount`) is
+ * a unit or model name, so it may hold `.`, `[` or `]`. The rows under it are flat: the key runs to
+ * the last `.`, and what follows is the field.
+ */
+const parsePath = (path: string): PathSegment[] => {
+  const row = /(?:^|\.)(#.*)\.([^.]+)$/.exec(path);
+  return row
+    ? [...splitPath(path.slice(0, row.index)), { name: row[1] }, { name: row[2] }]
+    : splitPath(path);
+};
 
 /**
  * How a row is named: `#1234` for a business key, `#3` for the third row (positions in the audit

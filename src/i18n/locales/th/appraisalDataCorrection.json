@@ -31,7 +31,8 @@
     "latestEdit": "แก้ไขล่าสุด",
     "viewAll": "ดูทั้งหมด →",
     "moreChanges": "และอีก {{count}} รายการ",
-    "propertiesLoadFailed": "ไม่สามารถโหลดรายการทรัพย์สินได้"
+    "propertiesLoadFailed": "ไม่สามารถโหลดรายการทรัพย์สินได้",
+    "projectLoadFailed": "ไม่สามารถโหลดโครงการได้"
   },
   "header": {
     "sourceSystem": "ระบบต้นทาง",

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
+import { TransferCancelledError, TransferStalledError } from '@shared/api/blobTransfer';
 import { FormLayoutProvider } from '@shared/components/form';
 import Textarea from '@/shared/components/inputs/Textarea';
 import UnsavedChangesDialog from '@/shared/components/UnsavedChangesDialog';
@@ -88,15 +89,30 @@ export default function UnitPriceCorrectionPane({
     setReason('');
   };
 
+  // Asked before the import dialog opens: the reason box sits behind it, so a missing reason found
+  // inside would cost the user the chosen file and its preview.
+  const canImport = () => {
+    if (requireReason()) return true;
+    toast.error(t('detail.reasonRequired'));
+    return false;
+  };
+
+  // The axios error propagates (the dialog re-previews on a 400), carrying the translated message
+  // the dialog's errorText reads.
   const importFile = async (file: File) => {
     const why = requireReason();
-    // Shaped as an API error so the import dialog shows this message (errorText) and stays open.
-    if (!why) throw { apiError: { detail: t('detail.reasonRequired') } };
+    if (!why) throw new Error('reason required');
     try {
       await correctImport({ appraisalId, file, reason: why });
     } catch (error) {
-      throw { apiError: { detail: errorMessage(error) } };
+      // A cancelled or stalled transfer already carries its own message (apiError.detail).
+      if (!(error instanceof TransferCancelledError || error instanceof TransferStalledError)) {
+        const e = error as { apiError?: { detail?: string } };
+        e.apiError = { ...e.apiError, detail: errorMessage(error) };
+      }
+      throw error;
     }
+    toast.success(t('detail.saveSuccess'));
     setReason('');
   };
 
@@ -143,7 +159,7 @@ export default function UnitPriceCorrectionPane({
       <div className="flex flex-1 min-h-0 flex-col">
         <UnitPriceTab
           projectType={projectType}
-          correction={{ save, importFile, reasonSlot, head, onDirtyChange: setTabDirty }}
+          correction={{ save, importFile, canImport, reasonSlot, head, onDirtyChange: setTabDirty }}
         />
       </div>
       <UnsavedChangesDialog blocker={blocker} />

@@ -414,13 +414,16 @@ export default function UnitPriceImportDialog({
       { appraisalId, file },
       {
         onSuccess: result => {
-          // The count the server actually wrote, not the one the preview promised.
-          toast.success(
-            t(`${d}.success`, {
-              count: result.matchedCount,
-              n: result.matchedCount.toLocaleString(),
-            }),
-          );
+          // The count the server actually wrote, not the one the preview promised. A correction's
+          // response carries no count (and the override returns the preview), so its caller toasts.
+          if (!importOverride) {
+            toast.success(
+              t(`${d}.success`, {
+                count: result.matchedCount,
+                n: result.matchedCount.toLocaleString(),
+              }),
+            );
+          }
           onImported?.(result, startedAt);
           onClose();
         },

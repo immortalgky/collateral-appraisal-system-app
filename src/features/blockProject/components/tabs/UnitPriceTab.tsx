@@ -168,6 +168,8 @@ export interface UnitPriceCorrection {
     unitPriceFlags: ProjectUnitPriceFlagData[];
   }) => Promise<void>;
   importFile: (file: File) => Promise<void>;
+  /** Asked before the import dialog opens; false = do not open it. */
+  canImport?: () => boolean;
   reasonSlot: ReactNode;
   head?: ReactNode;
   /** Whether the assumption form or the unit flags hold unsaved edits. */
@@ -521,12 +523,6 @@ export default function UnitPriceTab({ projectType, correction }: UnitPriceTabPr
   // view shows the stored rows themselves.
   const editing = isDirty || flagsDirty;
 
-  // Correction mode: the pane guards leaving with unsaved edits, and only this tab knows of them.
-  const reportDirty = correction?.onDirtyChange;
-  useEffect(() => {
-    reportDirty?.(editing);
-  }, [editing, reportDirty]);
-
   // Shows what is stored until the user edits an assumption or a flag (or looks at the Calculated
   // view over an imported list, where the recompute is what Save would write). A recompute that
   // merely differs from what is stored is a hint, not an unsaved change: models without a pricing
@@ -598,6 +594,13 @@ export default function UnitPriceTab({ projectType, correction }: UnitPriceTabPr
   // it also needs the lookup the preview is priced from (an empty one would mislabel).
   const hasUnsaved = !imported && (isDirty || flagsDirty || previewDriven);
   const isPreviewing = hasUnsaved && lookupReady;
+
+  // Correction mode: the pane guards leaving with unsaved edits, and only this tab knows of them.
+  // Same flag as the action bar's indicator, so the Calculated view over an imported list counts.
+  const reportDirty = correction?.onDirtyChange;
+  useEffect(() => {
+    reportDirty?.(hasUnsaved);
+  }, [hasUnsaved, reportDirty]);
   const isBusy = isSaving || isSavingFlags || isCalculating || saveIntent !== null;
   // Save writes the form over the stored assumption, so it waits for that assumption to be known.
   // Nor before the source is fresh: a cached mode may be stale, and Save's meaning depends on it.
@@ -718,7 +721,9 @@ export default function UnitPriceTab({ projectType, correction }: UnitPriceTabPr
                 appraisalId={appraisalId ?? ''}
                 source={cardSource}
                 isReadOnly={isReadOnly}
-                onUpload={() => setUploadOpen(true)}
+                onUpload={() => {
+                  if (!correction?.canImport || correction.canImport()) setUploadOpen(true);
+                }}
               />
             ) : undefined
           }

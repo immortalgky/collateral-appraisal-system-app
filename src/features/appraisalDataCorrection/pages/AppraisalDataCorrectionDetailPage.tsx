@@ -658,7 +658,14 @@ const AppraisalDataCorrectionDetailPage = () => {
     refetch: refetchProperties,
   } = useGetAppraisalPropertiesWithType(appraisalId);
   const { data: appraisal } = useGetAppraisalById(appraisalId);
-  const { data: project, isLoading: projectLoading } = useGetProject(appraisalId ?? '');
+  const {
+    data: project,
+    isLoading: projectLoading,
+    isError: projectErrored,
+    refetch: refetchProject,
+  } = useGetProject(appraisalId ?? '');
+  // A failed background refetch with the project still on screen is not a failed load.
+  const projectFailed = projectErrored && project === undefined;
   const { data: projectModels } = useGetProjectModels(project ? (appraisalId ?? '') : '');
   const { data: projectTowers } = useGetProjectTowers(
     appraisalId ?? '',
@@ -686,11 +693,12 @@ const AppraisalDataCorrectionDetailPage = () => {
   // would open one property and then swap it for another's editor as the earlier group arrives.
   const selectedPropertyId =
     searchParams.get('propertyId') ??
-    (isLoading || propertiesFailed || projectLoading
+    (isLoading || propertiesFailed
       ? null
       : (properties.find(p => p.propertyId)?.propertyId ??
-        // A block appraisal has no properties at all: its project, else its documents.
-        (project ? PROJECT_PANES.info : DOCUMENTS_PANE)));
+        // A block appraisal has no properties at all: its project, else its documents. Wait for the
+        // project result (a failed load is not "no project") before settling on either.
+        (projectLoading || projectFailed ? null : project ? PROJECT_PANES.info : DOCUMENTS_PANE)));
   // Re-selecting the open entry is not a navigation — it would raise the unsaved-changes prompt for nothing.
   const setSelectedPropertyId = (id: string) => {
     if (id !== selectedPropertyId) setSearchParams({ propertyId: id }, { replace: true });
@@ -747,7 +755,9 @@ const AppraisalDataCorrectionDetailPage = () => {
     return labels;
   }, [project, projectModels, projectTowers, t, tb]);
   // A block appraisal usually has no properties: then the project takes the empty property list's place.
-  const showPropertyRail = !project || isLoading || propertiesFailed || properties.length > 0;
+  // A failed project load is not "no project": the rail's error state stands in, not "no properties".
+  const showPropertyRail =
+    (!project && !projectFailed) || isLoading || propertiesFailed || properties.length > 0;
 
   return (
     // The gutter is what lets the frame's shadow show: the app layout's content scroller clips at its
@@ -767,6 +777,13 @@ const AppraisalDataCorrectionDetailPage = () => {
 
         <div className="flex-1 min-h-0 flex">
           <nav className="grid w-[17.8462rem] shrink-0 content-start gap-px overflow-y-auto border-r border-[color:var(--dc-line)] bg-[color:var(--dc-surface)] pb-[1.2308rem] pt-[0.3077rem]">
+            {projectFailed && (
+              <DataErrorState
+                variant="inline"
+                title={t('detail.projectLoadFailed')}
+                onRetry={refetchProject}
+              />
+            )}
             {project && (
               <ProjectRail
                 project={project}
