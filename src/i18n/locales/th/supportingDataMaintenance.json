@@ -103,7 +103,7 @@
     "buildingType": "ประเภทอาคาร",
     "developer": "ผู้พัฒนา",
     "modelName": "รุ่น",
-    "landArea": "เนื้อที่ดิน (ตารางวา)",
+    "landArea": "เนื้อที่ดิน (ตร.ว.)",
     "usableArea": "พื้นที่ใช้สอย (ตร.ม.)",
     "projectName": "ชื่อโครงการ/หมู่บ้าน",
     "roomFloor": "ชั้น/ห้อง",
