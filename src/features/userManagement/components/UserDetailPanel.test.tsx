@@ -70,7 +70,6 @@ const user = (extra: Partial<AdminUserDetail> = {}): AdminUserDetail => ({
   phoneNumber: null,
   avatarUrl: null,
   authSource: 'Local',
-  aoCode: null,
   employeeId: null,
   companyName: null,
   groups: [],

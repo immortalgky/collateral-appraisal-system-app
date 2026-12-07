@@ -171,8 +171,8 @@ export const ValuationDocumentChecklist = ({
   };
 
   // System-generated report types (category VAL_REPORT) — enqueues the real async report job
-  // and opens the resulting PDF in a new tab (autoOpen: true), same as ReportPreviewTab's
-  // "Generate final PDF" button.
+  // and opens the resulting PDF in a new tab (autoOpen: true), as the Report Book page does with
+  // its preview.
   const handleGenerateReport = (row: TypeRow) => {
     if (!appraisalId) return;
     const reportTypeKey = REPORT_TYPE_BY_CODE[row.documentType];

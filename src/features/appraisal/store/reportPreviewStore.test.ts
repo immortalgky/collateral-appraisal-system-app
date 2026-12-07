@@ -54,4 +54,12 @@ describe('reportPreviewStore', () => {
     expect(await generate('A-3')).toEqual({ status: 'error', pdfUrl: null });
     expect(probe).not.toHaveBeenCalled();
   });
+
+  it('keeps the last good PDF openable when a regenerate fails', async () => {
+    const ready = await generate('A-4');
+    expect(ready?.status).toBe('ready');
+
+    getReportJob.mockResolvedValue({ status: 'Failed' });
+    expect(await generate('A-4')).toEqual({ status: 'error', pdfUrl: ready?.pdfUrl });
+  });
 });

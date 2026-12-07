@@ -151,7 +151,7 @@ describe('TaskTable', () => {
     }
   });
 
-  it('shows the customer above the number only while the customer name column is not showing it', () => {
+  it('shows the customer under the number only while the customer name column is not showing it', () => {
     setup({ visibleColumns: ['appraisalNumber', 'customerName'] });
     const cells = within(row('69000001')).getAllByRole('cell');
     // the number alone: no name, no tile, no gap left where they would be
@@ -167,22 +167,19 @@ describe('TaskTable', () => {
     expect(dash).toHaveClass('text-(--palette-gray-400)');
   });
 
-  it('puts the customer above the appraisal number, after a tile with their initials', () => {
+  it('puts the appraisal number first, with the customer name under it and no tile', () => {
     setup({ tasks: [task({ customerName: 'Somchai Jaidee' })] });
     const cell = within(row('69000001')).getAllByRole('cell')[0];
-    expect(cell).toHaveTextContent('SJSomchai Jaidee69000001');
-    // the tile only decorates the name beside it: a screen reader should not read "SJ"
-    expect(within(cell).getByText('SJ')).toHaveAttribute('aria-hidden', 'true');
+    expect(cell).toHaveTextContent('69000001Somchai Jaidee');
+    expect(cell.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 
-  it('treats a blank customer name as none: one dash, and a blank tile that keeps the rows aligned', () => {
+  it('treats a blank customer name as none: one dash under the number', () => {
     for (const customerName of [null, '', '   ']) {
       const { unmount } = setup({ tasks: [task({ customerName })] });
       const cell = within(row('69000001')).getAllByRole('cell')[0];
       expect(within(cell).getAllByText('—')).toHaveLength(1);
-      const tile = cell.querySelector('[aria-hidden="true"]');
-      expect(tile).toHaveClass('size-10');
-      expect(tile).toBeEmptyDOMElement();
+      expect(cell).toHaveTextContent('69000001—');
       unmount();
     }
   });
@@ -283,7 +280,7 @@ describe('TaskTable', () => {
   it('shows the gray dash, never the request number, for a task with no appraisal number', () => {
     setup({ tasks: [task({ appraisalNumber: null, requestNumber: 'REQ-105583-2569' })] });
     const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[0];
-    expect(cell).toHaveTextContent(/^SJSomchai Jaidee—$/);
+    expect(cell).toHaveTextContent(/^—Somchai Jaidee$/);
     // (the request number column, where there is one, still shows it)
     expect(cell).not.toHaveTextContent('REQ-105583-2569');
     expect(within(cell).queryByRole('link')).toBeNull();
@@ -385,7 +382,7 @@ describe('TaskTable', () => {
 
   it('shows an em dash for what is empty and the empty state when there are no rows', () => {
     const { rerender } = setup({ tasks: [task({ customerName: null })] });
-    expect(within(row('69000001')).getAllByRole('cell')[0]).toHaveTextContent(/^—69000001$/);
+    expect(within(row('69000001')).getAllByRole('cell')[0]).toHaveTextContent(/^69000001—$/);
     rerender(
       <TaskTable
         tasks={[]}

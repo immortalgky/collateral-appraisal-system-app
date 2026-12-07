@@ -103,7 +103,7 @@
     }
   },
   "columns": {
-    "appraisalNumber": "Customer / Appraisal Number",
+    "appraisalNumber": "Appraisal Number / Customer",
     "appraisalNumberOnly": "Appraisal Number",
     "lockState": "Pickup",
     "requestNumber": "Request Number",

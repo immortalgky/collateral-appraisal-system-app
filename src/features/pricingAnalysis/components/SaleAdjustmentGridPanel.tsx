@@ -6,7 +6,7 @@ import {
   type SaleAdjustmentGridType,
 } from '@features/pricingAnalysis/schemas/saleAdjustmentGridForm.ts';
 import toast from 'react-hot-toast';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SaleAdjustmentGridForm } from './SaleAdjustmentGridForm';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import type {
@@ -36,6 +36,7 @@ import { MethodTopBarPortal } from './MethodTopBarPortal';
 import { TemplatePopover } from './TemplatePopover';
 import { saleGridFieldPath } from '../adapters/saleAdjustmentGridFieldPath';
 import { fmt } from '../domain/formatters';
+import { buildGroupSubject } from '../domain/buildGroupSubject';
 
 interface SaleAdjustmentGridPanelProps {
   activeMethod?: {
@@ -95,9 +96,10 @@ export function SaleAdjustmentGridPanel({
   const { methodId, methodType } = activeMethod ?? {};
   const isCostApproach = methodType === 'SAG_COST';
 
-  const property: Record<string, unknown> | undefined = isCostApproach
-    ? (properties?.find(p => p.propertyType === 'L' || p.propertyType === 'LSL') ?? properties?.[0])
-    : properties?.[0];
+  const property = useMemo(
+    () => buildGroupSubject(properties, isCostApproach),
+    [properties, isCostApproach],
+  );
   const buildingCost =
     properties?.filter(p => p.propertyType === 'B' || p.propertyType === 'LSB') ?? [];
 
