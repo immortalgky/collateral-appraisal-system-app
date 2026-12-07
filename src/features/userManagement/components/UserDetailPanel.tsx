@@ -190,7 +190,7 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
         position: editForm.position || null,
         department: isCompany ? null : editForm.department || null,
         companyId: isCompany ? editForm.companyId || null : null,
-        employeeId: isCompany ? null : editForm.employeeId || null,
+        employeeId: isCompany ? null : editForm.employeeId?.trim() || null,
         authSource: editAuthSource,
         // Only sent when the admin actually moved it; the API leaves the flag alone when omitted.
         isTemporaryAccess:
