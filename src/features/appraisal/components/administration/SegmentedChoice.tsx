@@ -26,6 +26,8 @@ interface SegmentedChoiceProps<V extends string> {
   ariaLabel: string;
   /** For the width of the track, e.g. `max-w-[18.5rem]`. It fills its container by default. */
   className?: string;
+  /** A 30px control for a toolbar row, instead of the 36px text-control height. */
+  compact?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export default function SegmentedChoice<V extends string>({
   disabled = false,
   ariaLabel,
   className,
+  compact = false,
 }: SegmentedChoiceProps<V>) {
   // A locked group shows no hint: it reads as what will happen, and on a read-only page it has.
   const hint = disabled ? undefined : options.find(option => option.value === value)?.description;
@@ -56,7 +59,8 @@ export default function SegmentedChoice<V extends string>({
       <div
         className={clsx(
           // The text-control height (DESIGN 17.3); the h-8 options sit centred in it.
-          'flex h-ctl items-center gap-0.5 rounded-ctl border border-(--palette-line) bg-(--palette-surface-3) px-[0.2143rem] text-sm',
+          compact ? 'h-[2.1429rem]' : 'h-ctl',
+          'flex items-center gap-0.5 rounded-ctl border border-(--palette-line) bg-(--palette-surface-3) px-[0.2143rem] text-sm',
           className,
         )}
       >
@@ -83,7 +87,8 @@ export default function SegmentedChoice<V extends string>({
               className={clsx(
                 // flex-auto: grow from the label's own width, so a long Thai label gets more room
                 // than a short one; min-w-0 lets it truncate (a Thai-safe `truncate`, DESIGN s.4).
-                'flex h-8 min-w-0 flex-auto items-center justify-center rounded-ctl-c px-3 font-medium transition-colors select-none',
+                compact ? 'h-[1.7143rem]' : 'h-8',
+                'flex min-w-0 flex-auto items-center justify-center rounded-ctl-c px-3 font-medium transition-colors select-none',
                 off ? 'cursor-not-allowed' : 'cursor-pointer',
                 checked
                   ? // Dark: the card colour sits below the track, so the pill takes a lighter line tone.

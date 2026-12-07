@@ -7,10 +7,15 @@ import type { AppendixDocumentDto, DocumentItemDto } from '../types/documentChec
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+/** Opens a stored document for viewing in a new browser tab. */
+export const openDocumentById = (documentId: string): void => {
+  window.open(`${API_BASE_URL}/documents/${documentId}/download?download=false`, '_blank');
+};
+
 /** Opens a request document or appendix document for viewing in a new browser tab. */
 export const openDocumentViewer = (doc: DocumentItemDto | AppendixDocumentDto): void => {
   if ('documentId' in doc && doc.documentId) {
-    window.open(`${API_BASE_URL}/documents/${doc.documentId}/download?download=false`, '_blank');
+    openDocumentById(doc.documentId);
   } else if ('filePath' in doc) {
     const filePath = (doc as DocumentItemDto).filePath;
     if (filePath) window.open(filePath, '_blank');
