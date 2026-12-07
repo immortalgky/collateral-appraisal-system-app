@@ -925,8 +925,6 @@
       "noApproachData": "ไม่มีข้อมูลวิธีการ",
       "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินภาครัฐ"
     },
-    "historySearch": "ค้นหาประวัติ",
-    "historySearchTitle": "ค้นหาประวัติ (งานประเมินและข้อมูลตลาดใกล้เคียง)",
     "unsavedChanges": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก",
     "confirmDialog": {
       "title": "ส่งสรุปการตัดสินใจ",
@@ -1265,7 +1263,9 @@
     },
     "toolbar": {
       "groups": "กลุ่ม",
-      "properties": "ทรัพย์สิน"
+      "properties": "ทรัพย์สิน",
+      "historySearch": "ค้นหาประวัติ",
+      "historySearchTitle": "ค้นหาประวัติ (งานประเมินและข้อมูลตลาดใกล้เคียง)"
     },
     "picker": {
       "title": "เลือกประเภททรัพย์สิน",

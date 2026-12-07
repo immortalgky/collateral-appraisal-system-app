@@ -925,8 +925,6 @@
       "noApproachData": "No approach data available.",
       "noGovernmentPrice": "No government price data available."
     },
-    "historySearch": "History Search",
-    "historySearchTitle": "History Search (nearby appraisals & market comparables)",
     "unsavedChanges": "Unsaved changes",
     "confirmDialog": {
       "title": "Submit Decision Summary",
@@ -1265,7 +1263,9 @@
     },
     "toolbar": {
       "groups": "groups",
-      "properties": "properties"
+      "properties": "properties",
+      "historySearch": "History Search",
+      "historySearchTitle": "History Search (nearby appraisals & market comparables)"
     },
     "picker": {
       "title": "Pick a property type",
