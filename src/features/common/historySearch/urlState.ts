@@ -6,14 +6,12 @@
  * page is always included when non-zero so refreshing restores the page.
  */
 
-import type { HistorySearchFormValues } from './types';
+import { HISTORY_SEARCH_PERIODS, type HistorySearchFormValues } from './types';
+import { parsePeriodYears } from './utils';
 
 // ─── Serialize ────────────────────────────────────────────────────────────────
 
-export function formValuesToParams(
-  values: HistorySearchFormValues,
-  page: number,
-): URLSearchParams {
+export function formValuesToParams(values: HistorySearchFormValues, page: number): URLSearchParams {
   const params = new URLSearchParams();
 
   const setIfPresent = (key: string, value: string) => {
@@ -65,7 +63,10 @@ export function paramsToFormValues(sp: URLSearchParams): ParsedUrlState {
 
   const buildingTypeRaw = sp.get('buildingTypeCodes') ?? '';
   const buildingTypeCodes = buildingTypeRaw
-    ? buildingTypeRaw.split(',').map(s => s.trim()).filter(Boolean)
+    ? buildingTypeRaw
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean)
     : [];
 
   const pageRaw = sp.get('page');
@@ -96,12 +97,20 @@ export function paramsToFormValues(sp: URLSearchParams): ParsedUrlState {
   ];
   const hasAny = knownKeys.some(k => sp.has(k));
 
+  const periodRaw = sp.get('period') ?? '';
+  const period = (HISTORY_SEARCH_PERIODS as readonly string[]).includes(periodRaw)
+    ? (periodRaw as HistorySearchFormValues['period'])
+    : 'Past3y';
+  // Custom without a valid years count cannot be searched; fall back to the default.
+  const customInvalid =
+    period === 'Custom' && parsePeriodYears(sp.get('periodYears') ?? '') === null;
+
   const values: Partial<HistorySearchFormValues> = {
     centerLat: getString('centerLat'),
     centerLon: getString('centerLon'),
     radiusKm: getString('radiusKm') || '1',
-    period: (sp.get('period') as HistorySearchFormValues['period']) || 'Past3y',
-    periodYears: getString('periodYears'),
+    period: customInvalid ? 'Past3y' : period,
+    periodYears: customInvalid ? '' : getString('periodYears'),
     appraisalReportNo: getString('appraisalReportNo'),
     titleDeedNo: getString('titleDeedNo'),
     collateralType: getString('collateralType'),

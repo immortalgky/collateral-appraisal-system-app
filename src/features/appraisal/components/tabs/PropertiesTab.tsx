@@ -582,11 +582,11 @@ export const PropertiesTab = ({ viewMode, onViewModeChange, editorSlot }: Proper
           <button
             type="button"
             onClick={() => setIsHistorySearchOpen(true)}
-            title={t('decisionSummary.historySearchTitle')}
+            title={t('properties.toolbar.historySearchTitle')}
             className="flex items-center gap-1.5 px-2 py-1 rounded text-(--palette-gray-500) hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors text-xs"
           >
-            <Icon name="map-location-dot" style="solid" className="w-4 h-4" />
-            <span className="hidden sm:inline">{t('decisionSummary.historySearch')}</span>
+            <Icon name="map-location-dot" style="solid" className="text-sm" />
+            <span className="hidden sm:inline">{t('properties.toolbar.historySearch')}</span>
           </button>
           <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
 

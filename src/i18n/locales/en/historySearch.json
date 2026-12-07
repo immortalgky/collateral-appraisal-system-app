@@ -4,7 +4,9 @@
   },
   "page": {
     "title": "History Search (Pin)",
-    "description": "Search for nearby appraisals and market comparables on the map"
+    "description": "Search for nearby appraisals and market comparables on the map",
+    "restoreWidth": "Restore map width",
+    "expandWidth": "Expand map wider"
   },
   "searchPanel": {
     "title": "Search Criteria",
@@ -24,7 +26,7 @@
     "periodCustomValue_one": "Past {{count}} year",
     "periodCustomValue_other": "Past {{count}} years",
     "periodYearsPlaceholder": "Number of years back",
-    "periodYearsInvalid": "Enter a number of years",
+    "periodYearsInvalid": "Enter 1–{{max}} years",
     "filters": "Additional Filters",
     "collateralOnlyFilters": "Collateral Filters",
     "addressFilters": "Address Filters",

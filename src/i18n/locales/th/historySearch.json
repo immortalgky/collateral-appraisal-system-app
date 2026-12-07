@@ -4,7 +4,9 @@
   },
   "page": {
     "title": "ค้นหาประวัติ (Pin)",
-    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่"
+    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่",
+    "restoreWidth": "คืนขนาดแผนที่",
+    "expandWidth": "ขยายแผนที่ให้กว้างขึ้น"
   },
   "searchPanel": {
     "title": "เงื่อนไขการค้นหา",
@@ -24,7 +26,7 @@
     "periodCustomValue_one": "{{count}} ปีที่ผ่านมา",
     "periodCustomValue_other": "{{count}} ปีที่ผ่านมา",
     "periodYearsPlaceholder": "จำนวนปีย้อนหลัง",
-    "periodYearsInvalid": "ระบุจำนวนปีเป็นตัวเลข",
+    "periodYearsInvalid": "ระบุจำนวนปี 1–{{max}} ปี",
     "filters": "ตัวกรองเพิ่มเติม",
     "collateralOnlyFilters": "ตัวกรองหลักประกัน",
     "addressFilters": "ตัวกรองที่อยู่",

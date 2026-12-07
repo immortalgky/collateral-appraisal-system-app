@@ -118,8 +118,8 @@ const PAGE_SIZE = 50;
  * Modes:
  * - standalone: Search panel open by default; user clicks Search to run it.
  * - embedded: Prefilled with appraisal coordinates; the search panel starts
- *   collapsed and auto-fires (autoSearch) when the user opens it — it does NOT
- *   fire on mount.
+ *   collapsed; the FIRST time the user opens it, it auto-searches (autoSearch) — it does NOT fire on mount. Re-opening after a
+ *   search does not auto-search again.
  *
  * Layout:
  * [SearchPanel 220px | MapView flex-1 | ResultsList 280px]
@@ -252,7 +252,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
       if (hasCenter) setMapCenter({ lat, lon });
 
       // Sync to the URL only on the standalone page (shareable/back-button state).
-      // In embedded drawers (360, Decision Summary) the map shares the host route's
+      // In embedded drawers (360, Properties tab) the map shares the host route's
       // URL; replacing the query string there wipes the host's own params and can
       // trip route gates — which closed the 360 drawer when a search was run.
       if (mode === 'standalone') {
@@ -262,17 +262,25 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
     [mode, search, setSearchParams],
   );
 
+  // The host may resolve the collateral coords after mount (pins load when the drawer
+  // opens). Adopt them once if the user has not chosen a centre and nothing has run yet.
+  const { initialCenter } = props;
+  useEffect(() => {
+    if (initialCenter && !mapCenter && !lastQuery) setMapCenter(initialCenter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCenter?.lat, initialCenter?.lon]);
+
   const handleSearch = useCallback(
-    (values: HistorySearchFormValues) => {
+    (values: HistorySearchFormValues, opts?: { auto?: boolean }) => {
       fireSearch(values, 0);
-      // Auto-close the popover on submit in standalone mode so the map is
-      // immediately visible. User can reopen via the toggle button at any time.
-      if (mode === 'standalone') {
+      // The on-open auto-search keeps the panel open (the user is about to type).
+      // An explicit submit closes it and shows the results (the two are exclusive).
+      if (!opts?.auto) {
         setSearchOpen(false);
         setResultsOpen(true);
       }
     },
-    [fireSearch, mode],
+    [fireSearch],
   );
 
   const handlePageChange = useCallback(
@@ -287,8 +295,8 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
     // new coords as defaultValues which triggers a reset inside SearchPanel.
     setMapCenter({ lat, lon });
     // Note: this doesn't auto-submit, just pre-fills the form fields.
-    // The user still clicks Search (standalone). In embedded mode,
-    // the form already submitted on mount so this is just cosmetic.
+    // The user presses Search to run it (both modes). Only the first open of the
+    // embedded panel auto-searches.
   }, []);
 
   // Clicking a pin/row only OPENS the detail drawer — it never links/selects
@@ -624,7 +632,11 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
               className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-(--palette-surface)/40"
             >
               <div className="flex items-center gap-2 rounded-full border border-(--palette-line) bg-(--palette-surface) px-4 py-2 text-sm font-medium text-(--palette-ink) shadow-md">
-                <Icon style="solid" name="spinner" className="animate-spin text-primary-700" />
+                <Icon
+                  style="solid"
+                  name="spinner"
+                  className="animate-spin text-(--palette-primary-text)"
+                />
                 {t('map.loading')}
               </div>
             </div>
@@ -950,7 +962,7 @@ export function HistorySearchMap(props: HistorySearchMapProps) {
                   <SearchPanel
                     defaultValues={formDefaults}
                     onSearch={handleSearch}
-                    autoSearch={mode === 'embedded'}
+                    autoSearch={mode === 'embedded' && !lastQuery}
                     isPending={isPending}
                   />
                 </div>

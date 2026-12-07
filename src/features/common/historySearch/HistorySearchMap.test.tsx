@@ -64,21 +64,23 @@ const mockMcPin = {
 
 const mockResult: HistorySearchResult = {
   appraisals: {
-    items: [{
-      appraisalId: 'ap-001',
-      appraisalNumber: 'RPT-2024-001',
-      lat: 13.75,
-      lon: 100.5,
-      propertyType: 'LB',
-      buildingType: 'Single House',
-      appraisedValue: 5000000,
-      appraisedDate: '2024-01-15T00:00:00Z',
-      distanceKm: 0.5,
-      province: 'Bangkok',
-      district: 'Pathum Wan',
-      subDistrict: 'Lumphini',
-      customerName: 'John Doe',
-    }],
+    items: [
+      {
+        appraisalId: 'ap-001',
+        appraisalNumber: 'RPT-2024-001',
+        lat: 13.75,
+        lon: 100.5,
+        propertyType: 'LB',
+        buildingType: 'Single House',
+        appraisedValue: 5000000,
+        appraisedDate: '2024-01-15T00:00:00Z',
+        distanceKm: 0.5,
+        province: 'Bangkok',
+        district: 'Pathum Wan',
+        subDistrict: 'Lumphini',
+        customerName: 'John Doe',
+      },
+    ],
     count: 1,
     pageNumber: 0,
     pageSize: 50,
@@ -94,9 +96,7 @@ const mockResult: HistorySearchResult = {
 const API_URL = '*/api';
 
 function setupHistorySearchHandler(result: HistorySearchResult = mockResult) {
-  server.use(
-    http.post(`${API_URL}/history-search`, async () => HttpResponse.json(result)),
-  );
+  server.use(http.post(`${API_URL}/history-search`, async () => HttpResponse.json(result)));
 }
 
 // ─── Lazy import to defer until after vi.mock hoisting ────────────────────────
@@ -176,16 +176,41 @@ describe('HistorySearchMap', () => {
     });
   });
 
+  it('closes the search panel and shows results on an explicit submit in embedded mode', async () => {
+    let searches = 0;
+    server.use(
+      http.post(`${API_URL}/history-search`, async () => {
+        searches += 1;
+        return HttpResponse.json(mockResult);
+      }),
+    );
+    const user = userEvent.setup();
+    const HistorySearchMap = await getComponent();
+    render(<HistorySearchMap mode="embedded" initialCenter={{ lat: 13.7563, lon: 100.5018 }} />);
+
+    // Opening the panel auto-searches once and keeps the panel open.
+    await user.click(screen.getByTitle('searchPanel.title'));
+    await waitFor(() => expect(searches).toBe(1));
+    // Let the auto-search settle (the submit button stops loading) before asserting.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'searchPanel.search' })).toBeEnabled(),
+    );
+    expect(screen.getByTestId('search-panel')).toBeInTheDocument();
+    expect(screen.queryByText('RPT-2024-009')).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'searchPanel.search' }));
+    await waitFor(() => expect(searches).toBe(2));
+
+    // No manual switch to the results list: the submit itself shows them.
+    expect(await screen.findByText('RPT-2024-009')).toBeInTheDocument();
+    expect(screen.queryByTestId('search-panel')).not.toBeInTheDocument();
+  });
+
   it('opens PinDetailDrawer when a result list item is clicked', async () => {
     const user = userEvent.setup();
     const HistorySearchMap = await getComponent();
 
-    render(
-      <HistorySearchMap
-        mode="embedded"
-        initialCenter={{ lat: 13.7563, lon: 100.5018 }}
-      />,
-    );
+    render(<HistorySearchMap mode="embedded" initialCenter={{ lat: 13.7563, lon: 100.5018 }} />);
 
     // Open the search panel so the embedded auto-search fires and results load.
     await user.click(screen.getByTitle('searchPanel.title'));

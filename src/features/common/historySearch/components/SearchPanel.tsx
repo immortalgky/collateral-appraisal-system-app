@@ -17,7 +17,8 @@ import DatePickerInput from '@shared/components/inputs/DatePickerInput';
 
 interface SearchPanelProps {
   defaultValues?: Partial<HistorySearchFormValues>;
-  onSearch: (values: HistorySearchFormValues) => void;
+  /** `auto` is true for the on-open autoSearch, absent for an explicit submit */
+  onSearch: (values: HistorySearchFormValues, opts?: { auto?: boolean }) => void;
   /** When true, fire search immediately on mount with defaultValues */
   autoSearch?: boolean;
   isPending?: boolean;
@@ -77,7 +78,7 @@ const INPUT_DISABLED_CLS =
 
 // Section heading style
 const GROUP_HEADING_CLS =
-  'text-[10px] font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider border-b border-blue-100 dark:border-blue-500/20 pb-1 mb-3';
+  'text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider border-b border-blue-100 dark:border-blue-500/20 pb-1 mb-3';
 
 // Shared label style — still used for the coming-soon field label and the
 // building-type / province / district / sub-district labels whose components
@@ -154,7 +155,7 @@ export function SearchPanel({
   useEffect(() => {
     if (autoSearch) {
       const id = setTimeout(() => {
-        onSearch(getValues());
+        onSearch(getValues(), { auto: true });
       }, 0);
       return () => clearTimeout(id);
     }
@@ -228,7 +229,7 @@ export function SearchPanel({
             <div>
               <label className={`${LABEL_CLS} flex items-center gap-1.5`}>
                 {t('searchPanel.oldAppraisalReportNo')}
-                <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-medium text-(--palette-warn)">
+                <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-xs font-medium text-(--palette-warn)">
                   {t('searchPanel.oldAppraisalReportNoComingSoon')}
                 </span>
               </label>
@@ -535,7 +536,7 @@ export function SearchPanel({
             />
 
             {/* Click-on-map hint */}
-            <p className="text-[10px] text-(--palette-gray-400) -mt-1">
+            <p className="text-xs text-(--palette-gray-400) -mt-1">
               {t('searchPanel.clickMapHint')}
             </p>
 

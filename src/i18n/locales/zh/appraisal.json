@@ -925,8 +925,6 @@
       "noApproachData": "暂无方法数据。",
       "noGovernmentPrice": "暂无政府评估价格数据。"
     },
-    "historySearch": "历史搜索",
-    "historySearchTitle": "历史搜索（附近估价和市场可比案例）",
     "unsavedChanges": "有未保存的更改",
     "confirmDialog": {
       "title": "提交决策摘要",
@@ -1040,7 +1038,11 @@
       "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "bands": {
+        "1": "价值不足 1000 万",
+        "2": "1000 万 – 3000 万",
+        "3": "超过 3000 万 · 须等待会议"
+      },
       "pills": {
         "below": "低于标准",
         "criterion": "符合标准",
@@ -1257,7 +1259,9 @@
     },
     "toolbar": {
       "groups": "个组",
-      "properties": "项资产"
+      "properties": "项资产",
+      "historySearch": "历史搜索",
+      "historySearchTitle": "历史搜索（附近估价和市场可比案例）"
     },
     "picker": {
       "title": "选择资产类型",
