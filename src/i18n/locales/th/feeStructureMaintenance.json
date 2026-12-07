@@ -24,7 +24,7 @@
     "isActive": "ใช้งาน"
   },
   "appraisalTypes": {
-    "New": "ประเมินใหม่",
+    "New": "รายใหม่",
     "ReAppraisal": "ประเมินทบทวน",
     "Progressive": "ประเมินตามความคืบหน้า",
     "PreAppraisal": "ประเมินเบื้องต้น (Block)"

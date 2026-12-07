@@ -257,7 +257,7 @@
     }
   },
   "directComparison": {
-    "methodName": "วิธีเปรียบเทียบโดยตรง (DC)",
+    "methodName": "วิธีเปรียบเทียบโดยตรง",
     "scoringTable": {
       "factorsHeader": "ปัจจัย (Factors)",
       "collateralHeader": "ทรัพย์ (Collateral)",
@@ -309,7 +309,7 @@
     }
   },
   "saleAdjustmentGrid": {
-    "methodName": "ตารางปรับราคาขาย (SAG)",
+    "methodName": "ตารางปรับราคาขาย",
     "scoringTable": {
       "factorsHeader": "ปัจจัย (Factors)",
       "collateralHeader": "ทรัพย์ (Collateral)",

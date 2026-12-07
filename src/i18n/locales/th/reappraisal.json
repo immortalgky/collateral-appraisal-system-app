@@ -41,7 +41,7 @@
     "fields": {
       "collateralId": "รหัสหลักประกัน",
       "reviewType": "ประเภทการทบทวน",
-      "priorSource": "เลขที่ประเมิน"
+      "priorSource": "แหล่งที่มาของเลขที่ประเมิน"
     },
     "placeholders": {
       "collateralId": "กรอกรหัสหลักประกัน",
@@ -58,7 +58,7 @@
       "reviewDateTo": "วันที่ถึง",
       "remainingDayFrom": "เหลือตั้งแต่",
       "remainingDayTo": "เหลือถึง",
-      "priorSource": "เลขที่ประเมิน"
+      "priorSource": "แหล่งที่มาของเลขที่ประเมิน"
     },
     "priorSource": {
       "CAS": "ใบในระบบ CAS",
