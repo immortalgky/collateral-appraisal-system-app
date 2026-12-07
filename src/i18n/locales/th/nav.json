@@ -68,7 +68,8 @@
       "subDistrict": "ตำบล",
       "dopaProvince": "จังหวัด",
       "dopaDistrict": "อำเภอ",
-      "dopaSubDistrict": "ตำบล"
+      "dopaSubDistrict": "ตำบล",
+      "address": "ที่อยู่"
     }
   },
   "notifications": "การแจ้งเตือน",

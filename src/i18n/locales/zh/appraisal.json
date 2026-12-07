@@ -155,7 +155,7 @@
       "PreAppraisal": "预估价"
     },
     "searchTooShort": "请至少输入 {{count}} 个字符进行搜索",
-    "searchPrefixHint": "从开头匹配。用 * 包住关键词（*关键词*）可匹配任意位置。",
+    "searchPrefixHint": "估价单号、申请单号和客户姓名可匹配值中的任意位置；其他字段从开头匹配，用 * 包住关键词（*关键词*）可匹配任意位置。",
     "searchSubstringHint": "匹配值中任意位置的内容。",
     "exportTruncatedTitle": "导出文件将被截断",
     "exportTruncatedWarning": "此搜索匹配 {{total}} 条评估记录，但导出最多包含 {{max}} 行。文件将被截断。是否继续？",
@@ -210,10 +210,10 @@
     "activityTracking": "评估进度跟踪",
     "searchTips": {
       "title": "找不到？可以这样试试",
-      "prefix": "默认从值的开头匹配 — 输入 691 可找到 69105467，输入 05467 则不行",
-      "wildcard": "用 * 包住关键词可匹配任意位置，例如 *john*",
+      "anywhere": "估价单号、申请单号和客户姓名可匹配值的任意部分，例如输入 05467 可找到 69105467",
+      "wildcard": "其他字段从开头匹配。用 * 包住关键词可匹配任意位置，例如 *john*",
       "suffix": "仅在开头加 * 可匹配值结尾的内容，例如 *john",
-      "scoped": "在搜索框左侧选择单个字段，即可匹配该字段中的任意位置",
+      "scoped": "或在搜索框左侧选择单个字段，即可匹配该字段中的任意位置",
       "minLength": "至少输入 {{count}} 个字符才会开始搜索",
       "coverageTitle": "“全部字段”会搜索哪些内容",
       "coverage": {
@@ -267,7 +267,9 @@
       "title": "密度",
       "comfortable": "宽松",
       "compact": "紧凑"
-    }
+    },
+    "matchGroup": "匹配{{field}}",
+    "matchGroupContinued": "（续）"
   },
   "appointment": {
     "sectionTitle": "预约信息",
@@ -1042,7 +1044,11 @@
     "approvalTier": {
       "label": "审批级别",
       "hint": "{{label}} {{value}} 泰铢 → 标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
+      "valueLabels": {
+        "appraisalValue": "评估价值",
+        "facilityLimit": "融资限额",
+        "other": "价值"
+      },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
       "bands": {

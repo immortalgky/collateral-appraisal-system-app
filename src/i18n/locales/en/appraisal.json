@@ -155,7 +155,7 @@
       "PreAppraisal": "Pre-Appraisal"
     },
     "searchTooShort": "Type at least {{count}} characters to search",
-    "searchPrefixHint": "Matches from the start of a value. Wrap with * (*term*) to match anywhere.",
+    "searchPrefixHint": "Appraisal no., request no. and customer name match anywhere in the value. Other fields match from the start; wrap with * (*term*) to match anywhere.",
     "searchSubstringHint": "Matches anywhere in the value.",
     "exportTruncatedTitle": "The export will be cut short",
     "exportTruncatedWarning": "This search matches {{total}} appraisals, but an export contains at most {{max}} rows. The file will be cut short. Continue?",
@@ -210,10 +210,10 @@
     "activityTracking": "Appraisal Tracking",
     "searchTips": {
       "title": "Not finding it? Try this",
-      "prefix": "Search matches from the start of a value — 691 finds 69105467, 05467 does not",
-      "wildcard": "Wrap with * to match anywhere, e.g. *john*",
+      "anywhere": "Appraisal no., request no. and customer name match any part of the value, e.g. 05467 finds 69105467",
+      "wildcard": "Other fields match from the start. Wrap with * to match anywhere, e.g. *john*",
       "suffix": "Start with * only to match the end of a value, e.g. *john",
-      "scoped": "Pick a single field in the selector left of the box to match anywhere in that field",
+      "scoped": "Or pick a single field in the selector left of the box to match anywhere in that field",
       "minLength": "Type at least {{count}} characters before the search runs",
       "coverageTitle": "What “all fields” looks at",
       "coverage": {
@@ -267,7 +267,9 @@
       "title": "Density",
       "comfortable": "Comfortable",
       "compact": "Compact"
-    }
+    },
+    "matchGroup": "Matched on {{field}}",
+    "matchGroupContinued": "(cont.)"
   },
   "appointment": {
     "sectionTitle": "Appointment Information",

@@ -495,6 +495,9 @@ function AppraisalListPage() {
     setPagedField(queryField);
     setPageNumber(0);
   }, [pagedField, queryField]);
+  // Group the all-fields rows by the field that matched. `queryField` already follows the #598
+  // fallback, so a zero-result field that widens to 'all' groups too; a pinned field never does.
+  const groupByMatch = queryField === 'all' && Boolean(debouncedSearch);
   const searchParam = useMemo(() => {
     const term = debouncedSearch || undefined;
     if (!term) return {};
@@ -504,6 +507,7 @@ function AppraisalListPage() {
   const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
     useAppraisalSearch({
       ...searchParam,
+      groupByMatch: groupByMatch || undefined,
       pageNumber: queryPage,
       pageSize,
       // Unsorted sends neither: the API orders by CreatedAt DESC when SortBy is missing.
@@ -588,6 +592,11 @@ function AppraisalListPage() {
   const items = data?.result.items ?? [];
   const totalCount = data?.result.count ?? 0;
   const totalPages = Math.ceil(totalCount / pageSize);
+  // One group for the whole result says nothing the row badge does not: no headers then.
+  const showGroupHeaders =
+    groupByMatch &&
+    items.some(i => i.matchGroup) &&
+    !items.some(i => i.matchGroupCount === totalCount);
 
   // The running row number has to be derived from the response these rows came in, not from the
   // local paging state. `keepPreviousData` means `items` lags one fetch behind, so after clicking
@@ -985,6 +994,7 @@ function AppraisalListPage() {
       await exportAppraisals(
         {
           ...searchParam,
+          groupByMatch: groupByMatch || undefined,
           sortBy: sortBy || undefined,
           sortDir: sortBy ? sortDir : undefined,
           ...activeFilters,
@@ -1243,7 +1253,19 @@ function AppraisalListPage() {
                   isSettled={isSuggestSettled}
                   failed={isError && !fallback.field}
                   minLength={MIN_SEARCH_LENGTH}
-                  items={isSuggestSettled && !fallbackField ? items.slice(0, 5) : []}
+                  // A fallback that is picked but not yet showing (failed, empty) keeps the empty
+                  // list: its rows are not the user's search and must not flash in the panel.
+                  items={
+                    isSuggestSettled && (!fallback.field || fallbackField) ? items.slice(0, 5) : []
+                  }
+                  itemsNote={
+                    fallbackField
+                      ? t('list.fallback.announce', {
+                          from: t(`list.searchFieldOptions.${searchField}`),
+                          shown: t(`list.searchFieldOptions.${fallbackField}`),
+                        })
+                      : undefined
+                  }
                   fieldOptions={searchFieldOptions}
                   field={searchField}
                   counts={fieldCounts}
@@ -1503,6 +1525,7 @@ function AppraisalListPage() {
               pinnedColumn={columnConfig.pinnedColumn}
               searchTerm={debouncedSearch}
               searchField={tableField}
+              groupHeaders={showGroupHeaders}
               emptyState={
                 <AppraisalEmptyState
                   searchField={searchField}

@@ -52,6 +52,8 @@ export interface AppraisalSearchParams {
   /** The appraisal (valuation) date range; the end day is included. */
   appraisalDateFrom?: string;
   appraisalDateTo?: string;
+  /** All-fields search only: order rows by the field that matched and fill `matchGroup*`. */
+  groupByMatch?: boolean;
   sortBy?: string;
   sortDir?: string;
   pageNumber: number;
@@ -137,6 +139,12 @@ export interface AppraisalDto {
    * without it a row can be in the result for no visible reason. Null without `search`.
    */
   matchedOn?: SearchMatch[] | null;
+  /** `groupByMatch` only (null otherwise): the highest-priority matched field, or 'address'. */
+  matchGroup?: string | null;
+  /** Rows in that group across the whole result. */
+  matchGroupCount?: number | null;
+  /** The group began on an earlier page. */
+  matchGroupContinued?: boolean | null;
   /** The previous appraisal's number (CAS or legacy AS400 book). Null when there is none. */
   prevAppraisalNumber?: string | null;
 }

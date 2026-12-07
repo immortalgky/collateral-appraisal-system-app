@@ -68,7 +68,8 @@
       "subDistrict": "Sub-district",
       "dopaProvince": "Province",
       "dopaDistrict": "District",
-      "dopaSubDistrict": "Sub-district"
+      "dopaSubDistrict": "Sub-district",
+      "address": "Address"
     }
   },
   "notifications": "Notifications",
