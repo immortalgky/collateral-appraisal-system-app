@@ -103,7 +103,7 @@
     }
   },
   "columns": {
-    "appraisalNumber": "ลูกค้า / เลขที่ประเมิน",
+    "appraisalNumber": "เลขที่ประเมิน / ลูกค้า",
     "appraisalNumberOnly": "เลขที่ประเมิน",
     "lockState": "การรับงาน",
     "requestNumber": "เลขที่คำขอ",
