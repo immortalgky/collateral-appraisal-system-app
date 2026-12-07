@@ -274,6 +274,7 @@ export default function Navbar({
                     isError={search.isError}
                     isShowingResults={search.isShowingResults}
                     expandSubstring={search.expandSubstring}
+                    canSearchSubstring={search.canSearchSubstring}
                     highlightedIndex={search.highlightedIndex}
                     seeAllIndex={search.seeAllIndex}
                     totalMatched={search.totalMatched}
