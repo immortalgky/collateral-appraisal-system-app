@@ -65,8 +65,8 @@ export function buildGroupSubject(
     (a, b) => Math.max(a, b),
   );
   const buildings = properties.filter(p => BUILDING_TYPES.has(p.propertyType as string)).length;
-  // 0 is a real count only for a land-only group; condo / machinery / flat project-model subjects stay unset.
-  if (buildings || properties.every(p => p.propertyType === 'L' || p.propertyType === 'LSL'))
+  // 0 is a real count when the group holds land but no building; condo-only / machinery-only / flat project-model subjects stay unset.
+  if (buildings || properties.some(p => p.propertyType === 'L' || p.propertyType === 'LSL'))
     overrides.totalBuilding = buildings;
 
   return { ...base, ...overrides };

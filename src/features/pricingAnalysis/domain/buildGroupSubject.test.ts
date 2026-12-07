@@ -82,6 +82,9 @@ describe('buildGroupSubject', () => {
       'totalBuilding',
     );
     expect(
+      buildGroupSubject([{ propertyType: 'L' }, { propertyType: 'MAC' }], false)?.totalBuilding,
+    ).toBe(0);
+    expect(
       buildGroupSubject([{ propertyType: 'U' }, { propertyType: 'U' }], false),
     ).not.toHaveProperty('totalBuilding');
     const withBase = buildGroupSubject([{ propertyType: 'L', totalBuildingArea: null }], false);
