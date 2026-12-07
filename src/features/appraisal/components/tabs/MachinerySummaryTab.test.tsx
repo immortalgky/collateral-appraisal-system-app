@@ -185,7 +185,7 @@ describe('MachinerySummaryTab market-demand text', () => {
     expect(screen.getByLabelText(/: พอใช้/)).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /^(No|ไม่)/ }));
     await waitFor(() => expect(screen.queryByRole('radio', { name: /สูง|High/ })).toBeNull());
-    await user.click(screen.getByRole('button', { name: /Save Draft|บันทึกร่าง/ }));
+    await user.click(screen.getByRole('button', { name: /Save Draft|บันทึกฉบับร่าง/ }));
     expect(api.mutate.mock.calls[0][0]).toMatchObject({
       marketDemandAvailable: false,
       marketDemandLevel: '',

@@ -175,7 +175,7 @@
     "priorityNormal": "ปกติ",
     "priorityHigh": "เร่งด่วน",
     "prevAppraisalReportNo": "เลขที่ประเมินเดิม",
-    "prevAppraisalValue": "ราคาการประเมินเดิม",
+    "prevAppraisalValue": "ราคาประเมินเดิม",
     "prevAppraisalDate": "วันที่ประเมินเดิม",
     "inspectionNumber": "ครั้งที่",
     "channel": "ช่องทาง",
@@ -960,7 +960,7 @@
       "section": {
         "address": "ที่อยู่",
         "building": "สิ่งปลูกสร้าง",
-        "condo": "อาคารชุด",
+        "condo": "ห้องชุด",
         "deed": "เอกสารสิทธิ์",
         "machine": "เครื่องจักร",
         "vehicle": "รถยนต์",

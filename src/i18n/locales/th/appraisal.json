@@ -1005,7 +1005,7 @@
       "showLess": "ย่อ",
       "returnsHere": "งานจะกลับมาที่นี่",
       "statusCompleted": "เสร็จสิ้น",
-      "statusRoutedBack": "ส่งกลับ",
+      "statusRoutedBack": "ส่งกลับแก้ไข",
       "previewSr": "ตัวอย่างว่างานจะไปที่ไหนเมื่อกดส่ง:",
       "ghostIdle": "เลือกการตัดสินใจเพื่อดูว่างานจะไปที่ไหน",
       "final": "จบ workflow",
@@ -2647,12 +2647,12 @@
       "pending_one": "{{count}} รายการยังไม่ได้กรอกงวดนี้: {{names}} — ถ้าบันทึกเลยจะเป็น 0%",
       "pending_other": "{{count}} รายการยังไม่ได้กรอกงวดนี้: {{names}} — ถ้าบันทึกเลยจะเป็น 0%",
       "summaryPending": "ยังไม่ได้กรอกงวดนี้ — ถ้าบันทึกเลยจะเป็น 0%",
-      "overBlocksSave": "สัดส่วนรวม {{pct}}% — กดบันทึกไม่ได้จนกว่าจะไม่เกิน 100% (บันทึกร่างได้)",
+      "overBlocksSave": "สัดส่วนรวม {{pct}}% — กดบันทึกไม่ได้จนกว่าจะไม่เกิน 100% (บันทึกฉบับร่างได้)",
       "keys": "↑ ↓ / Enter เลื่อนแถว",
       "summaryRegressed": "ต่ำกว่างวดก่อน — ใส่เหตุผลในหมายเหตุ"
     },
     "valueHint": {
-      "condo": "อาคารชุดใช้ราคาประเมินของทั้งใบงานเต็มจำนวน ไม่ว่าจะก่อสร้างไปกี่ % — ตัวเลข % ใช้บันทึกความคืบหน้าเท่านั้น ไม่ได้นำไปคูณราคา",
+      "condo": "ห้องชุดใช้ราคาประเมินของทั้งใบงานเต็มจำนวน ไม่ว่าจะก่อสร้างไปกี่ % — ตัวเลข % ใช้บันทึกความคืบหน้าเท่านั้น ไม่ได้นำไปคูณราคา",
       "noValueBase": "ยังไม่มีมูลค่าสิ่งปลูกสร้าง จึงยังคำนวณมูลค่าตามความคืบหน้าไม่ได้",
       "noValueBaseEditable": "ยังไม่มีมูลค่าสิ่งปลูกสร้าง จึงยังคำนวณมูลค่าตามความคืบหน้าไม่ได้ — กรอกมูลค่าสิ่งปลูกสร้างในแท็บอาคารก่อน"
     }
@@ -2749,7 +2749,7 @@
       "buildingInsuranceSectionTitle": "ประกันภัยอาคาร",
       "fireInsuranceCode": "เงื่อนไขการประกันอัคคีภัย",
       "buildingInsurancePrice": "ค่าที่คำนวณ",
-      "buildingInsurancePriceOverride": "ทุนประกันภัยสิ่งปลูกสร้าง (กรอกเอง)",
+      "buildingInsurancePriceOverride": "ทุนประกันภัยห้องชุด (กรอกเอง)",
       "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "buildingInsuranceEdited": "แก้ไขเอง · ค่าที่คำนวณ {{value}}",
       "buildingInsuranceFormula": "{{rate}} × {{area}} ตร.ม.",
@@ -3708,7 +3708,7 @@
       "survey": "หน้าสำรวจ",
       "rai": "ไร่",
       "ngan": "งาน",
-      "wa": "ตารางวา",
+      "wa": "ตร.ว.",
       "waShort": "ตร.ว.",
       "headings": {
         "DEED": {
@@ -3997,8 +3997,8 @@
       "roadPassInFrontOfLand": "ถนนผ่านหน้า",
       "transportationAccessType": "การคมนาคม",
       "transportationAccessTypeOther": "อื่นๆ",
-      "locationType": "ตำแหน่งอาคารชุด",
-      "locationRemark": "หมายเหตุตำแหน่งอาคารชุด",
+      "locationType": "ตำแหน่งห้องชุด",
+      "locationRemark": "หมายเหตุตำแหน่งห้องชุด",
       "otherLegalLimitations": "ข้อจำกัดอื่นๆ ที่พบ",
       "otherLegalLimitationsChip": "อื่นๆ",
       "street": "ถนน",

@@ -70,7 +70,7 @@
     "company": "บริษัท",
     "totalDiscount": "ส่วนลดรวม",
     "totalNetAmount": "ยอดสุทธิรวม",
-    "totalEstimateManday": "จำนวนวันทำงาน (man-day)",
+    "totalEstimateManday": "จำนวนวันทำงานรวม (man-day)",
     "submittedAt": "ส่งเมื่อ",
     "shortlist": "รายการคัด",
     "appraisalNumber": "เลขที่ประเมิน",
@@ -244,7 +244,7 @@
     "noDraftHint": "สลับไปแท็บ \"สร้างใหม่\" เพื่อเริ่มต้น",
     "noEligibleAppraisals": "ไม่พบการประเมินที่มีสิทธิ์",
     "noDocumentsShared": "(ไม่มีเอกสารที่แชร์)",
-    "noDocumentsFound": "ไม่พบเอกสารที่อัปโหลดสำหรับคำขอ",
+    "noDocumentsFound": "ไม่พบเอกสารที่อัปโหลดสำหรับคำขอนี้",
     "noRequestLinked": "ไม่มีคำขอที่เชื่อมโยงกับการประเมินนี้ ไม่สามารถโหลดเอกสารได้",
     "namesUnavailable": "ไม่มีชื่อ — ลองรีเฟรช"
   },
