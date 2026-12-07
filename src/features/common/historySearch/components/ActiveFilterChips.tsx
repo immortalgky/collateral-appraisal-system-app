@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ParameterDisplay from '@shared/components/ParameterDisplay';
 import type { HistorySearchFormValues } from '../types';
+import { parsePeriodYears } from '../utils';
 
 // Fields considered "attribute filters" (visible as chips).
 // Center coords, radius, and period are structural — not shown as chips.
@@ -109,11 +110,16 @@ export function ActiveFilterChips({ query, onRemove, onClearAll }: ActiveFilterC
 
   // Period — always set (defaults to Past 3 Years).
   if (query.period) {
+    const validCustom = query.period === 'Custom' && parsePeriodYears(query.periodYears);
+    // Custom without valid years is sent as Past3y, so label it that way.
+    const presetKey = query.period === 'Custom' ? 'Past3y' : query.period;
     chips.push({
       id: 'period',
       label: t('searchPanel.period'),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      value: t(`searchPanel.periodOptions.${query.period}` as any) as string,
+      value: validCustom
+        ? t('searchPanel.periodCustomValue', { count: Number(query.periodYears) })
+        : // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (t(`searchPanel.periodOptions.${presetKey}` as any) as string),
     });
   }
 

@@ -12,6 +12,7 @@ import { FormCard } from '@/shared/components/sections';
 import { isCondo } from '../../../types';
 import type { ProjectType, ProjectUnitPrice } from '../../../types';
 import { locationContribution } from '../../../utils/recomputeUnitPrice';
+import FloorName from '../../FloorName';
 import { useCondoFocus } from '../CondoShellContext';
 import { Dash, FilterChip, ToolbarDropdown, WarningNote } from './look';
 import { TOOLBAR, dataRow, dataTable } from './lookClasses';
@@ -439,7 +440,12 @@ export function CondoPriceResults({
           band: 'unit',
           header: t('unitPrice.cols.floor'),
           center: true,
-          cell: r => r.up.floor ?? <Dash />,
+          cell: r =>
+            r.up.floorNumber ? (
+              <FloorName floorNumber={r.up.floorNumber} floorLevel={r.up.floorLevel} />
+            ) : (
+              <Dash />
+            ),
         },
         {
           key: 'reg',

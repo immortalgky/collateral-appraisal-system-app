@@ -441,6 +441,7 @@
     "cols": {
       "seqNo": "ลำดับที่",
       "floor": "ชั้น",
+      "calcFloor": "ชั้นสำหรับคำนวณ {{level}}",
       "towerName": "ชื่ออาคาร",
       "regNumber": "เลขทะเบียน",
       "roomNo": "เลขห้อง",

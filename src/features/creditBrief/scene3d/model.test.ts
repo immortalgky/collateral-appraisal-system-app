@@ -1099,16 +1099,16 @@ describe('block project', () => {
         numberOfFloors: 8,
         numberOfUnits: 20,
         floors: [
-          { floor: 1, units: 4, soldUnits: 1 },
-          { floor: 2, units: 4, soldUnits: 4 },
-          { floor: null, units: 2, soldUnits: 1 },
+          { floorLevel: 1, units: 4, soldUnits: 1 },
+          { floorLevel: 2, units: 4, soldUnits: 4 },
+          { floorLevel: null, units: 2, soldUnits: 1 },
         ],
       },
       {
         towerName: 'B',
         numberOfFloors: null,
         numberOfUnits: 6,
-        floors: [{ floor: 10, units: 6, soldUnits: 0 }],
+        floors: [{ floorLevel: 10, units: 6, soldUnits: 0 }],
       },
     ],
     ...o,
@@ -1172,8 +1172,8 @@ describe('block project', () => {
       numberOfFloors: null,
       numberOfUnits: 9,
       floors: [
-        { floor: 1, units: 4, soldUnits: 1 },
-        { floor: null, units: 2, soldUnits: 1 },
+        { floorLevel: 1, units: 4, soldUnits: 1 },
+        { floorLevel: null, units: 2, soldUnits: 1 },
       ],
     };
     const base = block(project({ towers: [real] }));
@@ -1189,7 +1189,7 @@ describe('block project', () => {
       towerName: 'A',
       numberOfFloors: null,
       numberOfUnits: 4,
-      floors: [{ floor: 3, units: 4, soldUnits: 1 }],
+      floors: [{ floorLevel: 3, units: 4, soldUnits: 1 }],
       ...o,
     });
     const typo = block(
@@ -1197,8 +1197,8 @@ describe('block project', () => {
         towers: [
           t({
             floors: [
-              { floor: 3, units: 2, soldUnits: 0 },
-              { floor: 999, units: 2, soldUnits: 1 },
+              { floorLevel: 3, units: 2, soldUnits: 0 },
+              { floorLevel: 999, units: 2, soldUnits: 1 },
             ],
           }),
         ],
@@ -1222,7 +1222,7 @@ describe('block project', () => {
       towerName: 'A',
       numberOfFloors: 5,
       numberOfUnits: units,
-      floors: [{ floor: 1, units: 100, soldUnits: 10 }],
+      floors: [{ floorLevel: 1, units: 100, soldUnits: 10 }],
     });
     const spec = block(project({ towers: [t(120)] }));
     expect(spec.towers[0].units).toBe(100);
@@ -1244,8 +1244,8 @@ describe('block project', () => {
       numberOfFloors,
       numberOfUnits: 6,
       floors: [
-        { floor: 3, units: 4, soldUnits: 1 },
-        { floor: 85, units: 2, soldUnits: 0 },
+        { floorLevel: 3, units: 4, soldUnits: 1 },
+        { floorLevel: 85, units: 2, soldUnits: 0 },
       ],
     });
     const spec = block(project({ towers: [tower(30)] })).towers[0];
@@ -1261,13 +1261,15 @@ describe('block project', () => {
   });
 
   it('draws an assumed height, and only counts the tower, when no floors are recorded anywhere', () => {
-    const tower = (floors: { floor: number | null; units: number; soldUnits: number }[]) => ({
+    const tower = (floors: { floorLevel: number | null; units: number; soldUnits: number }[]) => ({
       towerName: 'A',
       numberOfFloors: null,
       numberOfUnits: 12,
       floors,
     });
-    const spec = block(project({ towers: [tower([{ floor: null, units: 12, soldUnits: 0 }])] }));
+    const spec = block(
+      project({ towers: [tower([{ floorLevel: null, units: 12, soldUnits: 0 }])] }),
+    );
     const t = spec.towers[0];
     expect(t.floors).toBe(ASSUMED_TOWER_FLOORS);
     expect(t.units).toBe(12); // the units still count
@@ -1279,7 +1281,7 @@ describe('block project', () => {
     expect(spec.callout.sub).toContain('callouts.towerHeightWarning{"n":"1"}');
     expect(spec.callout.sub).toContain('callouts.towerNoFloorWarning{"n":"1"}');
     // Floor 0 is a recorded value, not "no floor": it has its own wording.
-    const zero = block(project({ towers: [tower([{ floor: 0, units: 12, soldUnits: 0 }])] }));
+    const zero = block(project({ towers: [tower([{ floorLevel: 0, units: 12, soldUnits: 0 }])] }));
     expect(zero.towers[0].floors).toBe(ASSUMED_TOWER_FLOORS);
     expect(zero.towers[0].warned).toMatchObject({
       noHeight: true,
@@ -1287,8 +1289,9 @@ describe('block project', () => {
       nonPositive: true,
     });
     // The height does not follow the unit count.
-    const many = block(project({ towers: [tower([{ floor: null, units: 900, soldUnits: 0 }])] }))
-      .towers[0];
+    const many = block(
+      project({ towers: [tower([{ floorLevel: null, units: 900, soldUnits: 0 }])] }),
+    ).towers[0];
     expect(many.floors).toBe(ASSUMED_TOWER_FLOORS);
   });
 
@@ -1301,8 +1304,8 @@ describe('block project', () => {
             numberOfFloors: 20,
             numberOfUnits: 7,
             floors: [
-              { floor: 3, units: 4, soldUnits: 0 },
-              { floor: null, units: 3, soldUnits: 0 },
+              { floorLevel: 3, units: 4, soldUnits: 0 },
+              { floorLevel: null, units: 3, soldUnits: 0 },
             ],
           },
         ],
@@ -1319,8 +1322,8 @@ describe('block project', () => {
       numberOfFloors: 8,
       numberOfUnits: 44,
       floors: [
-        { floor: 3, units: 2, soldUnits: 0 },
-        ...Array.from({ length: 22 }, (_, i) => ({ floor: 9 + i, units: 2, soldUnits: 0 })),
+        { floorLevel: 3, units: 2, soldUnits: 0 },
+        ...Array.from({ length: 22 }, (_, i) => ({ floorLevel: 9 + i, units: 2, soldUnits: 0 })),
       ],
     };
     const spec = block(project({ towers: [above] }));
@@ -1342,9 +1345,9 @@ describe('block project', () => {
             numberOfFloors: 10,
             numberOfUnits: 9,
             floors: [
-              { floor: 0, units: 2, soldUnits: 0 },
-              { floor: -1, units: 3, soldUnits: 0 },
-              { floor: null, units: 4, soldUnits: 0 },
+              { floorLevel: 0, units: 2, soldUnits: 0 },
+              { floorLevel: -1, units: 3, soldUnits: 0 },
+              { floorLevel: null, units: 4, soldUnits: 0 },
             ],
           },
         ],
@@ -1359,7 +1362,7 @@ describe('block project', () => {
 
   it('gives implausible floors one row, however many floors there are', () => {
     const typos = Array.from({ length: 30 }, (_, i) => ({
-      floor: 1201 + i,
+      floorLevel: 1201 + i,
       units: 1,
       soldUnits: 0,
     }));
@@ -1379,7 +1382,7 @@ describe('block project', () => {
       towerName: name,
       numberOfFloors: 10,
       numberOfUnits: 2,
-      floors: [{ floor, units: 2, soldUnits: 0 }],
+      floors: [{ floorLevel: floor, units: 2, soldUnits: 0 }],
     });
     const towers = Array.from({ length: 12 }, (_, i) => tower(`T${i + 1}`, 3));
     const spec = block(project({ towers: [...towers, tower('T13', 1205)] }));
@@ -1393,7 +1396,7 @@ describe('block project', () => {
       towerName,
       numberOfFloors: 8,
       numberOfUnits: 4,
-      floors: [{ floor: 2, units: 4, soldUnits: 0 }],
+      floors: [{ floorLevel: 2, units: 4, soldUnits: 0 }],
     });
     // Unnamed sorts first, so its position is 1: the same as the real tower '1'.
     const names = (towers: ReturnType<typeof tower>[]) =>
@@ -2013,13 +2016,13 @@ describe('project counts from the brief alone', () => {
           towerName: 'A',
           numberOfFloors: 5,
           numberOfUnits: 4,
-          floors: [{ floor: 1, units: 4, soldUnits: 1 }],
+          floors: [{ floorLevel: 1, units: 4, soldUnits: 1 }],
         },
         {
           towerName: null,
           numberOfFloors: null,
           numberOfUnits: 2,
-          floors: [{ floor: 1, units: 2, soldUnits: 2 }],
+          floors: [{ floorLevel: 1, units: 2, soldUnits: 2 }],
         },
       ],
       unassignedUnits: 3,

@@ -55,7 +55,9 @@ export interface ProjectUnitDetail {
   /** Condo only */
   roomNumber: string | null;
   /** Condo only */
-  floor: number | null;
+  floorNumber: string | null;
+  /** Condo only. Calculation + sort only. */
+  floorLevel: number | null;
   /** LandAndBuilding only */
   plotNumber: string | null;
   /** LandAndBuilding only */

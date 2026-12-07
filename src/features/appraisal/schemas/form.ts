@@ -14,7 +14,6 @@ import {
   allLeaseAgreementFields,
   allMachineryFields,
   allMachinerySummaryFields,
-  reportIntroFields,
   rentalScheduleField,
 } from '../configs/fields';
 
@@ -1337,17 +1336,3 @@ export const machinerySummaryFormDefault: machinerySummaryFormType = {
   other: null,
 };
 
-// =============================================================================
-// Report intro (วัตถุประสงค์) — the 1.1 / 1.2 / 1.4 texts of the appraisal book, one record per
-// appraisal for every appraisal type. A report-only form shown in the Appraisal Book Builder
-// (see ReportIntroTab.tsx).
-// =============================================================================
-
-export const reportIntroForm = buildFormSchema(reportIntroFields);
-export type reportIntroFormType = z.infer<typeof reportIntroForm>;
-
-export const reportIntroFormDefault: reportIntroFormType = {
-  assignment: null,
-  valuationPurpose: null,
-  propertyCharacteristics: null,
-};

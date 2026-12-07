@@ -203,11 +203,13 @@ const recomputeCondo = (unit: ProjectUnitPrice, a: AssumptionInputs): ProjectUni
 
   const everyX = num(a.floorIncrementEveryXFloor);
   const incAmount = num(a.floorIncrementAmount);
-  // C# integer division truncates toward zero, so floors <= 0 give 0 or negative steps, as in the
-  // backend: no `floor > 0` guard. `+ 0` turns the -0 of floor 0 (trunc(-1 / everyX)) into 0, which
-  // would otherwise render as "-0.00".
+  // C# integer division truncates toward zero, so levels <= 0 give 0 or negative steps, as in the
+  // backend: no `floorLevel > 0` guard. `+ 0` turns the -0 of level 0 (trunc(-1 / everyX)) into 0,
+  // which would otherwise render as "-0.00". Reads the calculation level, never the "12A" name.
   const priceIncrementPerFloor =
-    unit.floor != null && everyX > 0 ? Math.trunc((unit.floor - 1) / everyX) * incAmount + 0 : 0;
+    unit.floorLevel != null && everyX > 0
+      ? Math.trunc((unit.floorLevel - 1) / everyX) * incAmount + 0
+      : 0;
 
   const totalAppraisalValue = snap(
     standardPriceTotal + locationContribution + priceIncrementPerFloor,

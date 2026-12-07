@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendixFileCount,
-  appendixSection,
   missingRequiredTypes,
   requestSections,
   valuationSection,
@@ -152,45 +151,6 @@ describe('valuationSection', () => {
   it('uses the English name outside a Thai UI', () => {
     const { documents } = valuationSection([type('V1', [])], 'en', 'Valuation');
     expect(documents[0].displayName).toBe('Name V1');
-  });
-});
-
-describe('appendixSection', () => {
-  const appendix = (code: string, sortOrder: number, documents: unknown[], over = {}) =>
-    ({
-      id: `id-${code}`,
-      appendixTypeCode: code,
-      appendixTypeName: `Name ${code}`,
-      sortOrder,
-      layoutColumns: 2,
-      documents,
-      ...over,
-    }) as never;
-  const file = (id: string, displaySequence: number, fileName: string) => ({
-    id,
-    documentId: `doc-${id}`,
-    displaySequence,
-    fileName,
-    mimeType: 'application/pdf',
-    fileSizeBytes: 100,
-  });
-
-  it('makes a row per appendix type in sort order, its files in book order, and an empty row for a type with none', () => {
-    const { documents } = appendixSection(
-      [
-        appendix('B', 2, []),
-        appendix('A', 1, [file('f2', 2, 'two.pdf'), file('f1', 1, 'one.pdf')]),
-      ],
-      a => `Shown ${a.appendixTypeCode}`,
-      'Appendix',
-    );
-    expect(documents.map(d => [d.documentType, d.fileName, d.displayName, d.id])).toEqual([
-      ['A', 'one.pdf', 'Shown A', 'f1'],
-      ['A', 'two.pdf', 'Shown A', 'f2'],
-      ['B', null, 'Shown B', 'slot-id-B'],
-    ]);
-    expect(documents[0]).toMatchObject({ documentId: 'doc-f1', fileSizeBytes: 100 });
-    expect(documents.every(d => !d.isRequired)).toBe(true);
   });
 });
 

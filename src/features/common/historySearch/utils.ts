@@ -1,5 +1,27 @@
 import type { TFunction } from 'i18next';
+import { format, subYears } from 'date-fns';
 import { findAddressBySubDistrictCode, findProvinceNameByCode } from '@shared/data/thaiAddresses';
+import type { HistorySearchFormValues, HistorySearchPeriod } from './types';
+
+export const MAX_CUSTOM_PERIOD_YEARS = 99;
+
+export function parsePeriodYears(raw: string | undefined): number | null {
+  const n = Number(raw);
+  return raw && Number.isInteger(n) && n >= 1 && n <= MAX_CUSTOM_PERIOD_YEARS ? n : null;
+}
+
+export function resolvePeriod(
+  values: Pick<HistorySearchFormValues, 'period' | 'periodYears' | 'dateFrom'>,
+  today: Date = new Date(),
+): { period: HistorySearchPeriod; dateFrom?: string } {
+  if (values.period !== 'Custom') {
+    return { period: values.period, ...(values.dateFrom && { dateFrom: values.dateFrom }) };
+  }
+  const years = parsePeriodYears(values.periodYears);
+  const dateFrom =
+    values.dateFrom || (years ? format(subYears(today, years), 'yyyy-MM-dd') : undefined);
+  return { period: 'Past3y', ...(dateFrom && { dateFrom }) };
+}
 
 /**
  * Resolves administrative address codes to a display string
