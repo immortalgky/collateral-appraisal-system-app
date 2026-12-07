@@ -20,7 +20,7 @@
     "searchIn": "Search in",
     "recent": "Recent",
     "tipLabel": "Tip:",
-    "tip": "Prefix with * to match anywhere in the value",
+    "tip": "Wrap with * (*term*) to match anywhere in the value",
     "noRecentSearches": "Your recent searches will appear here",
     "noResults": "No results found",
     "error": "Something went wrong",
@@ -68,7 +68,8 @@
       "subDistrict": "Sub-district",
       "dopaProvince": "Province",
       "dopaDistrict": "District",
-      "dopaSubDistrict": "Sub-district"
+      "dopaSubDistrict": "Sub-district",
+      "address": "Address"
     }
   },
   "notifications": "Notifications",

@@ -20,7 +20,7 @@
     "searchIn": "ค้นในฟิลด์กลุ่ม",
     "recent": "ล่าสุด",
     "tipLabel": "เคล็ดลับ:",
-    "tip": "พิมพ์ * นำหน้าเพื่อค้นแบบมีคำนั้นอยู่ตรงกลาง",
+    "tip": "ใส่ * ครอบคำ (*คำ*) เพื่อค้นคำที่อยู่ตรงไหนก็ได้",
     "noRecentSearches": "คำค้นล่าสุดจะแสดงที่นี่",
     "noResults": "ไม่พบผลลัพธ์",
     "error": "เกิดข้อผิดพลาด",
@@ -68,7 +68,8 @@
       "subDistrict": "ตำบล",
       "dopaProvince": "จังหวัด",
       "dopaDistrict": "อำเภอ",
-      "dopaSubDistrict": "ตำบล"
+      "dopaSubDistrict": "ตำบล",
+      "address": "ที่อยู่"
     }
   },
   "notifications": "การแจ้งเตือน",

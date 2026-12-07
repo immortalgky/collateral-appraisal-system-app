@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Badge from '@/shared/components/Badge';
 import Icon from '@/shared/components/Icon';
 import { KEYBOARD_RING_PLAIN, NO_OUTLINE, usePointerMode } from '@/shared/hooks/usePointerMode';
+import { searchableLength } from '@shared/api/search';
 import type { AppraisalDto } from '../../api/appraisalSearch';
 import SearchTips from './SearchTips';
 
@@ -27,6 +28,8 @@ interface SearchSuggestProps {
   failed?: boolean;
   minLength: number;
   items: AppraisalDto[];
+  /** Says where `items` came from when they are another field's rows (the #598 fallback). */
+  itemsNote?: string;
   fieldOptions: SuggestFieldOption[];
   /** The scope the box searches now: the highlighted chip. */
   field: string;
@@ -57,6 +60,7 @@ function SearchSuggest({
   failed = false,
   minLength,
   items,
+  itemsNote,
   fieldOptions,
   field,
   counts,
@@ -117,14 +121,19 @@ function SearchSuggest({
           )}
         <div className="p-3.5">
           <p className="text-sm font-medium text-(--palette-ink)">{t('list.searchTips.title')}</p>
-          <SearchTips minLength={minLength} showCoverage className="mt-2" />
+          <SearchTips
+            minLength={minLength}
+            showCoverage
+            allFields={field === 'all'}
+            className="mt-2"
+          />
           <p className="mt-3 border-t border-(--palette-line-soft) pt-2.5 text-[11px] text-(--palette-gray-400)">
             {t('list.suggest.shortcut')}
           </p>
         </div>
       </>
     );
-  } else if (trimmed.length < minLength) {
+  } else if (searchableLength(term) < minLength) {
     content = (
       <p className="p-3.5 text-xs text-amber-600 dark:text-amber-400">
         {t('list.searchTooShort', { count: minLength })}
@@ -146,33 +155,38 @@ function SearchSuggest({
               {t('list.suggest.noMatch')}
             </p>
           ) : (
-            items.map(item => {
-              const i = ++index;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-suggest-item
-                  onClick={() => onPickItem(item)}
-                  style={NO_OUTLINE}
-                  className={rowClass(i)}
-                >
-                  <span className="shrink-0 font-medium text-(--palette-primary-text)">
-                    {item.appraisalNumber}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-(--palette-ink)">
-                    {item.customerName}
-                  </span>
-                  <Badge type="status" value={item.status} size="sm">
-                    {t(`list.status.${item.status}`, { defaultValue: item.status })}
-                  </Badge>
-                </button>
-              );
-            })
+            <>
+              {itemsNote && (
+                <p className="px-2.5 pb-1.5 text-xs text-(--palette-gray-400)">{itemsNote}</p>
+              )}
+              {items.map(item => {
+                const i = ++index;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-suggest-item
+                    onClick={() => onPickItem(item)}
+                    style={NO_OUTLINE}
+                    className={rowClass(i)}
+                  >
+                    <span className="shrink-0 font-medium text-(--palette-primary-text)">
+                      {item.appraisalNumber}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-(--palette-ink)">
+                      {item.customerName}
+                    </span>
+                    <Badge type="status" value={item.status} size="sm">
+                      {t(`list.status.${item.status}`, { defaultValue: item.status })}
+                    </Badge>
+                  </button>
+                );
+              })}
+            </>
           ),
         )}
         {section(
-          t('list.suggest.searchIn', { term: trimmed }),
+          t('list.suggest.searchIn', { term: term.trim() }),
           fieldOptions.map(f => {
             const i = ++index;
             const count = counts[f.value];

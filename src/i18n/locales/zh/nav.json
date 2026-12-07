@@ -20,7 +20,7 @@
     "searchIn": "搜索字段范围",
     "recent": "最近",
     "tipLabel": "提示：",
-    "tip": "在关键词前加 * 可匹配字段中间的内容",
+    "tip": "用 * 包住关键词（*关键词*）可匹配字段中任意位置的内容",
     "noRecentSearches": "最近的搜索将显示在这里",
     "noResults": "未找到结果",
     "error": "出错了",
@@ -68,7 +68,8 @@
       "subDistrict": "区",
       "dopaProvince": "府",
       "dopaDistrict": "县",
-      "dopaSubDistrict": "区"
+      "dopaSubDistrict": "区",
+      "address": "地址"
     }
   },
   "notifications": "通知",
