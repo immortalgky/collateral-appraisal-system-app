@@ -1,131 +1,168 @@
 {
-  "list": {
+  "search": {
     "title": "Block Unit Maintenance",
-    "subtitle": "Update unit sale status for block and village projects",
-    "empty": "No projects found",
-    "emptyHint": "No block projects match your current filters",
-    "tryFilters": "Try adjusting your filters",
-    "clearFilters": "Clear",
-    "col": {
-      "reportNo": "Appraisal Number",
-      "projectName": "Project Name",
-      "projectType": "Project Type",
-      "developer": "Developer",
-      "customerName": "Customer",
-      "totalUnits": "Total",
-      "soldUnits": "Sold",
-      "unsoldUnits": "Unsold",
-      "salesProgress": "Sales Progress",
-      "updatedOn": "Last Updated At",
-      "updatedBy": "Last Updated By",
-      "updated": "Last Updated",
-      "by": "by"
-    },
-    "projectType": {
-      "label": "Project Type",
-      "placeholder": "All types"
-    },
-    "filter": {
-      "searchPlaceholder": "Search appraisal number, project name…",
-      "developerLabel": "Developer",
-      "developerPlaceholder": "Developer name"
-    }
+    "subtitle": "Open a completed block or village appraisal to correct what LOS receives and to keep unit sale status up to date",
+    "label": "Appraisal Number",
+    "placeholder": "Enter the appraisal number",
+    "open": "Open"
   },
   "detail": {
-    "title": "Block Unit Maintenance",
-    "subtitle": "Update sale status, purchase method, and financing bank for each unit",
-    "backToList": "Back",
-    "idLabel": "ID",
+    "backToSearch": "Back to search",
+    "number": "Appraisal Number",
+    "developer": "Developer",
+    "units": "Units",
     "sold": "Sold",
-    "available": "Available",
-    "noSold": "No units sold yet",
-    "noAvailable": "All units sold",
-    "searchPlaceholder": "House Number / Plot / Room / Model",
-    "dirty": "Modified",
-    "unsavedTitle": "Unsaved changes",
-    "unsavedConfirm": "You have unsaved changes on this page. If you leave now they will be lost.",
-    "unsavedLeave": "Leave page",
-    "unsavedStay": "Stay",
-    "dirtyCount_one": "{{count}} unit modified",
-    "dirtyCount_other": "{{count}} units modified",
-    "filter": {
-      "all": "All",
-      "sold": "Sold",
-      "available": "Available",
-      "soldLoan": "Sold via Loan",
-      "appraisalMin": "Estimate min",
-      "appraisalMax": "Estimate max"
+    "selectTower": "Select whole tower",
+    "selectModel": "Select whole model",
+    "deselectGroup": "Deselect",
+    "group": {
+      "tower": "Tower: {{name}}",
+      "model": "Model: {{name}}",
+      "noTower": "No tower",
+      "noModel": "No model",
+      "count_one": "{{count}} unit",
+      "count_other": "{{count}} units"
     },
-    "bulk": {
-      "selectedCount_one": "{{count}} selected",
-      "selectedCount_other": "{{count}} selected",
-      "markCash": "Mark Sold (Cash)",
-      "markLoan": "Mark Sold (Loan)",
-      "markAvailable": "Mark Available",
-      "bankPlaceholder": "Loan bank (optional)",
-      "clear": "Clear selection"
-    },
-    "donutSoldLabel": "Sold Unit",
-    "unitSuffix": "Unit",
-    "kpi": {
-      "totalEstimate": "Total Est. Value (Baht)",
-      "avgEstimate": "Avg Est. Value (Baht)"
-    },
-    "cols": {
-      "floor": "Floor Number",
-      "towerName": "Tower Name",
-      "regNumber": "Reg. Number",
-      "roomNo": "Room Number",
-      "modelType": "Model Name",
-      "usableAreaSqm": "Usable Area (Sq.M)",
-      "sellingPriceBaht": "Selling Price (Baht)",
-      "appraisalValue": "Estimate Price (Baht)",
-      "plotNo": "Plot No",
-      "houseNo": "House No",
-      "modelName": "Model Name",
-      "numFloors": "No. of Floors",
-      "landAreaSqWa": "Land Area (Sq.Wa)",
-      "updatedAt": "Updated At",
-      "updatedBy": "Updated By",
-      "lastUpdated": "Last Updated"
-    }
+    "legendOverridden": "Changed value (differs from the book)",
+    "legendHint": "— hover to see the book value",
+    "readOnly": "You can view this book but not change it.",
+    "selectAllUnits": "Select all units"
+  },
+  "fields": {
+    "projectName": "Project Name",
+    "roomNumber": "Room No",
+    "floorNumber": "Floor",
+    "usableArea": "Area Utilize (Sq.M)",
+    "buildingRegisterNumber": "Condominium Registration No.",
+    "buildingNumberOfFloors": "No. of Floors (Building)",
+    "plotNumber": "Plot No",
+    "houseNumber": "House No",
+    "landArea": "Land Area (Sq.Wa)",
+    "numberOfFloors": "No. of Floors",
+    "isSold": "Sold",
+    "purchaseBy": "Purchase By",
+    "loanBankName": "Loan Bank",
+    "condoRegistrationNumber": "Condo Unit No.",
+    "buildingNumber": "Building No.",
+    "condoProjectName": "Condominium Name"
   },
   "units": {
-    "title": "Units",
-    "updatedByLine": "by {{name}}",
-    "empty": "No units found for this project",
-    "saveChanges": "Save Changes",
-    "saving": "Saving...",
-    "noChanges": "No changes to save",
+    "empty": "This book has no units",
+    "selectUnit": "Select unit",
+    "bookValue": "Book value: {{value}}",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "clearOverride": "Clear overrides",
+    "history": "History",
+    "clearTitle": "Clear overrides",
+    "clearConfirm": "Clear every override on unit {{unit}}? The values from the book will be used again. Sale status is not changed.",
     "col": {
-      "seq": "#",
-      "modelType": "Model",
-      "location": "Location",
-      "usableArea": "Area (sqm)",
-      "sellingPrice": "Selling Price",
       "isSold": "Sold",
       "purchaseBy": "Purchase By",
       "loanBankName": "Loan Bank"
     },
     "purchaseBy": {
-      "placeholder": "Select...",
       "Cash": "Cash",
       "Loan": "Loan"
-    },
-    "selectAll": "Select all",
-    "selectUnit": "Select unit",
-    "bankNamePlaceholder": "Bank name…"
-  },
-  "errors": {
-    "loadFailed": "Failed to load projects",
-    "unitLoadFailed": "Failed to load units",
-    "saveFailed": "Failed to save changes",
-    "validation": {
-      "purchaseByRequired": "Purchase method is required when unit is sold",
-      "loanBankRequired": "Loan bank name is required when purchase method is Loan"
     }
   },
+  "bulk": {
+    "open": "Bulk edit",
+    "clear": "Clear selection",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "title_one": "Edit {{count}} unit",
+    "title_other": "Edit {{count}} units",
+    "hint": "Only the fields you fill in are applied; everything else on each unit stays as it is. A value equal to the book is not stored as an override.",
+    "overridesTitle": "Values sent to LOS",
+    "saleTitle": "Sale status",
+    "saleLabel": "Set status",
+    "sale": {
+      "keep": "No change",
+      "cash": "Sold (Cash)",
+      "loan": "Sold (Loan)",
+      "unsold": "Not sold"
+    },
+    "cancel": "Cancel",
+    "apply_one": "Apply to {{count}} unit",
+    "apply_other": "Apply to {{count}} units"
+  },
+  "excel": {
+    "title": "Upload Excel",
+    "download": "Download template",
+    "upload": "Upload Excel",
+    "choose": "Choose .xlsx file",
+    "chooseAnother": "Choose another file",
+    "ruleBlank": "A blank cell clears the override: LOS gets the book value again.",
+    "ruleEqualBook": "A value equal to the book is not stored as an override.",
+    "ruleSale": "A blank Sold cell leaves the sale status unchanged. When Sold is Yes, Purchase By is required, and Loan Bank is required when Purchase By is Loan.",
+    "checking": "Checking the file",
+    "errorsBanner_one": "{{count}} row has an error. Fix the file and upload it again; nothing can be applied until then.",
+    "errorsBanner_other": "{{count}} rows have errors. Fix the file and upload it again; nothing can be applied until then.",
+    "changesBanner_one": "{{count}} change will be applied",
+    "changesBanner_other": "{{count}} changes will be applied",
+    "noChanges": "The file has no changes compared with the current data.",
+    "col": {
+      "row": "Row",
+      "problem": "Problem",
+      "unit": "Unit",
+      "field": "Field",
+      "from": "From",
+      "to": "To"
+    },
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "applied": "Applied: {{units}} units, {{fields}} fields changed",
+    "previewFailed": "Could not read the file",
+    "applyFailed": "Could not apply the file",
+    "invalidType": "Only .xlsx files can be uploaded",
+    "tooLarge": "The file is larger than {{max}} MB",
+    "ruleTemplate": "Use the template downloaded from this book. A file from another book, or one without the template's stamp, is rejected."
+  },
+  "history": {
+    "title": "History of unit {{unit}}",
+    "loading": "Loading history",
+    "loadFailed": "Failed to load the history",
+    "empty": "No changes have been made to this unit",
+    "col": {
+      "when": "When",
+      "field": "Field",
+      "from": "From",
+      "to": "To",
+      "who": "By",
+      "source": "Source"
+    },
+    "source": {
+      "Screen": "Screen",
+      "Upload": "Excel upload",
+      "Clear": "Cleared"
+    }
+  },
+  "errors": {
+    "notFound": "No appraisal with this number was found",
+    "loadFailed": "Failed to load the appraisal. Please try again.",
+    "saveFailed": "Failed to save changes",
+    "clearFailed": "Failed to clear the overrides",
+    "downloadFailed": "Failed to download the template",
+    "validation": {
+      "loanBankRequired": "Loan bank name is required when the purchase method is Loan",
+      "invalidNumber": "Enter a valid number: areas above 0, floor counts whole numbers from 1 to 9999",
+      "purchaseByRequired": "Purchase method is required when the unit is sold",
+      "tooLong": "{{field}} is too long (at most {{max}} characters)",
+      "loanBankTooLong": "Bank name is too long (at most 200 characters)"
+    },
+    "notBlockBook": "This is not a completed block appraisal",
+    "noAccess": "You do not have permission to view this book"
+  },
   "success": {
-    "saved": "Unit sale status updated"
+    "saved": "Unit updated",
+    "bulkSaved_one": "{{count}} unit updated",
+    "bulkSaved_other": "{{count}} units updated",
+    "cleared": "Overrides cleared"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No"
   }
 }

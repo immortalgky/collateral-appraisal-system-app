@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Icon from '@/shared/components/Icon';
@@ -24,6 +24,8 @@ import { teamsChatUrl } from '@/features/creditBrief/teamsChat';
 import ProgressSpine from '@/features/creditBrief/components/ProgressSpine';
 import { phaseLabel } from '@/features/creditBrief/phaseLabels';
 import HolderCard from '@/features/creditBrief/components/HolderCard';
+import { useAuthStore } from '@features/auth/store';
+import LineageCanvas from '@/features/appraisal/components/lineage/LineageCanvas';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -124,7 +126,7 @@ interface ActivityTrackingContentProps {
   appraisalId: string;
 }
 
-const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) => {
+const ActivityTrackingDetail = ({ appraisalId }: ActivityTrackingContentProps) => {
   const { t, i18n } = useTranslation(['appraisal', 'common']);
   const localizeCompanyName = useLocalizedCompanyName();
   const canOpenWorkspace = useCanOpenAppraisalWorkspace();
@@ -821,5 +823,92 @@ const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) 
     </div>
   );
 };
+
+// ── View switch (Activity / Lineage) ─────────────────────────────────────────
+
+type TrackingView = 'activity' | 'lineage';
+
+/**
+ * Activity Tracking with a switch to the Appraisal Lineage canvas. Lives here so the
+ * search slide-over, the workspace tab and the task tree all get it.
+ *
+ * "Open activity" on a lineage node changes which appraisal is shown here, and so the selected
+ * appraisal of the lineage; "Back to …" returns to the one the panel was opened for. External company
+ * users never see the switch: the lineage endpoint refuses them (403), and the button would only lead
+ * there.
+ */
+const ActivityTrackingSwitch = ({ appraisalId }: ActivityTrackingContentProps) => {
+  const { t } = useTranslation('appraisal');
+  const isExternal = useAuthStore(s => !!s.user?.companyId);
+  const [view, setView] = useState<TrackingView>('activity');
+  const [shownId, setShownId] = useState(appraisalId);
+  const { data: original } = useGetAppraisalById(appraisalId);
+
+  if (isExternal) return <ActivityTrackingDetail appraisalId={appraisalId} />;
+
+  const views: TrackingView[] = ['activity', 'lineage'];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3 px-1">
+        <div
+          role="tablist"
+          aria-label={t('activityTracking.lineage.view.label')}
+          className="inline-flex rounded-full bg-(--palette-surface-3) p-1"
+        >
+          {views.map(v => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => setView(v)}
+              className={
+                view === v
+                  ? 'h-8 cursor-pointer rounded-full bg-primary-700 px-4 text-sm font-medium text-white'
+                  : 'h-8 cursor-pointer rounded-full px-4 text-sm font-medium text-(--palette-ink) hover:bg-(--palette-surface-2)'
+              }
+            >
+              {t(
+                v === 'activity'
+                  ? 'activityTracking.lineage.view.activity'
+                  : 'activityTracking.lineage.view.tree',
+              )}
+            </button>
+          ))}
+        </div>
+        {/* Waits for the number, so the link never reads "Back to" with nothing after it. */}
+        {shownId.toLowerCase() !== appraisalId.toLowerCase() && original?.appraisalNumber && (
+          <button
+            type="button"
+            onClick={() => setShownId(appraisalId)}
+            className="cursor-pointer text-xs font-medium text-(--palette-primary-text) hover:underline"
+          >
+            {t('activityTracking.lineage.backTo', { number: original.appraisalNumber })}
+          </button>
+        )}
+      </div>
+
+      {view === 'activity' ? (
+        // Keyed so the detail's own state starts fresh for each appraisal shown.
+        <ActivityTrackingDetail key={shownId} appraisalId={shownId} />
+      ) : (
+        <LineageCanvas
+          key={shownId}
+          appraisalId={shownId}
+          onOpenActivity={id => {
+            setShownId(id);
+            setView('activity');
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+/** Keyed by the appraisal the panel was opened for, so switching rows resets the view and selection. */
+const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) => (
+  <ActivityTrackingSwitch key={appraisalId} appraisalId={appraisalId} />
+);
 
 export default ActivityTrackingContent;

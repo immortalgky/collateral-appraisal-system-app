@@ -103,7 +103,7 @@
     }
   },
   "columns": {
-    "appraisalNumber": "客户 / 评估编号",
+    "appraisalNumber": "评估编号 / 客户",
     "appraisalNumberOnly": "评估编号",
     "lockState": "领取状态",
     "requestNumber": "申请编号",

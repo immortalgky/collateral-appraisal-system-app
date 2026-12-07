@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "Appraisal No.",
       "appraisalNumberCustomer": "Appraisal No. / Customer",
+      "prevAppraisalNumber": "Previous Appraisal No.",
       "customer": "Customer",
       "status": "Status",
       "priority": "Priority",
@@ -199,7 +200,6 @@
       "my-company-queue": "Appraisals assigned to your company"
     },
     "priorityHigh": "High priority",
-    "prevAppraisal": "From appraisal {{number}}",
     "saved": "Saved",
     "saveCurrentSearch": "Save current search",
     "searchNamePlaceholder": "Search name...",
@@ -932,8 +932,6 @@
       "noApproachData": "No approach data available.",
       "noGovernmentPrice": "No government price data available."
     },
-    "historySearch": "History Search",
-    "historySearchTitle": "History Search (nearby appraisals & market comparables)",
     "unsavedChanges": "Unsaved changes",
     "confirmDialog": {
       "title": "Submit Decision Summary",
@@ -1272,7 +1270,9 @@
     },
     "toolbar": {
       "groups": "groups",
-      "properties": "properties"
+      "properties": "properties",
+      "historySearch": "History Search",
+      "historySearchTitle": "History Search (nearby appraisals & market comparables)"
     },
     "picker": {
       "title": "Pick a property type",
@@ -1696,6 +1696,87 @@
     }
   },
   "activityTracking": {
+    "lineage": {
+      "view": {
+        "label": "View",
+        "activity": "Activity",
+        "tree": "Appraisal History"
+      },
+      "backTo": "Back to {{number}}",
+      "truncated": "This lineage is too large to show in full. Only part of it is shown.",
+      "empty": "No linked appraisals.",
+      "legacyBook": "Legacy book",
+      "legacyTag": "AS400",
+      "timeline": {
+        "axis": "Timeline months",
+        "range": "{{first}} – {{last}}",
+        "lineage": "whole lineage {{first}} – {{last}}",
+        "noApprovalDate": "No approval date"
+      },
+      "search": {
+        "placeholder": "Search appraisal number",
+        "no": "No.",
+        "noMatch": "No matching appraisal"
+      },
+      "toolbar": {
+        "mode": "Lineage view",
+        "path": "Path focus",
+        "timeline": "Timeline",
+        "sortBy": "Sort by",
+        "appraisalDate": "Appraisal date",
+        "approvalDate": "Approval date",
+        "fullTree": "Full tree",
+        "reset": "Reset view",
+        "confirmFullTree": {
+          "title": "Show the full tree?",
+          "message": "This lineage has {{count}} appraisals. Drawing them all may take a moment.",
+          "confirm": "Show full tree"
+        }
+      },
+      "thisAppraisal": "This appraisal",
+      "badge": {
+        "root": "Lineage root",
+        "latest": "Latest appraisal"
+      },
+      "inspection": "Inspection {{number}}",
+      "more": "+{{count}}",
+      "moreLabel_one": "Show {{count}} more appraisal under {{number}}",
+      "moreLabel_other": "Show {{count}} more appraisals under {{number}}",
+      "detail": {
+        "title": "Appraisal details",
+        "number": "Appraisal no.",
+        "status": "Status",
+        "cancelReason": "Cancellation reason",
+        "date": "Appraisal date",
+        "approvalDate": "Approval date",
+        "awaitingApproval": "Awaiting approval",
+        "value": "Appraisal value",
+        "baht": "THB",
+        "withheld": "Shown after committee approval",
+        "purpose": "Purpose",
+        "type": "Appraisal type",
+        "inspection": "Inspection no.",
+        "openActivity": "Open activity",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "children": "Children ({{count}})",
+        "roots": "Lineage root ({{count}})",
+        "parent": "Parent",
+        "goTo": "Go to {{number}}",
+        "showMore": "Show {{count}} more",
+        "legacyNote": "Recorded in the AS400 system. It cannot be opened in CAS."
+      },
+      "legend": {
+        "title": "Legend",
+        "root": "Lineage root",
+        "selected": "This appraisal",
+        "mainPath": "Path to this appraisal",
+        "latest": "Latest appraisal (by appraisal date)",
+        "viewing": "Viewing",
+        "more": "More appraisals, click to show",
+        "moreSample": "+N"
+      }
+    },
     "pageTitle": "Appraisal Tracking",
     "tabs": {
       "timeline": "Timeline",

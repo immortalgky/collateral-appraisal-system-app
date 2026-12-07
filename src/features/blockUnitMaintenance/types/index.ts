@@ -1,100 +1,104 @@
 import type { ProjectType } from '@/features/blockProject/types';
 
-// ─── Re-export for convenience ────────────────────────────────────────────────
 export type { ProjectType };
-
-// ─── List ─────────────────────────────────────────────────────────────────────
-
-export interface BlockUnitMaintenanceListItem {
-  collateralMasterId: string;
-  appraisalReportNo: string | null;
-  customerName: string | null;
-  projectName: string | null;
-  projectType: ProjectType;
-  developer: string | null;
-  totalUnits: number;
-  soldUnits: number;
-  unsoldUnits: number;
-  updatedOn: string | null;
-  updatedBy: string | null;
-}
-
-export interface PaginatedBlockUnitMaintenance {
-  items: BlockUnitMaintenanceListItem[];
-  totalCount: number;
-  pageNumber: number;
-  pageSize: number;
-}
-
-// ─── Project Header (detail page hero) ────────────────────────────────────────
-
-export interface BlockUnitMaintenanceProject {
-  collateralMasterId: string;
-  appraisalReportNo: string | null;
-  projectName: string | null;
-  projectType: ProjectType;
-}
-
-export interface BlockUnitMaintenanceDetail {
-  project: BlockUnitMaintenanceProject;
-  units: ProjectUnitDetail[];
-}
-
-// ─── Unit Detail ──────────────────────────────────────────────────────────────
 
 export type PurchaseMethod = 'Cash' | 'Loan';
 
-export interface ProjectUnitDetail {
-  id: string;
+/**
+ * The twelve fields LOS can read from the book and an admin can override per unit. Which ones apply
+ * depends on the project type (see `columnsFor`).
+ */
+export type OverrideField =
+  | 'projectName'
+  | 'roomNumber'
+  | 'condoRegistrationNumber'
+  | 'floorNumber'
+  | 'usableArea'
+  | 'buildingNumber'
+  | 'buildingRegisterNumber'
+  | 'buildingNumberOfFloors'
+  | 'plotNumber'
+  | 'houseNumber'
+  | 'landArea'
+  | 'numberOfFloors';
+
+/** Areas and floor counts are numbers; everything else (room, floor label, plot…) is text. */
+export type FieldValue = string | number | null;
+export type UnitValues = Record<OverrideField, FieldValue>;
+
+export interface UnitSale {
+  isSold: boolean;
+  purchaseBy: PurchaseMethod | null;
+  loanBankName: string | null;
+}
+
+export interface BlockUnit extends UnitSale {
+  projectUnitId: string;
   sequenceNumber: number;
-  modelType: string | null;
-  /** Condo only */
   towerName: string | null;
-  /** Condo only */
-  condoRegistrationNumber: string | null;
-  /** Condo only */
-  roomNumber: string | null;
-  /** Condo only */
-  floorNumber: string | null;
-  /** Condo only. Calculation + sort only. */
-  floorLevel: number | null;
-  /** LandAndBuilding only */
-  plotNumber: string | null;
-  /** LandAndBuilding only */
-  houseNumber: string | null;
-  /** LandAndBuilding only */
-  numberOfFloors: number | null;
-  /** LandAndBuilding only */
-  landArea: number | null;
-  usableArea: number | null;
-  sellingPrice: number | null;
-  isSold: boolean;
-  purchaseBy: PurchaseMethod | null;
-  loanBankName: string | null;
-
-  lastAppraisedValue: number | null;
-  updatedAt: string | null;
-  updatedBy: string | null;
+  modelType: string | null;
+  /** What the book says. */
+  book: UnitValues;
+  /** What an admin has changed; null = use the book. */
+  override: UnitValues;
 }
 
-// ─── Update Payload ───────────────────────────────────────────────────────────
-
-export interface UnitSaleInfo {
-  unitId: string;
-  isSold: boolean;
-  purchaseBy: PurchaseMethod | null;
-  loanBankName: string | null;
+export interface BlockBook {
+  appraisalId: string;
+  appraisalNumber: string;
+  projectType: ProjectType;
+  projectName: string | null;
+  developer: string | null;
+  status: string;
+  totalUnits: number;
+  soldUnits: number;
+  units: BlockUnit[];
 }
 
-export interface UpdateUnitSaleStatusPayload {
-  items: UnitSaleInfo[];
+// ─── Write payload (PUT /units) ───────────────────────────────────────────────
+
+export interface UnitPayload {
+  projectUnitId: string;
+  /** `null` keeps the unit's current overrides (a sale-only edit); an object replaces them all. */
+  override: UnitValues | null;
+  /** `null` leaves the unit's sale status unchanged. */
+  sale: UnitSale | null;
 }
 
-// ─── Local Edit State ─────────────────────────────────────────────────────────
+// ─── Excel ────────────────────────────────────────────────────────────────────
 
-/** Mutable edit state tracked per-unit in local state Map. */
-export interface UnitEditState {
-  isSold: boolean;
-  purchaseBy: PurchaseMethod | null;
-  loanBankName: string;
+export interface ExcelChange {
+  projectUnitId: string;
+  sequenceNumber: number;
+  unitLabel: string;
+  field: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface ExcelRowError {
+  row: number | null;
+  message: string;
+}
+
+export interface ExcelPreview {
+  changes: ExcelChange[];
+  errors: ExcelRowError[];
+}
+
+export interface ExcelApplyResult {
+  changedUnits: number;
+  changedFields: number;
+}
+
+// ─── History ──────────────────────────────────────────────────────────────────
+
+export interface UnitHistoryEntry {
+  field: string;
+  oldValue: string | null;
+  newValue: string | null;
+  changedBy: string | null;
+  changedOn: string;
+  /** "Screen" | "Upload" | "Clear" */
+  source: string;
 }

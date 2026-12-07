@@ -729,7 +729,7 @@ py-1 text-sm text-gray-700 hover:bg-gray-100`, active `bg-primary-50 text-primar
 bg-(--palette-surface) px-6 py-[0.7143rem] shadow-[0_-0.2857rem_1rem_rgb(16_24_40/0.06)]` (Compact
   `py-[0.5714rem]`). Left: "ยกเลิก" (`ghost`), "ลบ" (`dangerOutline`, where deletion is allowed), then the unsaved
   indicator "มีการแก้ไขที่ยังไม่บันทึก" (`role="status"`, `text-xs font-medium text-(--palette-warn)`, a
-  0.5rem `bg-amber-500` dot before it) only while dirty. Right: "บันทึกร่าง" (`ghost`) and "บันทึก"
+  0.5rem `bg-amber-500` dot before it) only while dirty. Right: "บันทึกฉบับร่าง" (`ghost`) and "บันทึก"
   (`primary`, check icon). Hidden in read-only mode. Buttons take their layout's heights (17.10).
 - **Missing fields** (how a form reports errors; `src/shared/components/form/missing/`):
 
@@ -820,14 +820,14 @@ by the global outline; new variant `dangerOutline`. These apply app-wide, not on
 | Use in a form                                      | Variant and size (Standard / Compact height)     |
 | -------------------------------------------------- | ------------------------------------------------ |
 | บันทึก                                             | `primary` `md`, check icon (34 / 30)             |
-| บันทึกร่าง, ยกเลิก                                 | `ghost` `md`                                     |
+| บันทึกฉบับร่าง, ยกเลิก                             | `ghost` `md`                                     |
 | ลบ (page level)                                    | `dangerOutline` `md`                             |
 | "+ เพิ่ม…" under a Standard table, empty-state add | `outline` `sm` (30 / 26), plus icon              |
 | Compact add link in a band                         | text link, not a Button (17.7)                   |
 | Photo "เพิ่มรูป", "ดูทั้งหมด" link                 | `outline` `sm` / `text-xs text-primary-700` link |
 
 `outline` borders use the control edge `--palette-input-edge`; `ghost` is borderless (`border-transparent`) with no fill
-in both layouts, hover `--palette-surface-3`, so ยกเลิก and บันทึกร่าง look the same in Standard and Compact; `outline`, `ghost` and `dangerOutline`
+in both layouts, hover `--palette-surface-3`, so ยกเลิก and บันทึกฉบับร่าง look the same in Standard and Compact; `outline`, `ghost` and `dangerOutline`
 text and hover read `--palette-ink` / `--palette-surface-3` / `--palette-req*`, so they hold 4.5:1 in dark. The solid
 colours use a shade that holds 4.5:1 with white text: `danger-600`, `green-700` (success), `blue-700` (info);
 `warning` uses `warning-content`; `secondary` uses `secondary-content`. Icon-only buttons are 17.7's row-action

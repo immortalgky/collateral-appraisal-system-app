@@ -253,7 +253,7 @@ describe('PoolTaskListPage', () => {
     });
     render(<PoolTaskListPage {...props} visibleColumns={['appraisalNumber', 'status']} />);
     const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[0];
-    expect(cell).toHaveTextContent(/^SJSomchai Jaidee—$/);
+    expect(cell).toHaveTextContent(/^—Somchai Jaidee$/);
     expect(cell).not.toHaveTextContent('REQ-');
     expect(within(cell).queryByRole('button')).toBeNull();
   });

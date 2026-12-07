@@ -113,8 +113,8 @@
     },
     "types": {
       "New": "รายใหม่",
-      "ReAppraisal": "ประเมินใหม่",
-      "Progressive": "ตามความคืบหน้า",
+      "ReAppraisal": "ประเมินทบทวน",
+      "Progressive": "ประเมินตามความคืบหน้า",
       "PreAppraisal": "ประเมินเบื้องต้น"
     },
     "table": {

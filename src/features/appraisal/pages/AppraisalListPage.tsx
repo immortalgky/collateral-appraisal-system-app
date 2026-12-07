@@ -111,7 +111,7 @@ const COLUMN_STORAGE_KEY = 'appraisal-list-columns';
  * Only visibility uses it — widths, density and the row-number switch keep COLUMN_STORAGE_KEY,
  * so those preferences survive a reset.
  */
-const COLUMN_LAYOUT_VERSION = '06a25b16';
+const COLUMN_LAYOUT_VERSION = 'ef60ba3c';
 
 /**
  * Which column the free-text box searches.

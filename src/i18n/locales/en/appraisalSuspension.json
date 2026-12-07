@@ -2,14 +2,13 @@
   "page": {
     "title": "Appraisal Suspension",
     "subtitle": "Suspend external channels from retrieving a Completed appraisal's result",
-    "searchPlaceholder": "Search by appraisal number",
+    "searchPlaceholder": "Search appraisal no. or customer name",
     "filter": {
       "All": "All",
       "Active": "Active",
       "Suspended": "Suspended"
     },
     "clearSearch": "Clear search",
-    "searchTooShort": "Type at least {{count}} characters to search",
     "resultCount_one": "{{count}} appraisal",
     "resultCount_other": "{{count}} appraisals"
   },
@@ -27,7 +26,7 @@
     "empty": "No appraisals found",
     "suspended": "Suspended",
     "active": "Active",
-    "prompt": "Please search for an appraisal number"
+    "prompt": "Type at least {{count}} characters to search by appraisal number or customer name"
   },
   "action": {
     "suspend": "Suspend",
