@@ -1037,6 +1037,53 @@ describe('AppraisalListPage search fallback (#598) and *term* (#597)', () => {
     expect(useAppraisalSearch.mock.calls.every(c => !c[0].search)).toBe(true);
   });
 
+  describe('suggest panel', () => {
+    const goTo = () => document.querySelector('[data-suggest-panel]') as HTMLElement | null;
+    const note = () =>
+      L('fallback.announce')
+        .replace('{{from}}', L('searchFieldOptions.all'))
+        .replace('{{shown}}', L('searchFieldOptions.customerName'));
+    const typeTerm = async (user: ReturnType<typeof render>['user']) => {
+      const box = screen.getByRole('search').querySelector('input')!;
+      await user.click(box);
+      await user.clear(box);
+      await user.type(box, 'ทดสอบ');
+      await waitFor(() => expect(banner()).toBeTruthy());
+    };
+
+    it('lists the fallback rows with a caption saying where they came from', async () => {
+      const { user } = render(<AppraisalListPage />);
+      await typeTerm(user);
+      const row = within(goTo()!).getByText('69105467').closest('[data-suggest-item]');
+      expect(row).toBeTruthy();
+      expect(within(goTo()!).getByText(note())).toBeTruthy();
+      expect(within(goTo()!).queryByText(L('suggest.noMatch'))).toBeNull();
+    });
+
+    it('shows no fallback rows while the fallback resolves', async () => {
+      useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+        p.customerName ? { ...result([item], 12), isFetching: true } : result([], 0),
+      );
+      const { user } = render(<AppraisalListPage />);
+      const box = screen.getByRole('search').querySelector('input')!;
+      await user.click(box);
+      await user.type(box, 'ทดสอบ');
+      await waitFor(() => expect(lastListParams()).toMatchObject({ customerName: 'ทดสอบ' }));
+      expect(within(goTo()!).queryByText('69105467')).toBeNull();
+      expect(within(goTo()!).queryByText(note())).toBeNull();
+    });
+
+    it('is unchanged without a fallback: no caption, rows of the selected field', async () => {
+      useAppraisalSearch.mockImplementation(() => result([item], 1));
+      const { user } = render(<AppraisalListPage />);
+      const box = screen.getByRole('search').querySelector('input')!;
+      await user.click(box);
+      await user.type(box, 'ทดสอบ');
+      await waitFor(() => expect(within(goTo()!).queryByText('69105467')).toBeTruthy());
+      expect(within(goTo()!).queryByText(/Not found|ไม่พบใน/)).toBeNull();
+    });
+  });
+
   it('drops a fallback that settles empty (a stale count picked it) to the plain empty state', async () => {
     counts = { all: 0, customerName: 12, appraisalNumber: 0, requestNumber: 0 };
     useAppraisalSearch.mockImplementation(() => result([], 0));
@@ -1051,5 +1098,175 @@ describe('AppraisalListPage search fallback (#598) and *term* (#597)', () => {
         name: L('emptyActions.tryWildcard').replace('{{term}}', '*ทดสอบ*'),
       }),
     ).toBeTruthy();
+  });
+});
+
+describe('AppraisalListPage group by match (T6)', () => {
+  type Grouped = Partial<typeof item> & {
+    matchGroup?: string;
+    matchGroupCount?: number;
+    matchGroupContinued?: boolean;
+  };
+  const grouped = (over: Grouped[]) =>
+    over.map((o, i) => ({ ...item, id: `g${i}`, appraisalNumber: `N${i}`, ...o }));
+  const cust = { matchGroup: 'customerName', matchGroupCount: 12, matchGroupContinued: false };
+  const addr = { matchGroup: 'address', matchGroupCount: 3, matchGroupContinued: false };
+  const fieldLabel = (f: string) => i18n.t(`nav:search.fields.${f}` as never) as string;
+  const headerText = (f: string, count: number, cont = false) =>
+    `${L('matchGroup').replace('{{field}}', fieldLabel(f))}${cont ? L('matchGroupContinued') : ''}· ${count}`;
+  const headers = () => Array.from(document.querySelectorAll('tbody th[scope=colgroup]'));
+
+  const respond = (items: object[], count: number) =>
+    useAppraisalSearch.mockImplementation(() => ({
+      data: { result: { items, count, pageNumber: 0, pageSize: 25 } },
+      isLoading: false,
+      isFetching: false,
+      isPlaceholderData: false,
+      isError: false,
+      error: null,
+    }));
+
+  beforeEach(() => {
+    localStorage.clear();
+    exportAppraisals.mockReset().mockResolvedValue(undefined);
+    useAppraisalGroups.mockReset().mockReturnValue({ data: groups, isLoading: false });
+    useAppraisalSearchCounts.mockReset().mockImplementation(() => ({}));
+    useAppraisalSearch.mockReset();
+    respond(grouped([{ ...cust }, { ...cust }, { ...addr }]), 15);
+  });
+
+  const exportCsv = async (user: ReturnType<typeof render>['user']) => {
+    await user.click(screen.getByRole('button', { name: new RegExp(L('export')) }));
+    await user.click(await screen.findByRole('button', { name: L('exportCsv') }));
+  };
+
+  it('sends groupByMatch for all fields with a term, and draws one header per group', async () => {
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await waitFor(() => expect(lastListParams().groupByMatch).toBe(true));
+    const h = headers();
+    expect(h.map(c => c.textContent)).toEqual([
+      headerText('customerName', 12),
+      headerText('address', 3),
+    ]);
+  });
+
+  it('does not send it for a pinned field', async () => {
+    render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ&searchField=customerName'],
+    });
+    await waitFor(() => expect(lastListParams().customerName).toBe('ทดสอบ'));
+    expect(lastListParams().groupByMatch).toBeUndefined();
+    expect(headers()).toHaveLength(0);
+  });
+
+  it('does not send it without a term', () => {
+    render(<AppraisalListPage />);
+    expect(lastListParams().groupByMatch).toBeUndefined();
+  });
+
+  it('sends it when a pinned field falls back to all fields', async () => {
+    useAppraisalSearchCounts.mockImplementation((...a: unknown[]) =>
+      a[3] ? { all: 15, requestNumber: 0 } : {},
+    );
+    useAppraisalSearch.mockImplementation((p: Record<string, unknown>) =>
+      p.search
+        ? {
+            data: {
+              result: {
+                items: grouped([{ ...cust }, { ...addr }]),
+                count: 15,
+                pageNumber: 0,
+                pageSize: 25,
+              },
+            },
+            isLoading: false,
+            isFetching: false,
+            isPlaceholderData: false,
+            isError: false,
+            error: null,
+          }
+        : {
+            data: { result: { items: [], count: 0, pageNumber: 0, pageSize: 25 } },
+            isLoading: false,
+            isFetching: false,
+            isPlaceholderData: false,
+            isError: false,
+            error: null,
+          },
+    );
+    render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ&searchField=appraisalNumber'],
+    });
+    await waitFor(() =>
+      expect(lastListParams()).toMatchObject({ search: 'ทดสอบ', groupByMatch: true }),
+    );
+    expect(
+      useAppraisalSearch.mock.calls.some(
+        ([p]) => p.appraisalNumber && p.groupByMatch === undefined,
+      ),
+    ).toBe(true);
+    expect(headers().length).toBeGreaterThan(0);
+  });
+
+  it('marks a group that began on an earlier page, keeping the whole-group count', async () => {
+    respond(
+      grouped([
+        { ...cust, matchGroupContinued: true },
+        { ...cust, matchGroupContinued: true },
+      ]),
+      40,
+    );
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    const th = (
+      await waitFor(() => {
+        expect(headers().length).toBeGreaterThan(0);
+        return headers();
+      })
+    )[0];
+    expect(th.textContent).toBe(headerText('customerName', 12, true));
+  });
+
+  it('draws no headers when the whole result is one group', async () => {
+    respond(
+      grouped([
+        { ...cust, matchGroupCount: 2 },
+        { ...cust, matchGroupCount: 2 },
+      ]),
+      2,
+    );
+    render(<AppraisalListPage />, { initialEntries: ['/appraisals/search?search=ทดสอบ'] });
+    await screen.findByText('N0');
+    expect(headers()).toHaveLength(0);
+  });
+
+  it('keeps the headers after a column sort, and sends the sort with groupByMatch', async () => {
+    const { user } = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await user.click(
+      await screen.findByRole('columnheader', { name: new RegExp(L('columns.status')) }),
+    );
+    await waitFor(() => expect(lastListParams().sortBy).toBeTruthy());
+    expect(lastListParams().groupByMatch).toBe(true);
+    expect(headers()).toHaveLength(2);
+  });
+
+  it('passes groupByMatch to the export under the same condition only', async () => {
+    const first = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ'],
+    });
+    await exportCsv(first.user);
+    expect(exportAppraisals.mock.calls[0][0]).toMatchObject({
+      search: 'ทดสอบ',
+      groupByMatch: true,
+    });
+    first.unmount();
+
+    exportAppraisals.mockClear();
+    const second = render(<AppraisalListPage />, {
+      initialEntries: ['/appraisals/search?search=ทดสอบ&searchField=customerName'],
+    });
+    await exportCsv(second.user);
+    expect(exportAppraisals.mock.calls[0][0].groupByMatch).toBeUndefined();
   });
 });

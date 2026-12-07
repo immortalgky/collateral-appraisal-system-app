@@ -77,6 +77,8 @@ interface AppraisalResultsTableProps {
   searchTerm?: string;
   /** The field a single-field search looked at; 'all' (the default) reads `matchedOn` instead. */
   searchField?: string;
+  /** All-fields results arrive grouped by the field that matched: draw a header row per group. */
+  groupHeaders?: boolean;
 }
 
 function AppraisalResultsTable({
@@ -97,6 +99,7 @@ function AppraisalResultsTable({
   pinnedColumn,
   searchTerm,
   searchField = 'all',
+  groupHeaders = false,
 }: AppraisalResultsTableProps) {
   const compact = density === 'compact';
   // A row gets the focus back when its drawer closes; that is a keyboard ring only after the
@@ -621,206 +624,233 @@ function AppraisalResultsTable({
             items.map((item, index) => {
               const isLoadingRow = loadingRowId === item.id;
               const isAnyLoading = loadingRowId !== undefined;
+              const prev = items[index - 1];
+              const groupHeader =
+                groupHeaders && item.matchGroup && item.matchGroup !== prev?.matchGroup ? (
+                  <tr
+                    key={`group-${item.matchGroup}`}
+                    className={isAnyLoading ? 'opacity-60' : undefined}
+                  >
+                    <th
+                      scope="colgroup"
+                      colSpan={columns.length + (showRowNumber ? 1 : 0)}
+                      className="bg-(--palette-surface-2) px-3 py-1.5 text-left"
+                    >
+                      {/* sticky: stays in view while a wide table scrolls sideways */}
+                      <span className="sticky left-3 inline-flex items-baseline gap-1.5 text-sm font-semibold text-(--palette-gray-600)">
+                        {t('list.matchGroup', { field: fieldLabel(item.matchGroup) })}
+                        {item.matchGroupContinued && <span>{t('list.matchGroupContinued')}</span>}
+                        {item.matchGroupCount != null && (
+                          <span className="text-xs font-normal tabular-nums">
+                            · {item.matchGroupCount.toLocaleString()}
+                          </span>
+                        )}
+                      </span>
+                    </th>
+                  </tr>
+                ) : null;
               return (
-                <tr
-                  key={item.id}
-                  onClick={() => !isAnyLoading && onRowClick(item)}
-                  onKeyDown={e => {
-                    if (!isAnyLoading && (e.key === 'Enter' || e.key === ' ')) onRowClick(item);
-                  }}
-                  tabIndex={0}
-                  // The global :focus-visible outline can only be switched off inline; the ring is inset
-                  // so it stays inside the row, clear of the pinned column's shadow.
-                  style={{ outline: 'none' }}
-                  className={`group transition-colors ${
-                    pointerMode
-                      ? ''
-                      : 'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
-                  } ${
-                    isLoadingRow
-                      ? 'bg-(--palette-accent-wash) cursor-wait'
-                      : isAnyLoading
-                        ? 'cursor-wait opacity-60'
-                        : 'hover:bg-(--palette-surface-2) cursor-pointer'
-                  }`}
-                >
-                  {showRowNumber && (
-                    <td
-                      className={`${cellPad} text-center text-(--palette-gray-400) text-table ${pinned ? pinBody(isLoadingRow, isAnyLoading) : ''}`}
-                      style={pinned ? { left: 0 } : undefined}
-                    >
-                      {pageNumber * pageSize + index + 1}
-                    </td>
-                  )}
-                  {columns.map((col, colIndex) => (
-                    <td
-                      key={col.key}
-                      className={`${cellPad} text-(--palette-gray-600) text-table ${
-                        layout ? 'overflow-hidden text-ellipsis whitespace-nowrap' : ''
-                      } ${pinned && colIndex === 0 ? `${pinBody(isLoadingRow, isAnyLoading)} ${pinEdge}` : ''}`}
-                      style={pinned && colIndex === 0 ? { left: pinnedLeft } : undefined}
-                    >
-                      {col.render ? (
-                        col.key === 'appraisalCustomer' ? (
-                          <span className="font-medium text-(--palette-primary-text) inline-flex items-center gap-1.5">
-                            {isLoadingRow && (
-                              <Icon
-                                name="spinner"
-                                style="solid"
-                                className="size-3 animate-spin text-(--palette-primary-text) shrink-0"
-                              />
-                            )}
-                            {col.render(item)}
-                          </span>
-                        ) : (
-                          col.render(item)
-                        )
-                      ) : col.key === 'status' ? (
-                        // Badge keeps its own English statusLabelMap and does not go through i18n.
-                        // `children` wins over that map, so the translated text is passed in here
-                        // rather than by changing Badge — which 31 other files render.
-                        // The colour still keys off the raw `value`.
-                        // Cancelled is red here (Badge's own status map has it grey, for every other
-                        // screen), so a dead job stands out from the live ones.
-                        <Badge
-                          type="status"
-                          value={item.status}
-                          tone={item.status === 'Cancelled' ? 'red' : undefined}
-                          size="sm"
-                        >
-                          {t(`list.status.${item.status}`, { defaultValue: item.status })}
-                        </Badge>
-                      ) : col.key === 'priority' ? (
-                        // Only High is marked. Normal is most rows, and a badge on every one of them
-                        // hid the few that matter.
-                        item.priority === 'High' ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--palette-danger)">
-                            <Icon style="solid" name="flag" className="size-3" />
-                            {t('list.priority.High')}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-(--palette-gray-400)">
-                            {t(`list.priority.${item.priority}`, { defaultValue: item.priority })}
-                          </span>
-                        )
-                      ) : col.key === 'slaStatus' ? (
-                        slaCell(item)
-                      ) : col.key === 'assignee' ? (
-                        assigneeCell(item)
-                      ) : col.key === 'requestor' ? (
-                        personCell(
-                          item.requestorName,
-                          item.requestorCode,
-                          termFor(item, 'requestorName'),
-                        )
-                      ) : col.key === 'appointmentDateTime' &&
-                        item.appointmentDateTime &&
-                        isToday(new Date(item.appointmentDateTime)) ? (
-                        <span className="font-semibold text-(--palette-primary-text)">
-                          {t('list.today')}{' '}
-                          {formatDate(new Date(item.appointmentDateTime), 'HH:mm')}
-                        </span>
-                      ) : col.key === 'bankingSegment' && item.bankingSegment ? (
-                        // One neutral badge: the segment is a label, not a state, and a colour per
-                        // code competed with the colours that do mean something (status, SLA).
-                        <span className="inline-flex max-w-full items-center rounded-md bg-(--palette-surface-3) px-2 py-0.5 text-xs font-medium text-(--palette-gray-600)">
-                          <span className="truncate">{getCellValue(item, 'bankingSegment')}</span>
-                        </span>
-                      ) : col.key === 'appraisalCustomer' ? (
-                        // Number over customer. The wrapper is inline so it is as wide as its
-                        // widest line. Compact density puts both on one line, like it drops
-                        // every other second line: the name takes the cell's width and the
-                        // flag / ban icons stay at the right edge.
-                        <span
-                          className={
-                            compact
-                              ? 'flex w-full min-w-0 items-baseline gap-2'
-                              : 'inline-flex max-w-full flex-col'
-                          }
-                        >
-                          <span
-                            className={`${compact ? 'flex min-w-0 flex-1' : 'inline-flex'} items-center gap-1.5 font-medium text-(--palette-primary-text)`}
-                          >
-                            {isLoadingRow && (
-                              <Icon
-                                name="spinner"
-                                style="solid"
-                                className="size-3 animate-spin text-(--palette-primary-text) shrink-0"
-                              />
-                            )}
-                            <span className="shrink-0">
-                              <Highlight
-                                text={item.appraisalNumber}
-                                term={termFor(item, 'appraisalNumber')}
-                                appraisalNumber
-                              />
+                <Fragment key={item.id}>
+                  {groupHeader}
+                  <tr
+                    onClick={() => !isAnyLoading && onRowClick(item)}
+                    onKeyDown={e => {
+                      if (!isAnyLoading && (e.key === 'Enter' || e.key === ' ')) onRowClick(item);
+                    }}
+                    tabIndex={0}
+                    // The global :focus-visible outline can only be switched off inline; the ring is inset
+                    // so it stays inside the row, clear of the pinned column's shadow.
+                    style={{ outline: 'none' }}
+                    className={`group transition-colors ${
+                      pointerMode
+                        ? ''
+                        : 'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
+                    } ${
+                      isLoadingRow
+                        ? 'bg-(--palette-accent-wash) cursor-wait'
+                        : isAnyLoading
+                          ? 'cursor-wait opacity-60'
+                          : 'hover:bg-(--palette-surface-2) cursor-pointer'
+                    }`}
+                  >
+                    {showRowNumber && (
+                      <td
+                        className={`${cellPad} text-center text-(--palette-gray-400) text-table ${pinned ? pinBody(isLoadingRow, isAnyLoading) : ''}`}
+                        style={pinned ? { left: 0 } : undefined}
+                      >
+                        {pageNumber * pageSize + index + 1}
+                      </td>
+                    )}
+                    {columns.map((col, colIndex) => (
+                      <td
+                        key={col.key}
+                        className={`${cellPad} text-(--palette-gray-600) text-table ${
+                          layout ? 'overflow-hidden text-ellipsis whitespace-nowrap' : ''
+                        } ${pinned && colIndex === 0 ? `${pinBody(isLoadingRow, isAnyLoading)} ${pinEdge}` : ''}`}
+                        style={pinned && colIndex === 0 ? { left: pinnedLeft } : undefined}
+                      >
+                        {col.render ? (
+                          col.key === 'appraisalCustomer' ? (
+                            <span className="font-medium text-(--palette-primary-text) inline-flex items-center gap-1.5">
+                              {isLoadingRow && (
+                                <Icon
+                                  name="spinner"
+                                  style="solid"
+                                  className="size-3 animate-spin text-(--palette-primary-text) shrink-0"
+                                />
+                              )}
+                              {col.render(item)}
                             </span>
-                            {compact && customerInfo(item)}
-                            {item.priority === 'High' && (
-                              // Only High is marked (Normal is most rows). The Priority column is
-                              // off by default, so this flag is how a high-priority job shows.
-                              <span
-                                role="img"
-                                title={t('list.priorityHigh')}
-                                aria-label={t('list.priorityHigh')}
-                                className="inline-flex shrink-0 text-(--palette-danger)"
-                              >
-                                <Icon style="solid" name="flag" className="size-3" />
-                              </span>
-                            )}
-                            {item.isSuspended && (
-                              <span
-                                role="img"
-                                title={t('list.isSuspended.tooltip')}
-                                aria-label={t('list.isSuspended.tooltip')}
-                                className="inline-flex shrink-0 text-(--palette-danger)"
-                              >
-                                <Icon style="solid" name="ban" className="text-xs" />
-                              </span>
-                            )}
+                          ) : (
+                            col.render(item)
+                          )
+                        ) : col.key === 'status' ? (
+                          // Badge keeps its own English statusLabelMap and does not go through i18n.
+                          // `children` wins over that map, so the translated text is passed in here
+                          // rather than by changing Badge — which 31 other files render.
+                          // The colour still keys off the raw `value`.
+                          // Cancelled is red here (Badge's own status map has it grey, for every other
+                          // screen), so a dead job stands out from the live ones.
+                          <Badge
+                            type="status"
+                            value={item.status}
+                            tone={item.status === 'Cancelled' ? 'red' : undefined}
+                            size="sm"
+                          >
+                            {t(`list.status.${item.status}`, { defaultValue: item.status })}
+                          </Badge>
+                        ) : col.key === 'priority' ? (
+                          // Only High is marked. Normal is most rows, and a badge on every one of them
+                          // hid the few that matter.
+                          item.priority === 'High' ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--palette-danger)">
+                              <Icon style="solid" name="flag" className="size-3" />
+                              {t('list.priority.High')}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-(--palette-gray-400)">
+                              {t(`list.priority.${item.priority}`, { defaultValue: item.priority })}
+                            </span>
+                          )
+                        ) : col.key === 'slaStatus' ? (
+                          slaCell(item)
+                        ) : col.key === 'assignee' ? (
+                          assigneeCell(item)
+                        ) : col.key === 'requestor' ? (
+                          personCell(
+                            item.requestorName,
+                            item.requestorCode,
+                            termFor(item, 'requestorName'),
+                          )
+                        ) : col.key === 'appointmentDateTime' &&
+                          item.appointmentDateTime &&
+                          isToday(new Date(item.appointmentDateTime)) ? (
+                          <span className="font-semibold text-(--palette-primary-text)">
+                            {t('list.today')}{' '}
+                            {formatDate(new Date(item.appointmentDateTime), 'HH:mm')}
                           </span>
-                          {!compact && customerInfo(item)}
-                          {matchedOnLine(item)}
-                        </span>
-                      ) : col.key === 'prevAppraisalNumber' && item.prevAppraisalNumber ? (
-                        <span className="tabular-nums">
+                        ) : col.key === 'bankingSegment' && item.bankingSegment ? (
+                          // One neutral badge: the segment is a label, not a state, and a colour per
+                          // code competed with the colours that do mean something (status, SLA).
+                          <span className="inline-flex max-w-full items-center rounded-md bg-(--palette-surface-3) px-2 py-0.5 text-xs font-medium text-(--palette-gray-600)">
+                            <span className="truncate">{getCellValue(item, 'bankingSegment')}</span>
+                          </span>
+                        ) : col.key === 'appraisalCustomer' ? (
+                          // Number over customer. The wrapper is inline so it is as wide as its
+                          // widest line. Compact density puts both on one line, like it drops
+                          // every other second line: the name takes the cell's width and the
+                          // flag / ban icons stay at the right edge.
+                          <span
+                            className={
+                              compact
+                                ? 'flex w-full min-w-0 items-baseline gap-2'
+                                : 'inline-flex max-w-full flex-col'
+                            }
+                          >
+                            <span
+                              className={`${compact ? 'flex min-w-0 flex-1' : 'inline-flex'} items-center gap-1.5 font-medium text-(--palette-primary-text)`}
+                            >
+                              {isLoadingRow && (
+                                <Icon
+                                  name="spinner"
+                                  style="solid"
+                                  className="size-3 animate-spin text-(--palette-primary-text) shrink-0"
+                                />
+                              )}
+                              <span className="shrink-0">
+                                <Highlight
+                                  text={item.appraisalNumber}
+                                  term={termFor(item, 'appraisalNumber')}
+                                  appraisalNumber
+                                />
+                              </span>
+                              {compact && customerInfo(item)}
+                              {item.priority === 'High' && (
+                                // Only High is marked (Normal is most rows). The Priority column is
+                                // off by default, so this flag is how a high-priority job shows.
+                                <span
+                                  role="img"
+                                  title={t('list.priorityHigh')}
+                                  aria-label={t('list.priorityHigh')}
+                                  className="inline-flex shrink-0 text-(--palette-danger)"
+                                >
+                                  <Icon style="solid" name="flag" className="size-3" />
+                                </span>
+                              )}
+                              {item.isSuspended && (
+                                <span
+                                  role="img"
+                                  title={t('list.isSuspended.tooltip')}
+                                  aria-label={t('list.isSuspended.tooltip')}
+                                  className="inline-flex shrink-0 text-(--palette-danger)"
+                                >
+                                  <Icon style="solid" name="ban" className="text-xs" />
+                                </span>
+                              )}
+                            </span>
+                            {!compact && customerInfo(item)}
+                            {matchedOnLine(item)}
+                          </span>
+                        ) : col.key === 'prevAppraisalNumber' && item.prevAppraisalNumber ? (
+                          <span className="tabular-nums">
+                            <Highlight
+                              text={item.prevAppraisalNumber}
+                              term={termFor(item, 'prevAppraisalNumber')}
+                            />
+                          </span>
+                        ) : col.key === 'propertyTypes' ? (
+                          // A long list (several types joined) is cut by the cell: the title has it all.
+                          <span
+                            className="block truncate"
+                            title={getCellValue(item, 'propertyTypes')}
+                          >
+                            {getCellValue(item, 'propertyTypes')}
+                          </span>
+                        ) : col.key === 'purpose' ? (
+                          // Why it is being appraised, and under it what kind of job it is.
+                          <>
+                            <span className="block truncate" title={getCellValue(item, 'purpose')}>
+                              {getCellValue(item, 'purpose')}
+                            </span>
+                            {subLine(
+                              appraisalTypeLabel(item.appraisalType) ??
+                                t(`list.appraisalType.${item.appraisalType}`, {
+                                  defaultValue: item.appraisalType,
+                                }),
+                            )}
+                          </>
+                        ) : col.key === 'province' ? (
                           <Highlight
-                            text={item.prevAppraisalNumber}
-                            term={termFor(item, 'prevAppraisalNumber')}
+                            text={getCellValue(item, 'province')}
+                            term={termFor(item, 'province', 'dopaProvince')}
                           />
-                        </span>
-                      ) : col.key === 'propertyTypes' ? (
-                        // A long list (several types joined) is cut by the cell: the title has it all.
-                        <span
-                          className="block truncate"
-                          title={getCellValue(item, 'propertyTypes')}
-                        >
-                          {getCellValue(item, 'propertyTypes')}
-                        </span>
-                      ) : col.key === 'purpose' ? (
-                        // Why it is being appraised, and under it what kind of job it is.
-                        <>
-                          <span className="block truncate" title={getCellValue(item, 'purpose')}>
-                            {getCellValue(item, 'purpose')}
-                          </span>
-                          {subLine(
-                            appraisalTypeLabel(item.appraisalType) ??
-                              t(`list.appraisalType.${item.appraisalType}`, {
-                                defaultValue: item.appraisalType,
-                              }),
-                          )}
-                        </>
-                      ) : col.key === 'province' ? (
-                        <Highlight
-                          text={getCellValue(item, 'province')}
-                          term={termFor(item, 'province', 'dopaProvince')}
-                        />
-                      ) : (
-                        getCellValue(item, col.key)
-                      )}
-                    </td>
-                  ))}
-                </tr>
+                        ) : (
+                          getCellValue(item, col.key)
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                </Fragment>
               );
             })
           )}

@@ -12,7 +12,7 @@ interface SearchTipsProps {
    * where someone goes looking for it — the toolbar's "can't find it?" button.
    */
   showCoverage?: boolean;
-  /** Pinned fields always match anywhere, so the `*` tips apply to All fields only. */
+  /** Pinned fields always match anywhere, so the anywhere/`*` tips apply to All fields only. */
   allFields?: boolean;
   className?: string;
 }
@@ -47,7 +47,7 @@ function SearchTips({
   const tips = [
     ...(allFields
       ? [
-          t('list.searchTips.prefix'),
+          t('list.searchTips.anywhere'),
           t('list.searchTips.wildcard'),
           t('list.searchTips.suffix'),
           t('list.searchTips.scoped'),
