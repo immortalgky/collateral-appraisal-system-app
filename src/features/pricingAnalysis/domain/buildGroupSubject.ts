@@ -1,6 +1,8 @@
 // Property types that carry a building (LS = lease land and building). Condo units (U / LSU) deliberately do not count.
 const BUILDING_TYPES = new Set(['B', 'LB', 'LSB', 'LS']);
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 const num = (v: unknown): number | undefined => {
   if (v == null || v === '') return undefined;
   const n = Number(v);
@@ -30,9 +32,10 @@ export function buildGroupSubject(
     key: string,
     values: (number | undefined)[],
     reduce: (a: number, b: number) => number,
+    finish: (n: number) => number = n => n,
   ) => {
     const present = values.filter((v): v is number => v !== undefined);
-    if (present.length) overrides[key] = present.reduce(reduce);
+    if (present.length) overrides[key] = finish(present.reduce(reduce));
   };
   const add = (a: number, b: number) => a + b;
 
@@ -40,17 +43,20 @@ export function buildGroupSubject(
     'totalLandAreaInSqWa',
     properties.map(p => num(p.totalLandAreaInSqWa)),
     add,
+    round2,
   );
   set(
     'netLandAreaInSqWa',
     properties.map(p => num(p.netLandAreaInSqWa) ?? num(p.totalLandAreaInSqWa)),
     add,
+    round2,
   );
 
   set(
     'totalBuildingArea',
     properties.map(p => num(p.totalBuildingArea)),
     add,
+    round2,
   );
   set(
     'buildingAge',
@@ -58,7 +64,8 @@ export function buildGroupSubject(
     (a, b) => Math.max(a, b),
   );
   const buildings = properties.filter(p => BUILDING_TYPES.has(p.propertyType as string)).length;
-  if (buildings) overrides.totalBuilding = buildings;
+  // 0 is a real count for a land-only group; flat project-model subjects (no propertyType) stay unset.
+  if (properties.some(p => p.propertyType)) overrides.totalBuilding = buildings;
 
   return { ...base, ...overrides };
 }

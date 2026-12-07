@@ -14,6 +14,21 @@ describe('buildGroupSubject', () => {
     expect(s?.netLandAreaInSqWa).toBe(900);
   });
 
+  it('rounds summed areas to 2 decimals (no float noise)', () => {
+    const s = buildGroupSubject(
+      [
+        { propertyType: 'L', totalLandAreaInSqWa: 1.37, totalBuildingArea: 1.37 },
+        { propertyType: 'L', totalLandAreaInSqWa: 45.65, totalBuildingArea: 45.65 },
+      ],
+      false,
+    );
+    expect(s).toMatchObject({
+      totalLandAreaInSqWa: 47.02,
+      netLandAreaInSqWa: 47.02,
+      totalBuildingArea: 47.02,
+    });
+  });
+
   it('keeps a single property unchanged', () => {
     const p = {
       propertyType: 'LB',
@@ -58,7 +73,10 @@ describe('buildGroupSubject', () => {
   it('leaves a field no property carries at the base value, not 0', () => {
     const s = buildGroupSubject([{ propertyType: 'L', totalLandAreaInSqWa: 10 }], false);
     expect(s).not.toHaveProperty('totalBuildingArea');
-    expect(s).not.toHaveProperty('totalBuilding');
+    expect(s?.totalBuilding).toBe(0);
+    expect(buildGroupSubject([{ totalLandAreaInSqWa: 10 }], false)).not.toHaveProperty(
+      'totalBuilding',
+    );
     const withBase = buildGroupSubject([{ propertyType: 'L', totalBuildingArea: null }], false);
     expect(withBase?.totalBuildingArea).toBeNull();
   });

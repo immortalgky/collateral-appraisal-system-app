@@ -140,6 +140,7 @@ export const SaleAdjustmentGridForm = ({
               comparativeSurveys={comparativeMarketSurveys}
               property={property}
               template={template}
+              manualSubject={manualSubject}
             />
           ),
         },
