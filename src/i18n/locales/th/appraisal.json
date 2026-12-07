@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "เลขประเมิน",
       "appraisalNumberCustomer": "เลขประเมิน / ลูกค้า",
+      "prevAppraisalNumber": "เลขที่ประเมินครั้งก่อน",
       "customer": "ลูกค้า",
       "status": "สถานะ",
       "priority": "ความสำคัญ",
@@ -199,7 +200,6 @@
       "my-company-queue": "งานประเมินที่มอบหมายให้บริษัทของคุณ"
     },
     "priorityHigh": "ความสำคัญสูง",
-    "prevAppraisal": "จากเล่มประเมิน {{number}}",
     "saved": "ที่บันทึกไว้",
     "saveCurrentSearch": "บันทึกการค้นหานี้",
     "searchNamePlaceholder": "ตั้งชื่อการค้นหา...",

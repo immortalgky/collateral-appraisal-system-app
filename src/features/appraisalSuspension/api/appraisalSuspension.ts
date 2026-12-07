@@ -4,8 +4,8 @@ import { appraisalSearchKeys } from '@/features/appraisal/api/appraisalSearch';
 import type { AppraisalSuspensionLog, AppraisalSuspensionPage, SuspensionFilter } from '../types';
 
 export interface AppraisalSuspensionParams {
-  /** Part of an appraisal number (substring match). Combines with `status`. */
-  appraisalNumber?: string;
+  /** Part of an appraisal number or of a customer name (substring match). Combines with `status`. */
+  search?: string;
   status: SuspensionFilter;
   pageNumber: number;
   pageSize: number;
@@ -17,17 +17,17 @@ export const appraisalSuspensionKeys = {
   logs: (appraisalId: string) => ['appraisal-suspension', 'logs', appraisalId] as const,
 };
 
-/** Disabled when the API would return nothing: no number and a filter other than Suspended. */
+/** Disabled when the API would return nothing: no search and a filter other than Suspended. */
 export function useAppraisalSuspensions(params: AppraisalSuspensionParams) {
   return useQuery({
     queryKey: appraisalSuspensionKeys.list(params),
-    enabled: !!params.appraisalNumber || params.status === 'Suspended',
+    enabled: !!params.search || params.status === 'Suspended',
     // Keep the current rows while the next search or page loads.
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
       const { data } = await axios.get<AppraisalSuspensionPage>('/appraisals/suspensions', {
         params: {
-          appraisalNumber: params.appraisalNumber || undefined,
+          search: params.search || undefined,
           status: params.status,
           pageNumber: params.pageNumber,
           pageSize: params.pageSize,

@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "估价编号",
       "appraisalNumberCustomer": "估价编号 / 客户",
+      "prevAppraisalNumber": "上次评估编号",
       "customer": "客户",
       "status": "状态",
       "priority": "优先级",
@@ -199,7 +200,6 @@
       "my-company-queue": "分配给贵公司的评估任务"
     },
     "priorityHigh": "高优先级",
-    "prevAppraisal": "来自评估 {{number}}",
     "saved": "已保存",
     "saveCurrentSearch": "保存当前搜索",
     "searchNamePlaceholder": "搜索名称...",

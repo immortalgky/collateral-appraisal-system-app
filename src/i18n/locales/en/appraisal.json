@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "Appraisal No.",
       "appraisalNumberCustomer": "Appraisal No. / Customer",
+      "prevAppraisalNumber": "Previous Appraisal No.",
       "customer": "Customer",
       "status": "Status",
       "priority": "Priority",
@@ -199,7 +200,6 @@
       "my-company-queue": "Appraisals assigned to your company"
     },
     "priorityHigh": "High priority",
-    "prevAppraisal": "From appraisal {{number}}",
     "saved": "Saved",
     "saveCurrentSearch": "Save current search",
     "searchNamePlaceholder": "Search name...",

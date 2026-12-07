@@ -36,7 +36,6 @@ interface FormState {
   phoneNumber: string;
   position: string;
   department: string;
-  aoCode: string;
   employeeId: string;
   companyId: string;
   roles: string[];
@@ -60,7 +59,6 @@ const EMPTY_FORM: FormState = {
   phoneNumber: '',
   position: '',
   department: '',
-  aoCode: '',
   employeeId: '',
   companyId: '',
   roles: [],
@@ -192,7 +190,6 @@ const CreateUserPanel = ({ onCreated, onCancel }: CreateUserPanelProps) => {
             teams: [],
             companyId: scope === 'Bank' ? '' : prev.companyId,
             department: scope === 'Company' ? '' : prev.department,
-            aoCode: scope === 'Company' ? '' : prev.aoCode,
             employeeId: scope === 'Company' ? '' : prev.employeeId,
           }),
     );
@@ -277,7 +274,6 @@ const CreateUserPanel = ({ onCreated, onCancel }: CreateUserPanelProps) => {
         phoneNumber: form.phoneNumber.trim() || null,
         position: form.position.trim() || null,
         department: isCompany ? null : form.department.trim() || null,
-        aoCode: isCompany ? null : form.aoCode.trim() || null,
         employeeId: isCompany ? null : form.employeeId.trim() || null,
         companyId: isCompany ? form.companyId : null,
         roles: form.roles,
@@ -522,12 +518,6 @@ const CreateUserPanel = ({ onCreated, onCancel }: CreateUserPanelProps) => {
                   label={t('fields.department')}
                   value={form.department}
                   onChange={e => setField('department', e.currentTarget.value)}
-                />
-                <TextInput
-                  label={t('fields.aoCode')}
-                  value={form.aoCode}
-                  onChange={e => setField('aoCode', e.currentTarget.value)}
-                  placeholder={t('placeholders.aoCode')}
                 />
                 <TextInput
                   label={t('fields.employeeId')}
