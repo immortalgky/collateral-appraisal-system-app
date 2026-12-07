@@ -386,7 +386,7 @@
     "constructionCostIndex": "ดัชนีต้นทุนการก่อสร้าง",
     "buildingCalcStart": "ปีเริ่มต้นคำนวณอาคาร",
     "depreciationRate": "อัตราค่าเสื่อมราคา",
-    "discountedRate": "อัตราส่วนลด",
+    "discountedRate": "อัตราคิดลด",
     "totalIncome": "รายได้รวม",
     "valueAtExpiry": "มูลค่า ณ วันหมดอายุ",
     "finalValue": "มูลค่าสุทธิ",
@@ -799,7 +799,7 @@
       "chart": "กราฟ",
       "jumpAria": "ไปที่หัวข้อ"
     },
-    "methodName": "สมมติฐานการพัฒนา",
+    "methodName": "การวิเคราะห์สมมติฐาน",
     "costTab": {
       "banner": "ต้นทุนต่อหลังมาจากอาคารในทรัพย์ · เลือกว่าแบบบ้านแต่ละแบบคืออาคารไหน · ช่อง \"รวม\" แก้ทับได้",
       "colModel": "แบบบ้าน",
@@ -821,7 +821,7 @@
       "pillTotalEdited": "แก้ยอดรวมเอง",
       "pillNoBuilding": "ยังไม่เลือกอาคาร"
     },
-    "title": "การวิเคราะห์สมมติฐาน/ส่วนเกิน",
+    "title": "การวิเคราะห์สมมติฐาน",
     "chooseTemplate": "เลือกเทมเพลตเพื่อเริ่มต้น",
     "generating": "กำลังสร้าง…",
     "variants": {
@@ -845,7 +845,7 @@
     }
   },
   "dcf": {
-    "title": "กระแสเงินสดลดราคา",
+    "title": "การคิดลดกระแสเงินสด",
     "highestBestUsed": "การใช้ประโยชน์สูงสุดและดีที่สุด",
     "assumptions": "สมมติฐาน",
     "viewSummary": "ดูสรุปสมมติฐาน",
@@ -933,7 +933,7 @@
       "noiGrossRevenueRatio": "NOI/รายได้รวม",
       "terminalRevenue": "รายได้ปลายทาง (อัตราแปลงมูลค่า)",
       "totalNetCashflow": "กระแสเงินสดสุทธิรวม",
-      "discountRate": "อัตราส่วนลด",
+      "discountRate": "อัตราคิดลด",
       "presentValueOfCashflows": "มูลค่าปัจจุบันของกระแสเงินสด",
       "finalValue": "มูลค่าสุทธิ",
       "finalValueRounded": "มูลค่าสุทธิ (ปัดเศษ)"
@@ -947,10 +947,10 @@
       "presentValue": "มูลค่าปัจจุบัน",
       "pvContribution": "ส่วนร่วมมูลค่าปัจจุบัน",
       "cashflowAndPresentValue": "กระแสเงินสด & มูลค่าปัจจุบัน",
-      "discountCapLine": "อัตราส่วนลด: {{discount}}% · อัตราแปลงมูลค่า: {{cap}}%",
+      "discountCapLine": "อัตราคิดลด: {{discount}}% · อัตราแปลงมูลค่า: {{cap}}%",
       "npvSumPv": "NPV (Σ PV)",
       "terminalShare": "สัดส่วนมูลค่าปลายทาง",
-      "discountRate": "อัตราส่วนลด"
+      "discountRate": "อัตราคิดลด"
     },
     "common": {
       "startIn": "เริ่มในปีที่",
@@ -1092,7 +1092,7 @@
     "landArea": "พื้นที่ที่ดิน",
     "marketRentalFee": "ค่าเช่าตลาด",
     "monthlyTotal": "รวมรายเดือน",
-    "discountedRate": "อัตราส่วนลด",
+    "discountedRate": "อัตราคิดลด",
     "marketRentalFeeIncrease": "การเพิ่มขึ้นของค่าเช่าตลาด",
     "rate": "อัตรา",
     "every": "ทุก",
@@ -1131,7 +1131,7 @@
       "marketRentalFeePerYear": "ค่าเช่าตลาด",
       "contractRentalFeePerYear": "ค่าเช่าตามสัญญา",
       "returnsFromLease": "ผลตอบแทนจากการเช่า",
-      "discountedRate": "อัตราส่วนลด",
+      "discountedRate": "อัตราคิดลด",
       "presentValue": "มูลค่าปัจจุบัน"
     },
     "kpi": {
@@ -1187,7 +1187,7 @@
       "yes": "ใช่"
     },
     "dcf": {
-      "methodName": "Income · กระแสเงินสดลดราคา",
+      "methodName": "Income · การคิดลดกระแสเงินสด",
       "sheet": {
         "method": "วิธีคำนวณ",
         "year1": "ปีที่ 1",
@@ -1293,7 +1293,7 @@
         "valueTitle": "มูลค่า",
         "years": "ระยะเวลาประมาณการ",
         "daysPerYear": "จำนวนวันต่อปี",
-        "discountRate": "อัตราส่วนลด",
+        "discountRate": "อัตราคิดลด",
         "capRate": "Cap rate ปลายงวด",
         "note": "ช่องในแผงนี้กับในตารางคือค่าเดียวกัน · สมมติฐานรายแถว (ห้อง/ฤดูกาล/ตำแหน่ง) แก้ใน modal (กดชื่อแถว)"
       },
@@ -1421,7 +1421,7 @@
   },
   "sensitivity": {
     "title": "การวิเคราะห์ความไว",
-    "discountRate": "อัตราส่วนลด"
+    "discountRate": "อัตราคิดลด"
   },
   "buildingCost": {
     "propertyName": "ชื่อทรัพย์สิน",
@@ -1446,7 +1446,7 @@
     "templateRequired": "กรุณาระบุเทมเพลต",
     "templateCodeRequired": "กรุณาระบุรหัสเทมเพลต",
     "landValueRequired": "กรุณาระบุมูลค่าที่ดิน",
-    "discountRateRequired": "กรุณาระบุอัตราส่วนลด",
+    "discountRateRequired": "กรุณาระบุอัตราคิดลด",
     "landGrowthRateRequired": "กรุณาระบุอัตราการเติบโตของที่ดิน",
     "depreciationRateRequired": "กรุณาระบุอัตราค่าเสื่อมราคา",
     "factorCodeRequired": "กรุณาระบุรหัสปัจจัย",
@@ -1605,7 +1605,7 @@
   },
   "viz": {
     "sensitivity": {
-      "title": "ความไวต่ออัตราส่วนลด"
+      "title": "ความไวต่ออัตราคิดลด"
     },
     "profitRentChart": {
       "title": "ค่าเช่าตลาดกับสัญญา & มูลค่าปัจจุบัน",
@@ -1619,8 +1619,8 @@
       "defaultTitle": "การวิเคราะห์มูลค่า"
     },
     "residualWaterfall": {
-      "lb": "การวิเคราะห์มูลค่าส่วนเกิน",
-      "condo": "การวิเคราะห์มูลค่าส่วนเกิน (GDV → สุดท้าย)",
+      "lb": "การวิเคราะห์สมมติฐาน",
+      "condo": "การวิเคราะห์สมมติฐาน (GDV → สุดท้าย)",
       "revenue": "รายได้",
       "revenueGdv": "รายได้ (GDV)",
       "projectDev": "ต้นทุนพัฒนาโครงการ",
@@ -1697,8 +1697,8 @@
       "specificBizTax": "ภาษีธุรกิจเฉพาะ รวม = % SBT × รายได้รวม",
       "riskPremium": "ค่าความเสี่ยงผู้พัฒนา รวม = % ความเสี่ยง × รายได้รวม",
       "currentPropertyValue": "มูลค่าทรัพย์สินปัจจุบัน = รายได้รวม − ต้นทุนและค่าใช้จ่ายพัฒนารวม",
-      "discountRate": "อัตราส่วนลดต่อปี (%) กรอก 0 เพื่อข้ามการปรับค่าเวลา",
-      "discountRateFactor": "ปัจจัยส่วนลด = 1 / (1 + อัตราส่วนลด/100) ^ (ระยะเวลาขาย/12)",
+      "discountRate": "อัตราคิดลดต่อปี (%) กรอก 0 เพื่อข้ามการปรับค่าเวลา",
+      "discountRateFactor": "ปัจจัยส่วนลด = 1 / (1 + อัตราคิดลด/100) ^ (ระยะเวลาขาย/12)",
       "finalPropertyValue": "มูลค่าทรัพย์สินสุดท้าย = มูลค่าปัจจุบัน × ปัจจัยส่วนลด",
       "totalAssetValueRounded": "มูลค่าทรัพย์สินรวม (ปัดเป็น 10,000 บาท)",
       "totalAssetValuePerSqWa": "มูลค่าทรัพย์สินรวม ÷ พื้นที่ขาย (ตร.วา) ปัดเป็น 100 บาท"
@@ -1730,8 +1730,8 @@
       "specificBizTax": "ภาษีธุรกิจเฉพาะ รวม = % SBT × รายได้โครงการรวม",
       "riskProfit": "กำไรและความเสี่ยงของผู้พัฒนา รวม = % × รายได้โครงการรวม",
       "totalRemainingValue": "มูลค่าคงเหลือรวม = รายได้รวม − ต้นทุนพัฒนารวม",
-      "discountRate": "อัตราส่วนลดต่อปี (%) กรอก 0 เพื่อข้ามการปรับค่าเวลา",
-      "discountRateFactor": "ปัจจัยส่วนลด = 1 / (1 + อัตราส่วนลด/100) ^ (ระยะเวลาขาย/12)",
+      "discountRate": "อัตราคิดลดต่อปี (%) กรอก 0 เพื่อข้ามการปรับค่าเวลา",
+      "discountRateFactor": "ปัจจัยส่วนลด = 1 / (1 + อัตราคิดลด/100) ^ (ระยะเวลาขาย/12)",
       "finalRemainingValue": "มูลค่าคงเหลือสุดท้าย = มูลค่าคงเหลือรวม × ปัจจัยส่วนลด",
       "totalAssetValueRounded": "มูลค่าสินทรัพย์รวม (ปัดเป็น 10,000 บาท)",
       "totalAssetValuePerSqM": "มูลค่าสินทรัพย์รวม ÷ พื้นที่ขายภายใน (ตร.ม.) ปัดเป็น 100 บาท"
