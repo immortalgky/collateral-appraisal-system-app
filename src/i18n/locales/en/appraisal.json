@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "Appraisal No.",
       "appraisalNumberCustomer": "Appraisal No. / Customer",
+      "prevAppraisalNumber": "Previous Appraisal No.",
       "customer": "Customer",
       "status": "Status",
       "priority": "Priority",
@@ -199,7 +200,6 @@
       "my-company-queue": "Appraisals assigned to your company"
     },
     "priorityHigh": "High priority",
-    "prevAppraisal": "From appraisal {{number}}",
     "saved": "Saved",
     "saveCurrentSearch": "Save current search",
     "searchNamePlaceholder": "Search name...",
@@ -1037,10 +1037,18 @@
     "approvalTier": {
       "label": "Approval tier",
       "hint": "{{label}} {{value}} THB → criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "valueLabels": { "appraisalValue": "Appraisal value", "facilityLimit": "Facility limit", "other": "Value" },
+      "valueLabels": {
+        "appraisalValue": "Appraisal value",
+        "facilityLimit": "Facility limit",
+        "other": "Value"
+      },
       "commentReserved": "A tier above the criterion reserves room for the tier reason: the comment may be at most {{max}} characters. Please shorten it.",
       "hintNoValue": "Criterion tier {{tier}} · you may pick a higher tier, not a lower one",
-      "bands": { "1": "Value under 10 million", "2": "10 – 30 million", "3": "Over 30 million · waits for a meeting" },
+      "bands": {
+        "1": "Value under 10 million",
+        "2": "10 – 30 million",
+        "3": "Over 30 million · waits for a meeting"
+      },
       "pills": {
         "below": "Below criterion",
         "criterion": "Per criterion",
