@@ -40,7 +40,7 @@ export const useGetProjectPricingAssumptions = (appraisalId: string) => {
       const { data } = await axios.get<ProjectPricingAssumption | null>(
         `/appraisals/${appraisalId}/project/pricing-assumptions`,
       );
-      return data ?? null;
+      return data || null; // a 204 arrives as an empty string
     },
     enabled: !!appraisalId,
     refetchOnMount: 'always',

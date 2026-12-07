@@ -25,7 +25,7 @@ export const projectUnitPriceKeys = {
  * Calculate and import both rewrite every unit price, flip the price source and recompute the
  * appraisal-level totals on the server (block totals = sum of unit prices).
  */
-const CALCULATE_TIMEOUT_MS = 120_000;
+export const CALCULATE_TIMEOUT_MS = 120_000;
 
 /** Lets the project header tell that new figures arrive from a recalculation, not from a plain load. */
 export const CALCULATE_MUTATION_KEY = ['project-unit-prices', 'calculate'] as const;
