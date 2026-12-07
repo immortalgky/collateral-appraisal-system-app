@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { WQSDto, type WQSFormType } from '../schemas/wqsForm';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { mapWQSFormToSubmitSchema } from '../domain/mapWQSFormToSubmitSchema';
 import { fmt } from '../domain/formatters';
@@ -33,6 +33,7 @@ import { usePageReadOnly } from '@/shared/contexts/PageReadOnlyContext';
 import { MethodTopBarPortal } from './MethodTopBarPortal';
 import { TemplatePopover } from './TemplatePopover';
 import { wqsFieldPath } from '../adapters/wqsFieldPath';
+import { buildGroupSubject } from '../domain/buildGroupSubject';
 
 interface WQSPanelProps {
   activeMethod?: {
@@ -93,9 +94,10 @@ export function WQSPanel({
   const missingFields = useTemplateMissingFields();
   const { methodId, methodType } = activeMethod ?? {};
   const isCostApproach = methodType === 'WQS_COST';
-  const property: Record<string, unknown> | undefined = isCostApproach
-    ? (properties?.find(p => p.propertyType === 'L' || p.propertyType === 'LSL') ?? properties?.[0])
-    : properties?.[0];
+  const property = useMemo(
+    () => buildGroupSubject(properties, isCostApproach),
+    [properties, isCostApproach],
+  );
   const buildingCost =
     properties?.filter(p => p.propertyType === 'B' || p.propertyType === 'LSB') ?? [];
 

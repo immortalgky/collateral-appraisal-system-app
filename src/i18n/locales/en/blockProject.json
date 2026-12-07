@@ -441,6 +441,7 @@
     "cols": {
       "seqNo": "Seq No",
       "floor": "Floor",
+      "calcFloor": "Calc. floor {{level}}",
       "towerName": "Tower Name",
       "regNumber": "Reg Number",
       "roomNo": "Room No.",

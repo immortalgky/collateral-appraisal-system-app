@@ -1458,7 +1458,7 @@ function towerNames(all: BriefTower[]): string[] {
 /** The unit rows of a tower that sit on a floor it can have: a real floor, up to the cap, with units on it. */
 const saneRows = (t: BriefTower) =>
   list(t.floors).filter(
-    f => f.floor != null && f.floor >= 1 && f.floor <= FLOOR_CAP && f.units > 0,
+    f => f.floorLevel != null && f.floorLevel >= 1 && f.floorLevel <= FLOOR_CAP && f.units > 0,
   );
 
 /**
@@ -1468,7 +1468,7 @@ const saneRows = (t: BriefTower) =>
 export const towerHeight = (t: BriefTower) => {
   const recorded = Math.round(num(t.numberOfFloors));
   if (recorded > 0) return recorded;
-  return Math.max(0, ...saneRows(t).map(f => Math.round(f.floor as number)));
+  return Math.max(0, ...saneRows(t).map(f => Math.round(f.floorLevel as number)));
 };
 
 function towerSpec(t: BriefTower, name: string, env: SceneEnv): BlockTowerSpec {
@@ -1485,20 +1485,20 @@ function towerSpec(t: BriefTower, name: string, env: SceneEnv): BlockTowerSpec {
       ? capped.floors
       : noHeight
         ? ASSUMED_TOWER_FLOORS
-        : Math.max(...sane.map(f => Math.round(f.floor as number)));
+        : Math.max(...sane.map(f => Math.round(f.floorLevel as number)));
   // A unit above the tower's height, or above the cap, counts but is not placed and is warned.
   const perFloor = sane
-    .filter(f => Math.round(f.floor as number) <= floors)
+    .filter(f => Math.round(f.floorLevel as number) <= floors)
     .map(f => ({
-      floor: Math.round(f.floor as number),
+      floor: Math.round(f.floorLevel as number),
       units: f.units,
       sold: Math.min(f.soldUnits, f.units),
     }));
   // Units that cannot be placed: above the cap (a typo), above the tower, on floor 0 or below
   // (recorded, a basement or the ground, just not drawn), or on no floor at all. Each group is
   // one row, with the units counted and the floors as a range.
-  const group = (list: { floor: number | null; units: number }[]) => {
-    const floorsOf = list.map(f => Math.round(f.floor ?? 0));
+  const group = (list: { floorLevel: number | null; units: number }[]) => {
+    const floorsOf = list.map(f => Math.round(f.floorLevel ?? 0));
     const lo = Math.min(...floorsOf);
     const hi = Math.max(...floorsOf);
     return {
@@ -1508,10 +1508,12 @@ function towerSpec(t: BriefTower, name: string, env: SceneEnv): BlockTowerSpec {
     };
   };
   const withUnits = rows.filter(f => f.units > 0);
-  const implausible = group(withUnits.filter(f => f.floor != null && f.floor > FLOOR_CAP));
-  const beyond = group(sane.filter(f => Math.round(f.floor as number) > floors));
-  const nonPositive = group(withUnits.filter(f => f.floor != null && f.floor < 1));
-  const noFloorUnits = withUnits.filter(f => f.floor == null).reduce((n, f) => n + f.units, 0);
+  const implausible = group(
+    withUnits.filter(f => f.floorLevel != null && f.floorLevel > FLOOR_CAP),
+  );
+  const beyond = group(sane.filter(f => Math.round(f.floorLevel as number) > floors));
+  const nonPositive = group(withUnits.filter(f => f.floorLevel != null && f.floorLevel < 1));
+  const noFloorUnits = withUnits.filter(f => f.floorLevel == null).reduce((n, f) => n + f.units, 0);
   const units = towerUnits(t);
   // With no uploaded rows `units` is the recorded count itself, so they never differ then.
   const recordedUnits = positive(t.numberOfUnits);

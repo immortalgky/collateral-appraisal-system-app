@@ -145,7 +145,8 @@ interface FiltersProps {
   modelAllCount?: number;
   modelFilter: string;
   onModelFilter: (value: string) => void;
-  floorOptions: number[];
+  /** Distinct floor names, already ordered by floor level. */
+  floorOptions: { value: string; label: string }[];
   floorFilter: string;
   onFloorFilter: (value: string) => void;
   query: string;
@@ -243,7 +244,7 @@ export function CondoUnitFilters({ projectType = 'U', ...p }: FiltersProps) {
             label={t('unitListing.cols.floor')}
             allLabel={t('condoUnitsPrice.listing.allFloors')}
             value={p.floorFilter}
-            options={p.floorOptions.map(f => ({ value: String(f), label: String(f) }))}
+            options={p.floorOptions}
             onChange={p.onFloorFilter}
             className="w-32"
           />
@@ -382,7 +383,7 @@ export function CondoUnitTable({
     );
   const tf = (align: 'left' | 'right' = 'left') =>
     clsx(dataTable.tf, 'sticky bottom-0 z-[2]', align === 'right' && 'text-right tabular-nums');
-  // Floors are whole numbers; area and price show two decimals.
+  // Floor names print as stored; area and price show two decimals.
   const num = (v?: number | null, decimals = 0) =>
     v == null ? <Dash /> : formatNumber(v, decimals);
 
@@ -409,7 +410,7 @@ export function CondoUnitTable({
       case 'sqNo':
         return unit.sequenceNumber;
       case 'floor':
-        return num(unit.floor);
+        return unit.floorNumber ?? <Dash />;
       case 'tower':
         return unit.towerName ?? <Dash />;
       case 'registration':

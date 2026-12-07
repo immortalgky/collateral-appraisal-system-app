@@ -18,7 +18,10 @@ Read before any UI change (type scale, colours, cards, tables, controls, styling
 
 Process: `docs/deployment/release-process.md` in the API repo (`collateral-appraisal-system-api`). `main` is the trunk; `release/vX.Y` feeds UAT and PRD; BE and FE use the same release numbers.
 
-1. A fix for UAT/PRD goes to `release/vX.Y` by PR (squash). **In the same task**, cherry-pick it onto a
+1. **Main first.** Every change, including a fix for something seen on UAT/PRD, starts from `origin/main`
+   and goes to `main` by PR. Work goes to `release/vX.Y` only when the user says it is a **hotfix** or
+   explicitly orders it. Never pick a release base on your own; if unsure, ask.
+   A hotfix goes to `release/vX.Y` by PR (squash). **In the same task**, cherry-pick it onto a
    branch off `origin/main` with `git cherry-pick -x <sha>` and open a PR to `main`. If a newer
    `release/v*` already exists, port it there too. Report every PR link; the task is not done until
    the ports are open. If the fix does not apply to `main` (or is a release-only revert), add a line
