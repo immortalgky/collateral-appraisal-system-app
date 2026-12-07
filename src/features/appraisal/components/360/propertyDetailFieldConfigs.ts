@@ -454,7 +454,7 @@ const condoSections = (t: T): SectionDef[] => [
       {
         key: 'buildingConditionType',
         label: t('view360.fields.condition'),
-        parameterGroup: 'CondoCondition',
+        parameterGroup: 'BuildingCondition',
       },
       {
         key: 'obligationType',
@@ -501,12 +501,12 @@ const condoSections = (t: T): SectionDef[] => [
       {
         key: 'roadSurfaceType',
         label: t('view360.fields.roadSurface'),
-        parameterGroup: 'Condo_RoadSurface',
+        parameterGroup: 'RoadSurface',
       },
       {
         key: 'publicUtilityType',
         label: t('view360.fields.publicUtility'),
-        parameterGroup: 'Condo_PublicUtility',
+        parameterGroup: 'PublicUtility',
       },
       {
         key: 'urbanPlanningType',
@@ -572,7 +572,7 @@ const condoSections = (t: T): SectionDef[] => [
         label: t('view360.fields.bathroomFloorMaterial'),
         parameterGroup: 'BathroomFlooringMaterials',
       },
-      { key: 'roofType', label: t('view360.fields.roof'), parameterGroup: 'Condo_Roof' },
+      { key: 'roofType', label: t('view360.fields.roof'), parameterGroup: 'Roof' },
     ],
   },
   {
