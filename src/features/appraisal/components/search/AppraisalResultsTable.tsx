@@ -36,6 +36,11 @@ interface AppraisalResultsTableProps {
   sortDir: string;
   onSort: (field: string) => void;
   onRowClick: (item: AppraisalDto) => void;
+  /**
+   * Makes the previous appraisal number a link that opens the row's own appraisal lineage, instead of plain
+   * text. Left out where the lineage is not allowed (external users) or has nowhere to open (the modal).
+   */
+  onOpenLineage?: (item: AppraisalDto) => void;
   loadingRowId?: string;
   /** 0-based current page index, used to compute a continuous running row number */
   pageNumber?: number;
@@ -87,6 +92,7 @@ function AppraisalResultsTable({
   sortDir,
   onSort,
   onRowClick,
+  onOpenLineage,
   loadingRowId,
   pageNumber = 0,
   pageSize = 0,
@@ -783,12 +789,32 @@ function AppraisalResultsTable({
                           {matchedOnLine(item)}
                         </span>
                       ) : col.key === 'prevAppraisalNumber' && item.prevAppraisalNumber ? (
-                        <span className="tabular-nums">
-                          <Highlight
-                            text={item.prevAppraisalNumber}
-                            term={termFor(item, 'prevAppraisalNumber')}
-                          />
-                        </span>
+                        onOpenLineage ? (
+                          // Stops the click and the key so the row's own "open tracking" does not also fire.
+                          <button
+                            type="button"
+                            title={t('list.openLineage')}
+                            onClick={e => {
+                              e.stopPropagation();
+                              onOpenLineage(item);
+                            }}
+                            onKeyDown={e => e.stopPropagation()}
+                            className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-(--palette-primary-text) tabular-nums hover:underline"
+                          >
+                            <Icon name="code-branch" style="solid" className="text-xs" />
+                            <Highlight
+                              text={item.prevAppraisalNumber}
+                              term={termFor(item, 'prevAppraisalNumber')}
+                            />
+                          </button>
+                        ) : (
+                          <span className="tabular-nums">
+                            <Highlight
+                              text={item.prevAppraisalNumber}
+                              term={termFor(item, 'prevAppraisalNumber')}
+                            />
+                          </span>
+                        )
                       ) : col.key === 'propertyTypes' ? (
                         // A long list (several types joined) is cut by the cell: the title has it all.
                         <span

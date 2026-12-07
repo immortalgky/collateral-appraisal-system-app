@@ -607,3 +607,45 @@ describe('AppraisalResultsTable search matches', () => {
     expect(screen.queryByText(matchedLabel(), { exact: false })).toBeNull();
   });
 });
+
+describe('AppraisalResultsTable: previous number as a lineage link', () => {
+  const row = {
+    ...item,
+    appraisalNumber: '69105524',
+    prevAppraisalNumber: '69105522',
+  } as AppraisalDto;
+  const renderRow = (onOpenLineage?: (i: AppraisalDto) => void) => {
+    const onRowClick = vi.fn();
+    const base = makeAppraisalColumns(t);
+    render(
+      <AppraisalResultsTable
+        columns={[
+          base.find(c => c.key === 'appraisalCustomer')!,
+          base.find(c => c.key === 'prevAppraisalNumber')!,
+        ]}
+        items={[row]}
+        isLoading={false}
+        sortBy="createdAt"
+        sortDir="desc"
+        onSort={vi.fn()}
+        onRowClick={onRowClick}
+        onOpenLineage={onOpenLineage}
+      />,
+    );
+    return onRowClick;
+  };
+
+  it('opens the lineage of the row and does not open the row', () => {
+    const onOpenLineage = vi.fn();
+    const onRowClick = renderRow(onOpenLineage);
+    fireEvent.click(screen.getByRole('button', { name: '69105522' }));
+    expect(onOpenLineage).toHaveBeenCalledWith(row);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it('stays plain text when no handler is given (external users, the search modal)', () => {
+    renderRow();
+    expect(screen.queryByRole('button', { name: '69105522' })).toBeNull();
+    expect(screen.getByText('69105522')).toBeTruthy();
+  });
+});

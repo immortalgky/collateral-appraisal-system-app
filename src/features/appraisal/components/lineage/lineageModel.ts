@@ -18,42 +18,40 @@ export interface LineageModel {
    * was deleted and its children became top nodes.
    */
   rootKeys: ReadonlySet<string>;
-  /** Latest in Lineage, the starred node; null when no node is dated. */
+  /** Latest in Lineage, the node tagged "latest"; null when no node is dated. */
   latestKey: string | null;
   /** Every node oldest first; a node's place in it, from 1, is its No. in the search list. */
   chronological: readonly AppraisalLineageNode[];
 }
 
-/** Purpose and appraisal-type codes as the words users read; `useLineageLabels` builds it in the current language. */
+/** Purpose codes and a node's kind as the words users read; `useLineageLabels` builds it in the current language. */
 export interface LineageLabels {
   purpose: (code: string | null | undefined) => string | undefined;
-  type: (code: string | null | undefined) => string | undefined;
+  /** What kind of appraisal a node is, as the card says it: "Legacy book", "Inspection 2" or the type label. */
+  kind: (node: AppraisalLineageNode) => string | undefined;
 }
 
 export function nodeKey(node: AppraisalLineageNode): string {
   return node.isLegacyBook ? LEGACY_BOOK_KEY : (node.appraisalId ?? LEGACY_BOOK_KEY);
 }
 
+/** Day, short month, year; module scope because `useDateFormatter` memoises on the options object. */
+export const SHORT_DATE: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+};
+
+/** Short month and year, for the span of a whole lineage. */
+export const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' };
+
 /** The date a node is placed and sorted by: the appraisal date, else when it was created. */
 export function dateOf(node: AppraisalLineageNode): string | null {
   return node.appraisalDate ?? node.createdAt ?? null;
 }
 
-/** Which date the timeline orders by. The star, the search and the path view always use `dateOf`. */
-export type TimelineDate = 'appraisal' | 'approval';
-
-/**
- * The date a node is placed by on the timeline. By approval: when the committee approved it; null while it is
- * still in progress or was cancelled. The Legacy Book has no approval date but was approved in the old system, so it
- * keeps its valuation date rather than joining the appraisals not approved.
- */
-export function timelineDateOf(node: AppraisalLineageNode, by: TimelineDate): string | null {
-  if (by === 'appraisal' || node.isLegacyBook) return dateOf(node);
-  return node.completedAt ?? null;
-}
-
-// Newest first by `dateOf`, like the star, the timeline and the search, so the siblings a folded node keeps are
-// the latest ones by the same date. Undated counts as oldest; ties broken by number so the order is stable.
+// Newest first by `dateOf`, like the latest tag, so the siblings a folded node keeps are the latest ones by the
+// same date. Undated counts as oldest; ties broken by number so the order is stable.
 function newestFirst(a: AppraisalLineageNode, b: AppraisalLineageNode): number {
   const byDate = (dateOf(b) ?? '').localeCompare(dateOf(a) ?? '');
   return byDate !== 0 ? byDate : (a.appraisalNumber ?? '').localeCompare(b.appraisalNumber ?? '');
@@ -84,8 +82,8 @@ export function buildLineageModel(nodes: readonly AppraisalLineageNode[]): Linea
   for (const siblings of childrenOf.values()) siblings.sort(newestFirst);
 
   const chronological = [...nodes].sort(oldestFirst);
-  // Latest in Lineage: the last dated node in the order the timeline and the search use, whatever its status (a
-  // cancelled one counts) and never the Legacy Book, so the star is on the rightmost card and the last search row.
+  // Latest in Lineage: the last dated node in oldest-first order, whatever its status (a cancelled one counts)
+  // and never the Legacy Book.
   let latest: AppraisalLineageNode | null = null;
   for (const n of chronological) if (!n.isLegacyBook && dateOf(n) !== null) latest = n;
 
@@ -108,37 +106,89 @@ function oldestFirst(a: AppraisalLineageNode, b: AppraisalLineageNode): number {
   return (a.appraisalNumber ?? '').localeCompare(b.appraisalNumber ?? '');
 }
 
-export interface LineageSearchRow {
-  key: string;
-  /** The node's fixed place in the lineage, oldest first from 1; filtering never renumbers it. */
-  no: number;
-  node: AppraisalLineageNode;
+export type Approval =
+  | { state: 'none' }
+  | { state: 'awaiting' }
+  | { state: 'approved'; date: string };
+
+/**
+ * When the committee approved a node. Never for a cancelled appraisal (it was not approved) or the Legacy Book (the
+ * old system gives no approval date): `none`. Otherwise the date, or `awaiting` while there is none yet.
+ */
+export function approvalOf(node: AppraisalLineageNode): Approval {
+  if (node.isLegacyBook || node.status === 'Cancelled') return { state: 'none' };
+  return node.completedAt ? { state: 'approved', date: node.completedAt } : { state: 'awaiting' };
 }
 
 /**
- * The rows of the lineage search list: every node oldest first, kept when its appraisal number contains `query`
- * (case and surrounding spaces ignored). An empty query keeps every row.
+ * Whether a node's value is still to be shown after the committee approves it. A cancelled appraisal is never
+ * approved, yet the server withholds its value for good, so it has nothing to wait for: show "—", not a lock.
  */
-export function searchLineage(model: LineageModel, query: string): LineageSearchRow[] {
+export const valueIsPending = (node: AppraisalLineageNode): boolean =>
+  node.valueWithheld && node.status !== 'Cancelled';
+
+/** Whether a node's appraisal number contains `query` (case and surrounding spaces ignored); empty matches all. */
+export function matchesQuery(node: AppraisalLineageNode, query: string): boolean {
   const q = query.trim().toLowerCase();
-  const rows = model.chronological.map((node, i) => ({ key: nodeKey(node), no: i + 1, node }));
-  return q ? rows.filter(r => (r.node.appraisalNumber ?? '').toLowerCase().includes(q)) : rows;
+  return !q || (node.appraisalNumber ?? '').toLowerCase().includes(q);
 }
 
-export interface PanelSections {
-  /** Newest first. */
-  children: readonly AppraisalLineageNode[];
-  /** Every Lineage Root but the node itself: its own crown is on its card, listing it would say nothing. */
-  roots: AppraisalLineageNode[];
+/** The nodes from the Lineage Root down to `key`, the node itself last. The visited guard stops a malformed loop. */
+export function pathTo(model: LineageModel, key: string): AppraisalLineageNode[] {
+  const path: AppraisalLineageNode[] = [];
+  const seen = new Set<string>();
+  for (let k: string | null = key; k && !seen.has(k); k = model.parentOf.get(k) ?? null) {
+    const node = model.byKey.get(k);
+    if (!node) break;
+    seen.add(k);
+    path.unshift(node);
+  }
+  return path;
+}
+
+/** The first and last dates of the lineage (ISO strings), or null when no node is dated. */
+export function dateSpan(model: LineageModel): { first: string; last: string } | null {
+  const dates = model.chronological.map(dateOf).filter((d): d is string => d !== null);
+  return dates.length > 0 ? { first: dates[0], last: dates[dates.length - 1] } : null;
+}
+
+export type TableSort = 'lineage' | 'date';
+
+export interface LineageTableRow {
+  key: string;
+  node: AppraisalLineageNode;
+  /** Steps below its Lineage Root; used to indent the row in lineage order. */
+  depth: number;
   parent: AppraisalLineageNode | null;
 }
 
-/** The number-chip sections of the detail panel for one node; an empty one is not drawn. */
-export function panelSections(model: LineageModel, key: string): PanelSections {
-  const parentKey = model.parentOf.get(key) ?? null;
-  return {
-    children: model.childrenOf.get(key) ?? [],
-    roots: [...model.rootKeys].filter(k => k !== key).map(k => model.byKey.get(k)!),
-    parent: parentKey === null ? null : (model.byKey.get(parentKey) ?? null),
+/**
+ * The rows of the table view. `lineage`: parents before their children, siblings oldest first, so the table reads
+ * like the tree. `date`: every node newest first by appraisal date, undated last.
+ */
+export function tableRows(model: LineageModel, sort: TableSort): LineageTableRow[] {
+  const row = (node: AppraisalLineageNode, depth: number): LineageTableRow => {
+    const key = nodeKey(node);
+    const parentKey = model.parentOf.get(key) ?? null;
+    return {
+      key,
+      node,
+      depth,
+      parent: parentKey === null ? null : (model.byKey.get(parentKey) ?? null),
+    };
   };
+
+  if (sort === 'date') {
+    return [...model.byKey.values()].sort(newestFirst).map(n => row(n, 0));
+  }
+
+  const rows: LineageTableRow[] = [];
+  const visit = (node: AppraisalLineageNode, depth: number) => {
+    rows.push(row(node, depth));
+    for (const child of [...(model.childrenOf.get(nodeKey(node)) ?? [])].reverse()) {
+      visit(child, depth + 1);
+    }
+  };
+  for (const top of [...(model.childrenOf.get(null) ?? [])].reverse()) visit(top, 0);
+  return rows;
 }

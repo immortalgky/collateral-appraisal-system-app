@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppraisalTypeLabel } from '@/shared/hooks/useCodeLabels';
 import { useParametersByGroup } from '@/shared/utils/parameterUtils';
 import type { LineageLabels } from './lineageModel';
@@ -9,6 +10,7 @@ import type { LineageLabels } from './lineageModel';
  * code when the master has no row, as the appraisal list does.
  */
 export function useLineageLabels(): LineageLabels {
+  const { t } = useTranslation('appraisal');
   const purposes = useParametersByGroup('AppraisalPurpose');
   const typeLabel = useAppraisalTypeLabel();
   const purposeByCode = useMemo(
@@ -16,11 +18,17 @@ export function useLineageLabels(): LineageLabels {
     [purposes],
   );
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const type = (code: string | null | undefined) =>
+      code ? (typeLabel(code) ?? code) : undefined;
+    return {
       purpose: code => (code ? purposeByCode.get(code) || code : undefined),
-      type: code => (code ? (typeLabel(code) ?? code) : undefined),
-    }),
-    [purposeByCode, typeLabel],
-  );
+      kind: node =>
+        node.isLegacyBook
+          ? t('activityTracking.lineage.legacyBook')
+          : node.inspectionNumber != null
+            ? t('activityTracking.lineage.inspection', { number: node.inspectionNumber })
+            : type(node.appraisalType),
+    } satisfies LineageLabels;
+  }, [purposeByCode, typeLabel, t]);
 }

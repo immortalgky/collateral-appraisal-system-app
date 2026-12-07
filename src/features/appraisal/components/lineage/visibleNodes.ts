@@ -1,7 +1,7 @@
 import type { AppraisalLineageNode } from '../../api/appraisal';
 import { nodeKey, type LineageModel } from './lineageModel';
 
-/** Children a node shows when a path runs through it: the path child and its newest siblings. */
+/** Children a node shows: its path children first, then its newest other children, this many in all. */
 const SIBLINGS_SHOWN = 3;
 
 const moreChipKey = (parentKey: string) => `more:${parentKey}`;
@@ -66,10 +66,9 @@ function pathFrom(model: LineageModel, start: string | null): Set<string> {
 /**
  * Which nodes, chips and edges the canvas draws.
  *
- * - A node a path runs through (one of its children is on the main or focus path) shows its path children, then
- *   its newest other children up to {@link SIBLINGS_SHOWN} in all.
- * - Every other node shows no children: nodes off the paths and the last node of each path alike.
- * - A parent whose chip was clicked (`openedKeys`) shows every child. Children not shown fold into one "+N" chip.
+ * - Every node shows at most {@link SIBLINGS_SHOWN} children: its path children (main or focus path) first, then
+ *   its newest other children. A chain off the path (an inspection series, say) is drawn in full.
+ * - Children not shown fold into one "+N" chip. A parent whose chip was clicked (`openedKeys`) shows every child.
  * - Because the focus path is part of the rule, the branch of a viewed node opens by itself and folds again when
  *   it is left. Top nodes are never folded; a hidden node hides its whole subtree; `fullTree` shows everything.
  */
@@ -122,15 +121,14 @@ export function visibleNodes(model: LineageModel, view: LineageViewState): Visib
 }
 
 /**
- * The children a folded node shows, newest first like `kids`: none unless a path runs through the node, else its
- * path children and its newest other children up to {@link SIBLINGS_SHOWN} in all.
+ * The children a folded node shows, newest first like `kids`: its path children and its newest other children up
+ * to {@link SIBLINGS_SHOWN} in all (more only when more than that many are on a path).
  */
 function childrenShown(
   kids: readonly AppraisalLineageNode[],
   onAPath: (key: string) => boolean,
 ): readonly AppraisalLineageNode[] {
   const pathKids = kids.filter(n => onAPath(nodeKey(n)));
-  if (pathKids.length === 0) return [];
   let room = Math.max(0, SIBLINGS_SHOWN - pathKids.length);
   // One pass keeps the newest-first order; `room` counts down the siblings still allowed.
   return kids.filter(n => {

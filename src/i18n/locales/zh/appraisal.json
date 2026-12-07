@@ -260,7 +260,8 @@
       "title": "密度",
       "comfortable": "宽松",
       "compact": "紧凑"
-    }
+    },
+    "openLineage": "查看评估谱系"
   },
   "appointment": {
     "sectionTitle": "预约信息",
@@ -1035,7 +1036,11 @@
     "approvalTier": {
       "label": "审批级别",
       "hint": "{{label}} {{value}} 泰铢 → 标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
+      "valueLabels": {
+        "appraisalValue": "评估价值",
+        "facilityLimit": "融资限额",
+        "other": "价值"
+      },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
       "bands": {
@@ -1689,48 +1694,63 @@
       "view": {
         "label": "视图",
         "activity": "活动",
-        "tree": "评估历史"
+        "lineage": "评估谱系"
       },
       "backTo": "返回 {{number}}",
       "truncated": "该谱系过大，仅显示部分评估。",
       "empty": "没有关联的评估。",
       "legacyBook": "旧系统估价",
       "legacyTag": "AS400",
-      "timeline": {
-        "axis": "时间线月份",
-        "range": "{{first}} – {{last}}",
-        "lineage": "整个谱系 {{first}} – {{last}}",
-        "noApprovalDate": "无批准日期"
-      },
-      "search": {
-        "placeholder": "搜索估价编号",
-        "no": "序号",
-        "noMatch": "没有匹配的估价"
-      },
-      "toolbar": {
-        "mode": "谱系视图",
-        "path": "路径聚焦",
-        "timeline": "时间线",
-        "sortBy": "排序依据",
-        "appraisalDate": "评估日期",
-        "approvalDate": "批准日期",
-        "fullTree": "完整树",
-        "reset": "重置视图",
-        "confirmFullTree": {
-          "title": "显示完整树？",
-          "message": "此谱系共有 {{count}} 个估价，全部绘制可能需要一些时间。",
-          "confirm": "显示完整树"
-        }
-      },
-      "thisAppraisal": "本估价",
-      "badge": {
-        "root": "谱系起点",
-        "latest": "最新估价"
+      "legacyStatus": "来自旧系统",
+      "awaitingApproval": "待批准",
+      "openFullPage": "全页打开",
+      "tag": {
+        "this": "本估价",
+        "root": "起点",
+        "latest": "最新"
       },
       "inspection": "第 {{number}} 次检查",
-      "more": "+{{count}}",
+      "more": "+{{count}} 份已隐藏",
       "moreLabel_one": "显示 {{number}} 下另外 {{count}} 份评估",
       "moreLabel_other": "显示 {{number}} 下另外 {{count}} 份评估",
+      "zoom": {
+        "in": "放大",
+        "out": "缩小",
+        "fit": "适应屏幕"
+      },
+      "page": {
+        "title": "评估谱系"
+      },
+      "pathBar": {
+        "label": "到本估价的路径",
+        "thisOne": "{{number}} · 本估价",
+        "wholeLineage": "整个谱系共 {{count}} 份",
+        "wholeLineageSpan": "整个谱系共 {{count}} 份 · {{first}} – {{last}}"
+      },
+      "toolbar": {
+        "display": "显示方式",
+        "tree": "谱系图",
+        "table": "表格",
+        "search": "搜索估价编号",
+        "noMatch": "没有匹配的估价",
+        "sortBy": "排序依据",
+        "sort": {
+          "lineage": "谱系顺序",
+          "date": "评估日期，最新在前"
+        },
+        "showAll": "显示全部估价（{{count}}）",
+        "hideOthers": "隐藏路径外的估价",
+        "confirmFullTree": {
+          "title": "显示全部估价？",
+          "message": "此谱系共有 {{count}} 个估价，全部绘制可能需要一些时间。",
+          "confirm": "显示全部"
+        }
+      },
+      "table": {
+        "typePurpose": "类型 · 目的",
+        "value": "评估价值（泰铢）",
+        "continues": "承接 {{number}}"
+      },
       "detail": {
         "title": "评估详情",
         "number": "评估编号",
@@ -1738,32 +1758,27 @@
         "cancelReason": "取消原因",
         "date": "评估日期",
         "approvalDate": "批准日期",
-        "awaitingApproval": "待批准",
         "value": "评估价值",
         "baht": "泰铢",
         "withheld": "委员会批准后显示",
         "purpose": "目的",
-        "type": "评估类型",
-        "inspection": "检查轮次",
-        "openActivity": "打开活动",
-        "collapse": "收起面板",
-        "expand": "展开面板",
-        "children": "子估价（{{count}}）",
-        "roots": "谱系起点（{{count}}）",
-        "parent": "父估价",
+        "type": "类型",
+        "openActivity": "打开本估价的跟踪",
         "goTo": "前往 {{number}}",
-        "showMore": "再显示 {{count}} 个",
+        "path": "从起点出发的路径",
+        "next": "承接本估价的估价",
+        "noNext": "尚无承接本估价的估价。",
         "legacyNote": "记录于 AS400 系统，无法在 CAS 中打开。"
       },
       "legend": {
         "title": "图例",
-        "root": "谱系起点",
-        "selected": "本估价",
-        "mainPath": "到本估价的路径",
-        "latest": "最新估价（按评估日期）",
-        "viewing": "正在查看",
-        "more": "更多估价，点击显示",
-        "moreSample": "+N"
+        "selected": "本估价（从搜索页打开的）",
+        "mainPath": "从起点到本估价的路径",
+        "viewing": "正在查看详情的估价",
+        "cancelled": "已取消",
+        "legacy": "来自旧系统（AS400）",
+        "root": "谱系的第一份估价",
+        "latest": "评估日期最新（含已取消）"
       }
     },
     "pageTitle": "评估进度跟踪",
