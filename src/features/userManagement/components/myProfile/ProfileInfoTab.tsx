@@ -168,7 +168,6 @@ const ProfileInfoTab = ({ me, isLdap }: ProfileInfoTabProps) => {
           <ReadOnlyField label={t('fields.username')} value={me.username} />
           <ReadOnlyField label={t('fields.email')} value={me.email} />
           <ReadOnlyField label={t('fields.employeeId')} value={me.employeeId} />
-          <ReadOnlyField label={t('fields.aoCode')} value={me.aoCode} />
         </div>
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           {t('myProfile.contactAdminToChange')}
