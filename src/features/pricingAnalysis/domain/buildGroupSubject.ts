@@ -1,7 +1,8 @@
 // Property types that carry a building (LS = lease land and building). Condo units (U / LSU) deliberately do not count.
 const BUILDING_TYPES = new Set(['B', 'LB', 'LSB', 'LS']);
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+// 4 dp matches decimal(18,4) storage and still clears float noise (1.37 + 45.65).
+const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
 const num = (v: unknown): number | undefined => {
   if (v == null || v === '') return undefined;
@@ -43,20 +44,20 @@ export function buildGroupSubject(
     'totalLandAreaInSqWa',
     properties.map(p => num(p.totalLandAreaInSqWa)),
     add,
-    round2,
+    round4,
   );
   set(
     'netLandAreaInSqWa',
     properties.map(p => num(p.netLandAreaInSqWa) ?? num(p.totalLandAreaInSqWa)),
     add,
-    round2,
+    round4,
   );
 
   set(
     'totalBuildingArea',
     properties.map(p => num(p.totalBuildingArea)),
     add,
-    round2,
+    round4,
   );
   set(
     'buildingAge',
@@ -64,8 +65,9 @@ export function buildGroupSubject(
     (a, b) => Math.max(a, b),
   );
   const buildings = properties.filter(p => BUILDING_TYPES.has(p.propertyType as string)).length;
-  // 0 is a real count for a land-only group; flat project-model subjects (no propertyType) stay unset.
-  if (properties.some(p => p.propertyType)) overrides.totalBuilding = buildings;
+  // 0 is a real count only for a land-only group; condo / machinery / flat project-model subjects stay unset.
+  if (buildings || properties.every(p => p.propertyType === 'L' || p.propertyType === 'LSL'))
+    overrides.totalBuilding = buildings;
 
   return { ...base, ...overrides };
 }

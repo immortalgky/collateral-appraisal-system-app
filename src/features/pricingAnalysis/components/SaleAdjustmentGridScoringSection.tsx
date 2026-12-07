@@ -40,13 +40,11 @@ interface SaleAdjustmentGridScoringSectionProps {
   comparativeSurveys: MarketComparableDetailType[];
   property: Record<string, any>;
   template: TemplateDetailType;
-  manualSubject?: boolean;
 }
 export const SaleAdjustmentGridScoringSection = ({
   comparativeSurveys = [],
   property,
   template,
-  manualSubject,
 }: SaleAdjustmentGridScoringSectionProps) => {
   const isReadOnly = usePageReadOnly();
   const { t } = useTranslation('pricingAnalysis');
@@ -598,7 +596,7 @@ export const SaleAdjustmentGridScoringSection = ({
                               (f: FactorDataType) => f.factorCode === factorCode,
                             );
                             const fieldName = factor?.fieldName as string | undefined;
-                            if (!manualSubject && fieldName) {
+                            if (fieldName) {
                               const raw = property[fieldName];
                               const rawStr = raw != null ? String(raw) : null;
                               return (
