@@ -686,7 +686,7 @@
         "discountRate": "อัตราคิดลด",
         "discountFactor": "ปัจจัยคิดลด",
         "finalValue": "มูลค่าทรัพย์สินสุดท้าย",
-        "perSqWa": "มูลค่าต่อตารางวา (ปัดเศษ ±100)"
+        "perSqWa": "มูลค่าต่อตร.ว. (ปัดเศษ ±100)"
       },
       "condo": {
         "sec": {
@@ -949,7 +949,7 @@
       "cashflowAndPresentValue": "กระแสเงินสด & มูลค่าปัจจุบัน",
       "discountCapLine": "อัตราคิดลด: {{discount}}% · อัตราแปลงมูลค่า: {{cap}}%",
       "npvSumPv": "NPV (Σ PV)",
-      "terminalShare": "สัดส่วนมูลค่าปลายทาง",
+      "terminalShare": "สัดส่วนมูลค่าปลายงวด",
       "discountRate": "อัตราคิดลด"
     },
     "common": {
