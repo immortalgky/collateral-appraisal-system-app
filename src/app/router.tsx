@@ -745,11 +745,13 @@ export const router = createBrowserRouter([
       // ─── Block Unit Maintenance ─────────────────────────────────────────────
       {
         path: 'standalone/block-unit-maintenance',
-        element: <BlockUnitMaintenancePage />,
-      },
-      {
-        path: 'standalone/block-unit-maintenance/:collateralMasterId',
-        element: <BlockUnitMaintenanceDetailPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={[]} requiredPermission="BLOCK_UNIT_MAINT_VIEW" />
+        ),
+        children: [
+          { index: true, element: <BlockUnitMaintenancePage /> },
+          { path: ':appraisalNumber', element: <BlockUnitMaintenanceDetailPage /> },
+        ],
       },
       // ─── Service Quality Evaluation Routes ──────────────────────────────────
       {
