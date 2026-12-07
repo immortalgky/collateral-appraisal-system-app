@@ -1190,7 +1190,7 @@
         "registrationStatus": "สถานะการจดทะเบียน",
         "registrationNumber": "หมายเลขทะเบียน",
         "installationStatus": "สถานะเครื่องจักร",
-        "invoiceNumber": "เลขที่ใบแจ้งหนี้",
+        "invoiceNumber": "เลขที่ใบเสนอราคา",
         "isPriceCertified": "รับรองราคาประเมิน",
         "conditionUse": "สภาพการใช้งาน",
         "isOperational": "ใช้งานได้",
@@ -2720,7 +2720,7 @@
     },
     "condo": {
       "groups": {
-        "identification": "ข้อมูลอาคารชุด",
+        "identification": "ข้อมูลห้องชุด",
         "ownership": "กรรมสิทธิ์และภาระผูกพัน",
         "location": "ที่ตั้ง",
         "surroundings": "ย่าน ผังเมือง และการใช้ประโยชน์",
@@ -2761,7 +2761,7 @@
     "pma": {
       "groups": {
         "titleInfo": "ข้อมูลเอกสารสิทธิ์",
-        "condoInfo": "ข้อมูลอาคารชุด",
+        "condoInfo": "ข้อมูลห้องชุด",
         "titleAddress": "ที่อยู่ตามเอกสารสิทธิ์",
         "value": "ข้อมูลราคา"
       }

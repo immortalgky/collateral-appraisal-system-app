@@ -26,7 +26,7 @@
   "appraisalTypes": {
     "New": "ประเมินใหม่",
     "ReAppraisal": "ประเมินทบทวน",
-    "Progressive": "ประเมินตามความคืบหน้า (ตรวจงวด)",
+    "Progressive": "ประเมินตามความคืบหน้า",
     "PreAppraisal": "ประเมินเบื้องต้น (Block)"
   },
   "hints": {
