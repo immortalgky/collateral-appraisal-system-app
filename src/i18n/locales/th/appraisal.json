@@ -865,7 +865,7 @@
     "appraisalDate": "วันที่ประเมิน:",
     "fields": {
       "totalAppraisalPrice": "ราคาประเมินรวม",
-      "forceSellingPrice": "ราคาขายบังคับ",
+      "forceSellingPrice": "ราคาบังคับขาย",
       "forceSellingPriceHint": "ของราคาประเมิน",
       "buildingInsurance": "ประกันสิ่งปลูกสร้าง",
       "machineryInsuranceValue": "ทุนประกันภัยเครื่องจักร",
@@ -874,7 +874,7 @@
       "priceVerificationOptions": ["ยังไม่ตรวจสอบ", "ตรวจสอบแล้ว"],
       "reviewPrices": "ราคาทบทวน",
       "totalAppraisalPriceReview": "ราคาประเมินรวม (ทบทวน)",
-      "forceSellingPriceReview": "ราคาขายบังคับ (ทบทวน)",
+      "forceSellingPriceReview": "ราคาบังคับขาย (ทบทวน)",
       "buildingInsuranceReview": "ประกันสิ่งปลูกสร้าง (ทบทวน)",
       "condition": "เงื่อนไข",
       "conditionType": "ประเภทเงื่อนไข",
@@ -954,8 +954,8 @@
       "saveFailed": "ไม่สามารถบันทึกสรุปการตัดสินใจได้ กรุณาลองใหม่",
       "submitFailed": "ไม่สามารถส่งการตัดสินใจได้",
       "validationErrors": "เกิดข้อผิดพลาดในการตรวจสอบ",
-      "forceSaleRateSaved": "บันทึกอัตราราคาขายบังคับสำเร็จ",
-      "forceSaleRateFailed": "ไม่สามารถบันทึกอัตราราคาขายบังคับได้ กรุณาลองใหม่",
+      "forceSaleRateSaved": "บันทึกอัตราราคาบังคับขายสำเร็จ",
+      "forceSaleRateFailed": "ไม่สามารถบันทึกอัตราราคาบังคับขายได้ กรุณาลองใหม่",
       "voteNeedsComment": "กรุณาระบุความคิดเห็นก่อนลงคะแนน",
       "commentTooLongForTier": "ความคิดเห็นยาวเกินไปสำหรับระดับที่เลือก กรุณาย่อลง"
     }
@@ -1390,7 +1390,7 @@
     "pageTitle": "มุมมอง 360",
     "header": {
       "totalAppraisalPrice": "ราคาประเมินรวม",
-      "forceSellingPrice": "ราคาขายบังคับ",
+      "forceSellingPrice": "ราคาบังคับขาย",
       "buildingInsurance": "ประกันสิ่งปลูกสร้าง"
     },
     "requestInfo": {
@@ -3287,7 +3287,7 @@
       "market": "วิธีเปรียบเทียบตลาด",
       "cost": "วิธีต้นทุน",
       "income": "วิธีรายได้",
-      "residual": "วิธีส่วนเหลือ",
+      "residual": "วิธีคำนวณมูลค่าคงเหลือสุทธิ",
       "summary": "สรุป"
     },
     "footer": {
