@@ -96,6 +96,7 @@ const CreateLeaseAgreementCondoPage = lazy(
   () => import('@/features/appraisal/pages/CreateLeaseAgreementCondoPage'),
 );
 const AppraisalListPage = lazy(() => import('@/features/appraisal/pages/AppraisalListPage'));
+const LineagePage = lazy(() => import('@/features/appraisal/pages/LineagePage'));
 const Appraisal360Page = lazy(() => import('@/features/appraisal/pages/Appraisal360Page'));
 const WorkflowBuilderPage = lazy(
   () => import('@features/workflowBuilder/pages/WorkflowBuilderPage'),
@@ -368,6 +369,12 @@ export const router = createBrowserRouter([
       {
         path: 'appraisals/search',
         element: <AppraisalListPage />,
+      },
+      // The Appraisal Lineage on a page of its own, opened from the slide-over in a new tab. It sits here, outside
+      // the appraisal workspace tree and its APPRAISAL_VIEW guard, because the endpoint asks only for browse.
+      {
+        path: 'appraisals/:appraisalId/lineage',
+        element: <LineagePage />,
       },
       // Legacy path. Dashboard widgets still link here with a query string
       // (e.g. /appraisals/list?status=Pending), so the redirect has to carry it over.

@@ -60,6 +60,7 @@ import SmartViewBar from '../components/search/SmartViewBar';
 import SavedSearchesDropdown from '../components/search/SavedSearchesDropdown';
 import AppraisalResultsTable from '../components/search/AppraisalResultsTable';
 import ActivityTrackingSlideOver from '../components/search/ActivityTrackingSlideOver';
+import type { TrackingView } from '../components/summary/useTrackingController';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import DataErrorState from '@/shared/components/DataErrorState';
 import { useDelayedFlag } from '@/shared/hooks/useDelayedFlag';
@@ -329,6 +330,8 @@ function AppraisalListPage() {
   const [filters, setFilters] = useState<Record<string, string>>(init.filters);
   const [activeViewKey, setActiveViewKey] = useState<string | null>(init.view);
   const [selectedAppraisalId, setSelectedAppraisalId] = useState<string | null>(null);
+  // Which tab the slide-over opens on: the lineage when the previous-number link opened it, else activity.
+  const [trackingView, setTrackingView] = useState<TrackingView>('activity');
   const [groupBy, setGroupBy] = useState<AppraisalGroupBy | null>(null);
   const [density, setDensity] = useLocalStorage<'comfortable' | 'compact'>(
     `${COLUMN_STORAGE_KEY}-density`,
@@ -349,6 +352,7 @@ function AppraisalListPage() {
   const [filtersOwnRow, setFiltersOwnRow] = useState(false);
   // Per user: recent terms are often customer names, and a branch PC is shared between officers.
   const currentUsername = useAuthStore(s => s.user?.username);
+  const isExternalUser = useAuthStore(s => !!s.user?.companyId);
   // Re-read whenever the key changes: useLocalStorage reads once at mount, so a username that
   // resolved late would keep showing — and then saving over — another key's list.
   const recentKey = currentUsername ? `${RECENT_KEY}:${currentUsername}` : null;
@@ -969,6 +973,11 @@ function AppraisalListPage() {
     setSelectedAppraisalId(item.id);
   };
 
+  const handleOpenLineage = (item: AppraisalDto) => {
+    setTrackingView('lineage');
+    setSelectedAppraisalId(item.id);
+  };
+
   const [isExporting, setIsExporting] = useState(false);
 
   // The export waiting for the user's answer on the truncation warning (null: no dialog).
@@ -1518,6 +1527,8 @@ function AppraisalListPage() {
               sortDir={shownSort.dir}
               onSort={handleSort}
               onRowClick={handleRowClick}
+              // The lineage endpoint refuses external companies, so for them the number stays plain text.
+              onOpenLineage={isExternalUser ? undefined : handleOpenLineage}
               pageNumber={servedPageNumber}
               pageSize={servedPageSize}
               isStale={isFetching && !showSkeleton}
@@ -1592,7 +1603,11 @@ function AppraisalListPage() {
 
       <ActivityTrackingSlideOver
         appraisalId={selectedAppraisalId}
-        onClose={() => setSelectedAppraisalId(null)}
+        initialView={trackingView}
+        onClose={() => {
+          setSelectedAppraisalId(null);
+          setTrackingView('activity');
+        }}
       />
       <ConfirmDialog
         isOpen={pendingExport !== null}

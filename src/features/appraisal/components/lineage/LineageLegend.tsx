@@ -1,66 +1,54 @@
 import type { ReactNode } from 'react';
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import Icon from '@/shared/components/Icon';
-import { CHIP_LOOK, cardLook, type CardLookFlags } from './lineageStyles';
+import LineageTag from './LineageTag';
+import { cardLook, type CardLookFlags } from './lineageStyles';
 
 // A small card sample, drawn with the same classes as a real card so the legend can never drift from it.
 const card = (flags: CardLookFlags) => (
-  <span className={clsx('h-4 w-7 shrink-0 rounded', cardLook(flags))} />
+  <span className={clsx('block h-4 w-7 shrink-0 rounded', cardLook(flags))} />
 );
 
 /**
- * What the marks on the lineage canvas mean. Pinned at the bottom of the detail panel, open by default;
- * `<details>` gives the collapse, keyboard and screen-reader state for free.
+ * What the marks on the lineage canvas mean: a button bottom left that opens a small popover above it.
+ * Headless UI gives it Esc, click-outside and the expanded state.
  */
 function LineageLegend() {
   const { t } = useTranslation('appraisal');
   const rows: { mark: ReactNode; label: string }[] = [
-    {
-      mark: (
-        <Icon name="crown" style="solid" className="text-xs text-amber-600 dark:text-amber-400" />
-      ),
-      label: t('activityTracking.lineage.legend.root'),
-    },
     { mark: card({ selected: true }), label: t('activityTracking.lineage.legend.selected') },
     { mark: card({ onMainPath: true }), label: t('activityTracking.lineage.legend.mainPath') },
-    {
-      mark: <Icon name="star" style="solid" className="text-xs text-sky-600 dark:text-sky-400" />,
-      // The star follows the appraisal date whichever date the timeline orders by.
-      label: t('activityTracking.lineage.legend.latest'),
-    },
     { mark: card({ viewing: true }), label: t('activityTracking.lineage.legend.viewing') },
-    {
-      mark: (
-        <span className={clsx('px-1.5 leading-normal', CHIP_LOOK)}>
-          {t('activityTracking.lineage.legend.moreSample')}
-        </span>
-      ),
-      label: t('activityTracking.lineage.legend.more'),
-    },
+    { mark: card({ cancelled: true }), label: t('activityTracking.lineage.legend.cancelled') },
+    { mark: card({ legacy: true }), label: t('activityTracking.lineage.legend.legacy') },
+    { mark: <LineageTag kind="root" />, label: t('activityTracking.lineage.legend.root') },
+    { mark: <LineageTag kind="latest" />, label: t('activityTracking.lineage.legend.latest') },
   ];
 
   return (
-    <details open className="group border-t border-(--palette-line-soft) px-4 py-2.5">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-(--palette-ink-2)">
+    <Popover className="relative">
+      <PopoverPanel className="absolute bottom-full left-0 mb-2 w-72 rounded-xl border border-(--palette-line) bg-(--palette-surface) p-3 shadow-lg">
+        <ul className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-2">
+          {rows.map(({ mark, label }) => (
+            <li
+              key={label}
+              className="col-span-2 grid grid-cols-subgrid items-center text-xs text-(--palette-ink)"
+            >
+              <span aria-hidden className="justify-self-start">
+                {mark}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </PopoverPanel>
+      <PopoverButton className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-(--palette-line) bg-(--palette-surface) px-2.5 text-xs text-(--palette-ink) shadow-sm hover:bg-(--palette-surface-2)">
+        <Icon name="circle-info" style="solid" className="text-xs" />
         {t('activityTracking.lineage.legend.title')}
-        <Icon
-          name="chevron-up"
-          style="solid"
-          className="text-xs transition-transform group-open:rotate-180 motion-reduce:transition-none"
-        />
-      </summary>
-      <ul className="mt-2 grid gap-1.5">
-        {rows.map(({ mark, label }) => (
-          <li key={label} className="flex items-center gap-2 text-xs text-(--palette-ink)">
-            <span aria-hidden className="flex w-7 shrink-0 justify-center">
-              {mark}
-            </span>
-            {label}
-          </li>
-        ))}
-      </ul>
-    </details>
+      </PopoverButton>
+    </Popover>
   );
 }
 

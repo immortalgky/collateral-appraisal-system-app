@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppraisalLineageNode } from '../../api/appraisal';
-import { layoutTimeline } from './layoutTimeline';
-import { buildLineageModel, timelineDateOf } from './lineageModel';
+import { layoutTree } from './layoutTree';
+import { buildLineageModel, matchesQuery, pathTo, tableRows, valueIsPending } from './lineageModel';
 import { visibleNodes, type LineageViewState } from './visibleNodes';
 
 // One appraisal; `day` is its date in March 2026, used as both appraisal and created date.
@@ -31,7 +31,7 @@ const legacyBook: AppraisalLineageNode = {
   isLegacyBook: true,
 };
 
-describe('buildLineageModel: latestKey (the starred Latest in Lineage)', () => {
+describe('buildLineageModel: latestKey (the node tagged latest)', () => {
   it('is the node with the latest appraisal date, a cancelled one included', () => {
     const model = buildLineageModel([
       node('a', null, 1),
@@ -79,15 +79,27 @@ describe('visibleNodes: folding, chips and full tree', () => {
       i.kind === 'more' ? [`${i.parentKey}+${i.hiddenCount}`] : [],
     );
 
-  it('folds every child of a node no path runs through into one chip', () => {
-    expect(cards(view({}))).toEqual(['r']);
-    expect(chips(view({}))).toEqual(['r+6']);
+  it('shows the three newest children of a node and folds the rest into one chip', () => {
+    expect(cards(view({})).sort()).toEqual(['k4', 'k5', 'k6', 'r']);
+    expect(chips(view({}))).toEqual(['r+3']);
+  });
+
+  it('draws a chain off the path in full', () => {
+    const chain = buildLineageModel([
+      node('r', null, 1),
+      node('p', 'r', 9),
+      node('i1', 'r', 2),
+      node('i2', 'i1', 3),
+      node('i3', 'i2', 4),
+    ]);
+    const shown = visibleNodes(chain, view({ selectedKey: 'p' })).items.map(i => i.key);
+    expect(shown.sort()).toEqual(['i1', 'i2', 'i3', 'p', 'r']);
   });
 
   it('shows the path child and the newest siblings, three in all, the rest in a chip', () => {
     const v = view({ selectedKey: 'k2' });
-    expect(cards(v).sort()).toEqual(['k2', 'k5', 'k6', 'r']);
-    expect(chips(v).sort()).toEqual(['k2+1', 'r+3']);
+    expect(cards(v).sort()).toEqual(['g', 'k2', 'k5', 'k6', 'r']);
+    expect(chips(v)).toEqual(['r+3']);
   });
 
   it('opens the branch of the viewed node through the focus path', () => {
@@ -99,8 +111,8 @@ describe('visibleNodes: folding, chips and full tree', () => {
 
   it('shows every child of a parent whose chip was opened', () => {
     const v = view({ openedKeys: new Set(['r']) });
-    expect(cards(v).sort()).toEqual(['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'r']);
-    expect(chips(v)).toEqual(['k2+1']);
+    expect(cards(v).sort()).toEqual(['g', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'r']);
+    expect(chips(v)).toEqual([]);
   });
 
   it('keeps the siblings newest by appraisal date, not by when they were created', () => {
@@ -125,60 +137,134 @@ describe('visibleNodes: folding, chips and full tree', () => {
   });
 });
 
-describe('timeline by approval date', () => {
-  const approved = (day: number) => ({
-    completedAt: `2026-05-${String(day).padStart(2, '0')}T00:00:00`,
+describe('layoutTree: left to right, the main path one straight row', () => {
+  // The shape of the approved mock: a Legacy Book, then r > a > b > c (selected) with c's cancelled sibling x;
+  // b has two more children and one folded behind a chip; a has a second branch of its own (i1 > i2 > i3).
+  const model = buildLineageModel([
+    { ...legacyBook, appraisalDate: '2016-09-07T00:00:00' },
+    node('r', null, 1),
+    node('a', 'r', 2),
+    node('b', 'a', 3),
+    node('c', 'b', 9),
+    node('x', 'b', 8, { status: 'Cancelled' }),
+    node('k1', 'a', 7),
+    node('k2', 'a', 6),
+    node('k3', 'a', 5),
+    node('i1', 'r', 4),
+    node('i2', 'i1', 5),
+    node('i3', 'i2', 6),
+  ]);
+  const visible = visibleNodes(model, {
+    selectedKey: 'c',
+    viewingKey: null,
+    openedKeys: new Set(),
+    fullTree: false,
+  });
+  const ROOT = 14;
+  const positions = layoutTree(visible, ROOT);
+  const card = positions.get('r')!;
+  const step = card.height + (22 / 14) * ROOT; // one row
+  const rowOf = (k: string) => Math.round((positions.get(k)!.y - card.y) / step);
+
+  it('puts every node of the main path on row 0, one column per generation', () => {
+    const path = ['legacy-book', 'r', 'a', 'b', 'c'];
+    const rows = path.map(k => positions.get(k)!.y);
+    expect(new Set(rows).size).toBe(1);
+    const xs = path.map(k => positions.get(k)!.x);
+    expect([...xs].sort((p, q) => p - q)).toEqual(xs);
+    expect(new Set(xs).size).toBe(path.length);
   });
 
-  it('dates a node by its approval, the Legacy Book by its own date', () => {
-    expect(timelineDateOf(node('a', null, 1, approved(3)), 'approval')).toBe('2026-05-03T00:00:00');
-    expect(timelineDateOf(node('a', null, 1, approved(3)), 'appraisal')).toBe(
-      '2026-03-01T00:00:00',
+  it('draws a chip for what is folded and keeps it clear of the shown siblings', () => {
+    expect(visible.items.some(i => i.kind === 'more')).toBe(true);
+    expect(positions.size).toBe(visible.items.length);
+  });
+
+  it('never lets two items overlap', () => {
+    const rects = [...positions.values()];
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const p = rects[i];
+        const q = rects[j];
+        const apart =
+          p.x + p.width <= q.x ||
+          q.x + q.width <= p.x ||
+          p.y + p.height <= q.y ||
+          q.y + q.height <= p.y;
+        expect(apart).toBe(true);
+      }
+    }
+  });
+
+  it('puts a later branch below the whole branch before it, so two trunks never share a gap', () => {
+    // i1 hangs off r, like a, and has a chip of its own: it starts under everything of a's branch.
+    const aBranch = ['a', 'b', 'c', 'x', 'k1', 'k2', 'k3'].filter(k => positions.has(k));
+    expect(rowOf('i1')).toBeGreaterThan(Math.max(...aBranch.map(rowOf)));
+  });
+
+  it('puts the first child of a node on its row', () => {
+    expect(positions.get('i2')!.y).toBe(positions.get('i1')!.y);
+    expect(positions.get('i3')!.y).toBe(positions.get('i1')!.y);
+  });
+
+  it('centres a chip on its card row', () => {
+    const chip = positions.get('more:a')!;
+    const rows = (chip.y + chip.height / 2 - (card.y + card.height / 2)) / step;
+    expect(rows).toBeCloseTo(Math.round(rows), 6);
+  });
+
+  it('sizes everything from the root font size, so a bigger root gives a bigger box', () => {
+    const big = layoutTree(visible, 15);
+    expect(big.get('r')!.height).toBeCloseTo((card.height * 15) / ROOT, 6);
+    expect(big.get('c')!.x).toBeCloseTo((positions.get('c')!.x * 15) / ROOT, 6);
+  });
+});
+
+describe('model helpers for the path bar, the table and the search', () => {
+  const model = buildLineageModel([
+    node('r', null, 1),
+    node('a', 'r', 5),
+    node('b', 'r', 3),
+    node('c', 'a', 9, { appraisalDate: null, createdAt: null }),
+  ]);
+
+  it('pathTo runs from the Lineage Root down to the node', () => {
+    expect(pathTo(model, 'c').map(n => n.appraisalId)).toEqual(['r', 'a', 'c']);
+  });
+
+  it('lists the table in lineage order, siblings oldest first, indented by depth', () => {
+    expect(tableRows(model, 'lineage').map(r => `${r.key}:${r.depth}`)).toEqual([
+      'r:0',
+      'b:1',
+      'a:1',
+      'c:2',
+    ]);
+  });
+
+  it('lists the table newest first by appraisal date, undated last, naming each parent', () => {
+    const rows = tableRows(model, 'date');
+    expect(rows.map(r => r.key)).toEqual(['a', 'b', 'r', 'c']);
+    expect(rows[0].parent?.appraisalId).toBe('r');
+  });
+
+  it('matches the search on the appraisal number, ignoring case and surrounding spaces', () => {
+    const a = model.byKey.get('a')!;
+    expect(matchesQuery(a, ' A ')).toBe(true);
+    expect(matchesQuery(a, 'zz')).toBe(false);
+    expect(matchesQuery(a, '')).toBe(true);
+  });
+});
+
+describe('valueIsPending: a cancelled appraisal has no approval to wait for', () => {
+  it('is true only for a withheld value on a live appraisal', () => {
+    expect(valueIsPending(node('a', null, 1, { valueWithheld: true, status: 'InProgress' }))).toBe(
+      true,
     );
-    expect(timelineDateOf(node('b', null, 1), 'approval')).toBeNull();
-    expect(timelineDateOf(legacyBook, 'approval')).toBe('2030-01-01T00:00:00');
-  });
-
-  it('puts appraisals not approved in a last column and keeps the star by appraisal date', () => {
-    // `c` is appraised last but not approved yet.
-    const model = buildLineageModel([
-      node('a', null, 1, approved(2)),
-      node('b', 'a', 5, approved(20)),
-      node('c', 'b', 9),
-    ]);
-    const visible = visibleNodes(model, {
-      selectedKey: 'c',
-      viewingKey: null,
-      openedKeys: new Set(),
-      fullTree: true,
-    });
-    const layout = layoutTimeline(visible, 'approval');
-
-    expect(layout.columns.map(c => (c.noDate ? 'none' : c.month))).toEqual(['2026-05', 'none']);
-    const xOf = (key: string) => layout.positions.get(key)!.x;
-    expect(xOf('a')).toBeLessThan(xOf('b'));
-    expect(xOf('b')).toBeLessThan(xOf('c'));
-    expect(model.latestKey).toBe('c');
-
-    const byAppraisal = layoutTimeline(visible, 'appraisal');
-    expect(byAppraisal.columns.map(c => c.month)).toEqual(['2026-03']);
-    expect(byAppraisal.columns.some(c => c.noDate)).toBe(false);
-  });
-
-  it('keeps a +N chip in a dated column when one shown sibling is not approved', () => {
-    const model = buildLineageModel([
-      node('r', null, 1, approved(2)),
-      ...[1, 2, 3, 4, 5].map(i => node(`k${i}`, 'r', 1 + i, i === 5 ? {} : approved(10 + i))),
-    ]);
-    const visible = visibleNodes(model, {
-      selectedKey: 'k1',
-      viewingKey: null,
-      openedKeys: new Set(),
-      fullTree: false,
-    });
-    const layout = layoutTimeline(visible, 'approval');
-    const noDate = layout.columns.find(c => c.noDate)!;
-    expect(layout.positions.get('k5')!.x).toBeGreaterThanOrEqual(noDate.x);
-    expect(layout.positions.get('more:r')!.x).toBeLessThan(noDate.x);
+    expect(valueIsPending(node('a', null, 1, { valueWithheld: true, status: 'Cancelled' }))).toBe(
+      false,
+    );
+    expect(valueIsPending(node('a', null, 1, { valueWithheld: false, status: 'InProgress' }))).toBe(
+      false,
+    );
   });
 });

@@ -268,6 +268,7 @@
       "comfortable": "Comfortable",
       "compact": "Compact"
     },
+    "openLineage": "View appraisal lineage",
     "matchGroup": "Matched on {{field}}",
     "matchGroupContinued": "(cont.)"
   },
@@ -1702,48 +1703,63 @@
       "view": {
         "label": "View",
         "activity": "Activity",
-        "tree": "Appraisal History"
+        "lineage": "Appraisal Lineage"
       },
       "backTo": "Back to {{number}}",
       "truncated": "This lineage is too large to show in full. Only part of it is shown.",
       "empty": "No linked appraisals.",
       "legacyBook": "Legacy book",
       "legacyTag": "AS400",
-      "timeline": {
-        "axis": "Timeline months",
-        "range": "{{first}} – {{last}}",
-        "lineage": "whole lineage {{first}} – {{last}}",
-        "noApprovalDate": "No approval date"
-      },
-      "search": {
-        "placeholder": "Search appraisal number",
-        "no": "No.",
-        "noMatch": "No matching appraisal"
-      },
-      "toolbar": {
-        "mode": "Lineage view",
-        "path": "Path focus",
-        "timeline": "Timeline",
-        "sortBy": "Sort by",
-        "appraisalDate": "Appraisal date",
-        "approvalDate": "Approval date",
-        "fullTree": "Full tree",
-        "reset": "Reset view",
-        "confirmFullTree": {
-          "title": "Show the full tree?",
-          "message": "This lineage has {{count}} appraisals. Drawing them all may take a moment.",
-          "confirm": "Show full tree"
-        }
-      },
-      "thisAppraisal": "This appraisal",
-      "badge": {
-        "root": "Lineage root",
-        "latest": "Latest appraisal"
+      "legacyStatus": "From the old system",
+      "awaitingApproval": "Pending",
+      "openFullPage": "Open full page",
+      "tag": {
+        "this": "This appraisal",
+        "root": "Root",
+        "latest": "Latest"
       },
       "inspection": "Inspection {{number}}",
-      "more": "+{{count}}",
+      "more": "+{{count}} hidden",
       "moreLabel_one": "Show {{count}} more appraisal under {{number}}",
       "moreLabel_other": "Show {{count}} more appraisals under {{number}}",
+      "zoom": {
+        "in": "Zoom in",
+        "out": "Zoom out",
+        "fit": "Fit to screen"
+      },
+      "page": {
+        "title": "Appraisal Lineage"
+      },
+      "pathBar": {
+        "label": "Path to this appraisal",
+        "thisOne": "{{number}} · this appraisal",
+        "wholeLineage": "Whole lineage: {{count}} appraisals",
+        "wholeLineageSpan": "Whole lineage: {{count}} appraisals · {{first}} – {{last}}"
+      },
+      "toolbar": {
+        "display": "Display",
+        "tree": "Lineage tree",
+        "table": "Table",
+        "search": "Search appraisal number",
+        "noMatch": "No matching appraisal",
+        "sortBy": "Sort by",
+        "sort": {
+          "lineage": "Lineage order",
+          "date": "Appraisal date, newest first"
+        },
+        "showAll": "Show all appraisals ({{count}})",
+        "hideOthers": "Hide appraisals off the path",
+        "confirmFullTree": {
+          "title": "Show every appraisal?",
+          "message": "This lineage has {{count}} appraisals. Drawing them all may take a moment.",
+          "confirm": "Show all"
+        }
+      },
+      "table": {
+        "typePurpose": "Type · purpose",
+        "value": "Appraisal value (THB)",
+        "continues": "Continues {{number}}"
+      },
       "detail": {
         "title": "Appraisal details",
         "number": "Appraisal no.",
@@ -1751,32 +1767,27 @@
         "cancelReason": "Cancellation reason",
         "date": "Appraisal date",
         "approvalDate": "Approval date",
-        "awaitingApproval": "Awaiting approval",
         "value": "Appraisal value",
         "baht": "THB",
         "withheld": "Shown after committee approval",
         "purpose": "Purpose",
-        "type": "Appraisal type",
-        "inspection": "Inspection no.",
-        "openActivity": "Open activity",
-        "collapse": "Collapse panel",
-        "expand": "Expand panel",
-        "children": "Children ({{count}})",
-        "roots": "Lineage root ({{count}})",
-        "parent": "Parent",
+        "type": "Type",
+        "openActivity": "Open tracking of this appraisal",
         "goTo": "Go to {{number}}",
-        "showMore": "Show {{count}} more",
+        "path": "Path from the root",
+        "next": "Appraisals that continue from this one",
+        "noNext": "No appraisal continues from this one yet.",
         "legacyNote": "Recorded in the AS400 system. It cannot be opened in CAS."
       },
       "legend": {
         "title": "Legend",
-        "root": "Lineage root",
-        "selected": "This appraisal",
-        "mainPath": "Path to this appraisal",
-        "latest": "Latest appraisal (by appraisal date)",
-        "viewing": "Viewing",
-        "more": "More appraisals, click to show",
-        "moreSample": "+N"
+        "selected": "This appraisal (the one opened from search)",
+        "mainPath": "Path from the root to this appraisal",
+        "viewing": "Appraisal whose details are shown",
+        "cancelled": "Cancelled",
+        "legacy": "From the old system (AS400)",
+        "root": "First appraisal of the lineage",
+        "latest": "Newest appraisal date (cancelled included)"
       }
     },
     "pageTitle": "Appraisal Tracking",

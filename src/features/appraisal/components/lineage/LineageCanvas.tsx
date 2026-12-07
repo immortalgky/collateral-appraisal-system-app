@@ -1,31 +1,32 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import Icon from '@/shared/components/Icon';
-import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { useGetAppraisalLineage } from '../../api/appraisal';
 import { toFlowEdges, toFlowNodes } from './flowElements';
 import LineageDetailPanel from './LineageDetailPanel';
 import { LineageFlow } from './LineageFlow';
-import LineageSearch from './LineageSearch';
+import LineagePathBar from './LineagePathBar';
+import LineageTable from './LineageTable';
 import LineageToolbar from './LineageToolbar';
-import { layoutTimeline } from './layoutTimeline';
 import { layoutTree } from './layoutTree';
-import { buildLineageModel } from './lineageModel';
+import { buildLineageModel, matchesQuery, nodeKey } from './lineageModel';
+import { useRootFontSize } from './useRootFontSize';
 import { useLineageLabels } from './useLineageLabels';
 import { useLineageView } from './useLineageView';
 
 interface LineageCanvasProps {
   /** The selected appraisal: the end of the main path, always drawn and highlighted. */
   appraisalId: string;
+  /** "Open tracking" on a node other than the selected one; the host decides where that goes. */
   onOpenActivity: (appraisalId: string) => void;
 }
 
 /**
- * Read-only canvas of the selected appraisal's Appraisal Lineage. Fetches only while
- * mounted; Activity Tracking mounts it when the user switches to the lineage view. It only fetches and puts
- * the parts together: view state lives in `useLineageView`, the rules in the pure lineage functions.
+ * The selected appraisal's Appraisal Lineage, as a tree or a table, with the detail panel beside it. Fetches only
+ * while mounted; the host mounts it when the user opens the lineage. It only fetches and puts the parts together:
+ * view state lives in `useLineageView`, the rules in the pure lineage functions.
  */
 function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
   const { t } = useTranslation(['appraisal', 'common']);
@@ -34,35 +35,34 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
 
   const nodes = useMemo(() => data?.nodes ?? [], [data]);
   const model = useMemo(() => buildLineageModel(nodes), [nodes]);
-  const byKey = model.byKey;
 
   // The API's id, not the prop: it is the key the nodes carry, whatever case the URL used.
   const selectedKey = data?.selectedAppraisalId ?? appraisalId;
   const [view, actions] = useLineageView(model, selectedKey);
   const { visible, viewingKey } = view;
-  const layout = useMemo(
-    () =>
-      view.mode === 'timeline' ? layoutTimeline(visible, view.timelineDate) : layoutTree(visible),
-    [view.mode, view.timelineDate, visible],
-  );
+  const rootPx = useRootFontSize();
+  const positions = useMemo(() => layoutTree(visible, rootPx), [visible, rootPx]);
+  // A new root size (density, viewport step) rescales the layout under a camera that did not move: go home.
+  // Adjusting state while rendering, not an effect, so no frame is drawn with the old camera.
+  const [seenRootPx, setSeenRootPx] = useState(rootPx);
+  if (seenRootPx !== rootPx) {
+    setSeenRootPx(rootPx);
+    // Not before the data is in: `selectedKey` is then still the URL's id, which may differ in case from the API's.
+    if (data) actions.goHome();
+  }
 
   const flowNodes = useMemo(
     () =>
       toFlowNodes(
         visible,
-        layout,
+        positions,
         model,
         { onPick: actions.pick, onOpenChip: actions.openChip, labels },
-        view.mode === 'timeline' ? view.timelineDate : null,
+        view.query,
       ),
-    [visible, layout, model, actions, labels, view.mode, view.timelineDate],
+    [visible, positions, model, actions, labels, view.query],
   );
-  // The focus path stops moving when the user asks the OS for reduced motion.
-  const animate = !useMediaQuery('(prefers-reduced-motion: reduce)');
-  const flowEdges = useMemo(
-    () => toFlowEdges(visible.edges, animate, view.mode === 'timeline' ? layout.positions : null),
-    [visible, animate, view.mode, layout],
-  );
+  const flowEdges = useMemo(() => toFlowEdges(visible.edges), [visible]);
 
   if (isLoading) {
     return (
@@ -91,21 +91,35 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
 
   // The panel is always open: on the viewing node, else on the selected appraisal.
   const shownKey = viewingKey ?? selectedKey;
-  const shown = byKey.get(shownKey);
+  const shown = model.byKey.get(shownKey);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {nodes.length > 0 && (
-        <LineageToolbar
-          mode={view.mode}
-          timelineDate={view.timelineDate}
-          fullTree={view.fullTree}
-          nodeCount={nodes.length}
-          onModeChange={actions.setMode}
-          onTimelineDateChange={actions.setTimelineDate}
-          onFullTreeChange={actions.setFullTree}
-          onReset={actions.reset}
-        />
+        <>
+          <LineagePathBar
+            model={model}
+            selectedKey={selectedKey}
+            shownKey={shownKey}
+            onPick={actions.pick}
+          />
+          <LineageToolbar
+            display={view.display}
+            tableSort={view.tableSort}
+            query={view.query}
+            fullTree={view.fullTree}
+            nodeCount={nodes.length}
+            onDisplayChange={actions.setDisplay}
+            onTableSortChange={actions.setTableSort}
+            onQueryChange={actions.setQuery}
+            onQuerySubmit={() => {
+              // Oldest match first; picking reveals its folded branch and brings it into view.
+              const first = model.chronological.find(n => matchesQuery(n, view.query));
+              if (first && view.query.trim()) actions.pick(nodeKey(first));
+            }}
+            onFullTreeChange={actions.setFullTree}
+          />
+        </>
       )}
 
       {data.truncated && (
@@ -117,29 +131,26 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
         </div>
       )}
 
-      <div className="flex h-[calc(100vh-14rem)] min-h-[30rem] overflow-hidden rounded-lg border border-(--palette-line)">
+      <div className="flex h-[calc(100vh-16rem)] min-h-[30rem] overflow-hidden rounded-xl border border-(--palette-line)">
         <div className="relative min-w-0 flex-1">
           {nodes.length === 0 ? (
             <p className="p-6 text-sm text-(--palette-ink-2)">
               {t('activityTracking.lineage.empty')}
             </p>
+          ) : view.display === 'tree' ? (
+            <ReactFlowProvider>
+              <LineageFlow nodes={flowNodes} edges={flowEdges} camera={view.camera} />
+            </ReactFlowProvider>
           ) : (
-            <>
-              <ReactFlowProvider>
-                <LineageFlow
-                  nodes={flowNodes}
-                  edges={flowEdges}
-                  camera={view.camera}
-                  columns={layout.columns}
-                />
-              </ReactFlowProvider>
-              <LineageSearch
-                model={model}
-                labels={labels}
-                onPick={actions.pick}
-                belowAxis={layout.columns.length > 0}
-              />
-            </>
+            <LineageTable
+              model={model}
+              labels={labels}
+              sort={view.tableSort}
+              query={view.query}
+              selectedKey={selectedKey}
+              shownKey={shownKey}
+              onPick={actions.pick}
+            />
           )}
         </div>
 
@@ -148,7 +159,6 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
             node={shown}
             model={model}
             isSelected={shownKey === selectedKey}
-            childrenOpened={view.openedKeys.has(shownKey)}
             onPick={actions.pick}
             onOpenActivity={onOpenActivity}
             labels={labels}
