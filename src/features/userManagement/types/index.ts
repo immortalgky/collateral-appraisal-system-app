@@ -224,7 +224,6 @@ export interface UserProfile {
   avatarUrl?: string | null;
   position?: string | null;
   department?: string | null;
-  aoCode?: string | null;
   employeeId?: string | null;
   companyId?: string | null;
   companyName?: string | null;
@@ -347,7 +346,6 @@ export interface AdminUserDetail extends AdminUserListItem {
   phoneNumber: string | null;
   avatarUrl: string | null;
   authSource: 'Local' | 'LDAP';
-  aoCode: string | null;
   employeeId: string | null;
   companyName: string | null;
   companyNameLocal?: string | null;
@@ -387,8 +385,6 @@ export interface AdminUpdateUserRequest {
   department?: string | null;
   companyId?: string | null;
   authSource?: 'Local' | 'LDAP';
-  // Bank-internal officer code; only sent for bank users (no companyId).
-  aoCode?: string | null;
   // Bank staff employee id; only sent for bank users (no companyId).
   employeeId?: string | null;
   /** Convert the account to or from temporary-access. Omit to leave the flag alone. */
@@ -439,8 +435,6 @@ export interface CreateUserRequest {
   groupIds?: string[];
   teamIds?: string[];
   authSource?: 'Local' | 'LDAP';
-  // Bank-internal officer code; only sent for bank users (no companyId).
-  aoCode?: string | null;
   // Bank staff employee id; only sent for bank users (no companyId).
   employeeId?: string | null;
   /** Create an ad-hoc account: no password, starts closed, gets one per access window. */

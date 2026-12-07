@@ -4,7 +4,9 @@
   },
   "page": {
     "title": "ค้นหาประวัติ (Pin)",
-    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่"
+    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่",
+    "restoreWidth": "คืนขนาดแผนที่",
+    "expandWidth": "ขยายแผนที่ให้กว้างขึ้น"
   },
   "searchPanel": {
     "title": "เงื่อนไขการค้นหา",
@@ -18,28 +20,33 @@
       "Past3y": "3 ปีที่ผ่านมา",
       "Past2y": "2 ปีที่ผ่านมา",
       "Past1y": "1 ปีที่ผ่านมา",
-      "Current": "ปีปัจจุบัน"
+      "Current": "ปีปัจจุบัน",
+      "Custom": "กำหนดเอง"
     },
+    "periodCustomValue_one": "{{count}} ปีที่ผ่านมา",
+    "periodCustomValue_other": "{{count}} ปีที่ผ่านมา",
+    "periodYearsPlaceholder": "จำนวนปีย้อนหลัง",
+    "periodYearsInvalid": "ระบุจำนวนปี 1–{{max}} ปี",
     "filters": "ตัวกรองเพิ่มเติม",
     "collateralOnlyFilters": "ตัวกรองหลักประกัน",
     "addressFilters": "ตัวกรองที่อยู่",
     "bothPinFilters": "ตัวกรองทั้งหมด",
-    "appraisalReportNo": "หมายเลขเล่มประเมิน",
+    "appraisalReportNo": "เลขที่ประเมิน",
     "titleDeedNo": "เลขที่โฉนด",
     "collateralType": "ประเภทหลักประกัน",
     "collateralTypeOptions": {
       "all": "ทั้งหมด",
       "land": "ที่ดิน",
       "landAndBuilding": "ที่ดินพร้อมสิ่งปลูกสร้าง",
-      "condo": "คอนโด",
+      "condo": "อาคารชุด (ห้องชุด)",
       "leasehold": "สิทธิการเช่า",
       "machine": "เครื่องจักร"
     },
     "buildingType": "ประเภทอาคาร",
     "buildingTypePlaceholder": "ทุกประเภท",
     "customerName": "ชื่อลูกค้า",
-    "landAreaFromSqWa": "เนื้อที่ดินตั้งแต่ (ตร.วา)",
-    "landAreaToSqWa": "เนื้อที่ดินถึง (ตร.วา)",
+    "landAreaFromSqWa": "เนื้อที่ดินตั้งแต่ (ตร.ว.)",
+    "landAreaToSqWa": "เนื้อที่ดินถึง (ตร.ว.)",
     "subDistrict": "ตำบล/แขวง",
     "district": "อำเภอ/เขต",
     "province": "จังหวัด",
@@ -53,7 +60,7 @@
     "groupAppraisalId": "คำขอประเมินและข้อมูลระบุตัวตน",
     "groupAppraisalDate": "วันและเวลาการประเมิน",
     "groupLocation": "ข้อมูลตำแหน่งที่ตั้ง",
-    "oldAppraisalReportNo": "หมายเลขเล่มประเมินเดิม",
+    "oldAppraisalReportNo": "เลขที่ประเมินเดิม",
     "oldAppraisalReportNoPlaceholder": "ยังไม่รองรับ",
     "oldAppraisalReportNoComingSoon": "เร็วๆ นี้",
     "provincePlaceholder": "ทุกจังหวัด",
@@ -84,7 +91,7 @@
     "retry": "ลองใหม่",
     "pagination": "หน้า {{page}} จาก {{total}}",
     "columns": {
-      "appraisalReportNo": "หมายเลขประเมิน",
+      "appraisalReportNo": "เลขที่ประเมิน",
       "appraisalDate": "วันที่ประเมิน",
       "latitude": "ละติจูด",
       "longitude": "ลองจิจูด",
@@ -106,16 +113,16 @@
     "close": "ปิด",
     "appraisal": {
       "title": "รายละเอียดการประเมิน",
-      "appraisalNumber": "หมายเลขเล่มประเมิน",
+      "appraisalNumber": "เลขที่ประเมิน",
       "customerName": "ชื่อลูกค้า",
-      "propertyType": "ประเภทอสังหาริมทรัพย์",
+      "propertyType": "ประเภททรัพย์สิน",
       "appraisedDate": "วันที่ประเมิน",
       "location": "ที่ตั้ง",
       "openReport": "เปิดรายงานประเมิน",
       "prices": "ราคาประเมิน (บาท)",
       "appraisalPrice": "ราคาประเมิน",
-      "forceSellingPrice": "ราคาขายบังคับ",
-      "buildingInsurance": "มูลค่าประกันอาคาร",
+      "forceSellingPrice": "ราคาบังคับขาย",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "propertyGroups": "กลุ่มทรัพย์สิน",
       "coordinatesNotSet": "ไม่ได้ระบุ",
       "property": "รายการ",
@@ -126,10 +133,10 @@
     "marketComparable": {
       "title": "รายละเอียดราคาตลาด",
       "surveyName": "ชื่อการสำรวจ",
-      "propertyType": "ประเภทอสังหาริมทรัพย์",
+      "propertyType": "ประเภททรัพย์สิน",
       "infoDateTime": "วันที่สำรวจ",
       "offerPrice": "ราคาเสนอขาย (บาท)",
-      "salePrice": "ราคาขาย (บาท)",
+      "salePrice": "ราคาขายจริง (บาท)",
       "viewComparison": "ตารางเปรียบเทียบ",
       "factors": "ปัจจัยการสำรวจ"
     },
@@ -139,7 +146,7 @@
       "bookNumber": "เล่มที่",
       "pageNumber": "หน้าที่",
       "landParcelNumber": "เลขที่ดิน",
-      "surveyNumber": "เลขที่สำรวจ",
+      "surveyNumber": "หน้าสำรวจ",
       "mapSheetNumber": "ระวาง/แผ่นที่",
       "rawang": "ระวาง",
       "aerialMapName": "ชื่อระวางรูปถ่ายทางอากาศ",
@@ -156,10 +163,10 @@
     "title": "ตารางเปรียบเทียบ",
     "close": "ปิด",
     "surveyName": "ชื่อการสำรวจ",
-    "propertyType": "ประเภทอสังหาริมทรัพย์",
+    "propertyType": "ประเภททรัพย์สิน",
     "infoDateTime": "วันที่สำรวจ",
     "offerPrice": "ราคาเสนอขาย",
-    "salePrice": "ราคาขาย",
+    "salePrice": "ราคาขายจริง",
     "distanceKm": "ระยะห่าง (กม.)",
     "todoMultiSelect": "การเลือกหลายรายการเพื่อเปรียบเทียบจะมีในเวอร์ชันถัดไป"
   },
@@ -187,12 +194,12 @@
     "totalCount": "{{count}} รายการ",
     "empty": "ไม่พบประวัติการประเมินสำหรับหลักประกันนี้",
     "columns": {
-      "appraisalNumber": "หมายเลขเล่มประเมิน",
+      "appraisalNumber": "เลขที่ประเมิน",
       "appraisalDate": "วันที่ประเมิน",
       "customerName": "ชื่อลูกค้า",
       "collateralType": "ประเภทหลักประกัน",
       "buildingType": "ประเภทอาคาร",
-      "appraisalValue": "มูลค่าประเมิน (บาท)"
+      "appraisalValue": "ราคาประเมิน (บาท)"
     }
   },
   "collateralDetail": {
@@ -214,7 +221,7 @@
       "subDistrict": "ตำบล/แขวง",
       "district": "อำเภอ/เขต",
       "province": "จังหวัด",
-      "landArea": "เนื้อที่ดิน (ตร.วา)",
+      "landArea": "เนื้อที่ดิน (ตร.ว.)",
       "street": "ถนน",
       "village": "หมู่บ้าน",
       "otherTitles": "โฉนดอื่น",
@@ -224,7 +231,7 @@
       "unit": "ห้อง",
       "condoName": "ชื่อโครงการ",
       "usableArea": "พื้นที่ใช้สอย (ตร.ม.)",
-      "model": "รุ่น / โมเดล",
+      "model": "รุ่น / แบบ",
       "leaseRegistrationNo": "เลขทะเบียนสิทธิการเช่า",
       "lessor": "ผู้ให้เช่า",
       "lessee": "ผู้เช่า",
@@ -234,7 +241,7 @@
       "machineRegistrationNo": "เลขทะเบียน",
       "serialNo": "หมายเลขเครื่อง",
       "brand": "ยี่ห้อ",
-      "manufacturer": "ผู้ผลิต"
+      "manufacturer": "ประเทศผู้ผลิต"
     }
   },
   "propertyListing": {

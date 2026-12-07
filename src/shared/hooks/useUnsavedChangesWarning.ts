@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-export type UnsavedChangesGuard = { when: boolean; skipRef: { current: boolean } };
+export type UnsavedChangesGuard = {
+  when: boolean;
+  skipRef: { current: boolean };
+  /** Block only a real page leave (the pathname changes), not a same-page change such as `?tab=`. */
+  pathnameOnly?: boolean;
+};
 
-export function useUnsavedChangesWarning(isDirty: boolean) {
+export function useUnsavedChangesWarning(
+  isDirty: boolean,
+  { pathnameOnly = false }: { pathnameOnly?: boolean } = {},
+) {
   const skipRef = useRef(false);
   const { pathname } = useLocation();
 
   // No useBlocker here. The router honours only its last-registered blocker, so a clean page that
   // still held one could swallow every navigation with no dialog to answer. UnsavedChangesDialog
   // registers the blocker itself, and only while the form is dirty.
-  const blocker: UnsavedChangesGuard = { when: isDirty, skipRef };
+  const blocker: UnsavedChangesGuard = { when: isDirty, skipRef, pathnameOnly };
 
   const skipWarning = useCallback(() => {
     skipRef.current = true;

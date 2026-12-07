@@ -98,8 +98,7 @@ interface DropdownBaseProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>
    */
   compact?: boolean;
   /**
-   * A table cell trigger (DESIGN.md 17.7): 28px in a Compact form, the plain Standard control in a
-   * Standard one.
+   * A table cell trigger (DESIGN.md 17.7): as tall as the normal control in both layouts.
    */
   cell?: boolean;
   /** List the "Please select" entry first. Off for a control that always has a value. */
@@ -118,6 +117,9 @@ interface DropdownBaseProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>
   otherText?: string | null;
   onOtherTextChange?: (value: string) => void;
   otherMaxLength?: number;
+  otherLabel?: string;
+  otherPlaceholder?: string;
+  otherInputMode?: 'text' | 'numeric' | 'decimal';
 }
 
 interface ListBoxProps {
@@ -172,6 +174,9 @@ const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       otherText,
       onOtherTextChange,
       otherMaxLength,
+      otherLabel,
+      otherPlaceholder,
+      otherInputMode,
       // Pulled out by name on purpose: `...props` feeds exactly one thing below
       // (props.className), so anything left in it never reaches the DOM. aria-label
       // type-checked — this interface extends SelectHTMLAttributes — and then vanished.
@@ -247,8 +252,10 @@ const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               onChange?.(null);
               onOtherTextChange?.('');
             }}
-            placeholder={t('select.otherPlaceholder', { defaultValue: 'Please specify' })}
-            otherLabel={t('select.other', { defaultValue: 'Other' })}
+            placeholder={
+              otherPlaceholder ?? t('select.otherPlaceholder', { defaultValue: 'Please specify' })
+            }
+            otherLabel={otherLabel ?? t('select.other', { defaultValue: 'Other' })}
             clearTitle={t('select.clearOther', { defaultValue: 'Clear and choose again' })}
             disabled={isDisabled}
             error={error}
@@ -256,6 +263,7 @@ const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             cell={cell}
             errorId={errorId}
             maxLength={otherMaxLength}
+            inputMode={otherInputMode}
           />
         ) : (
           <ListBox
@@ -382,6 +390,7 @@ interface OtherInputProps {
   compact?: boolean;
   cell?: boolean;
   maxLength?: number;
+  inputMode?: 'text' | 'numeric' | 'decimal';
 }
 
 /** The "other, please specify" text that replaces the trigger once "อื่นๆ" is chosen. */
@@ -398,6 +407,7 @@ const OtherInput = ({
   compact = false,
   cell = false,
   maxLength,
+  inputMode,
 }: OtherInputProps) => {
   const layout = useFormLayout();
   return (
@@ -426,6 +436,7 @@ const OtherInput = ({
             placeholder={placeholder}
             disabled={disabled}
             maxLength={maxLength}
+            inputMode={inputMode}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             className={clsx(

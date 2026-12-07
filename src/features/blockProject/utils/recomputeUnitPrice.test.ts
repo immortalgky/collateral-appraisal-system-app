@@ -121,8 +121,8 @@ describe('buildDisplayedUnitPrices', () => {
 
   it('Condo floor increment mirrors C# integer division, with no floor > 0 guard', () => {
     const rule = { floorIncrementEveryXFloor: 5, floorIncrementAmount: 10_000 };
-    const at = (floor: number | undefined) =>
-      buildDisplayedUnitPrices([unit({ floor })], rule, 'U', models)[0].priceIncrementPerFloor;
+    const at = (floorLevel: number | undefined) =>
+      buildDisplayedUnitPrices([unit({ floorLevel })], rule, 'U', models)[0].priceIncrementPerFloor;
     expect(at(1)).toBe(0);
     expect(at(5)).toBe(0); // trunc(4 / 5)
     expect(at(6)).toBe(10_000); // trunc(5 / 5)
@@ -130,6 +130,18 @@ describe('buildDisplayedUnitPrices', () => {
     expect(Object.is(at(0), 0)).toBe(true);
     expect(at(-9)).toBe(-20_000); // trunc(-10 / 5) = -2
     expect(at(undefined)).toBe(0);
+  });
+
+  it('Condo floor increment follows the calculation level, not the displayed floor name', () => {
+    const rule = { floorIncrementEveryXFloor: 5, floorIncrementAmount: 10_000 };
+    // "12A" is the 13th storey: trunc(12 / 5) = 2 steps, whatever the name says.
+    const [row] = buildDisplayedUnitPrices(
+      [unit({ floorNumber: '12A', floorLevel: 13 })],
+      rule,
+      'U',
+      models,
+    );
+    expect(row.priceIncrementPerFloor).toBe(20_000);
   });
 
   it('rounds like C# decimal maths despite float noise (50,250 x 20.15 -> 1,012,538)', () => {

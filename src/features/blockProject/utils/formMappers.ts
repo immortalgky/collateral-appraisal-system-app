@@ -50,7 +50,11 @@ export const projectToInfoForm = (project: Project, projectType: ProjectType) =>
   };
   return isCondo(projectType)
     ? { ...shared, builtOnTitleDeedNumber: project.builtOnTitleDeedNumber ?? null }
-    : { ...shared, licenseExpirationDate: project.licenseExpirationDate ?? null };
+    : {
+        ...shared,
+        licenseNumber: project.licenseNumber ?? null,
+        licenseExpirationDate: project.licenseExpirationDate ?? null,
+      };
 };
 
 /** A saved tower */
@@ -60,7 +64,8 @@ export const towerToForm = (tower: ProjectTower): ProjectTowerFormType => ({
   numberOfFloors: tower.numberOfFloors ?? 0,
   condoRegistrationNumber: tower.condoRegistrationNumber ?? '',
   conditionType: tower.conditionType ?? null,
-  hasObligation: tower.hasObligation ?? '',
+  obligationType: tower.obligationType ?? [],
+  mortgageDetails: tower.mortgageDetails ?? null,
   obligationDetails: tower.obligationDetails ?? null,
   documentValidationType: tower.documentValidationType ?? null,
   isLocationCorrect: tower.isLocationCorrect ?? true,

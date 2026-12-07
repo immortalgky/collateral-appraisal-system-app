@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { PageReadOnlyContext, usePageReadOnly } from '@/shared/contexts/PageReadOnlyContext';
+import ConfirmDialog from '@shared/components/ConfirmDialog';
 import { RaiseFollowupDialog } from '@/features/document-followup/components/RaiseFollowupDialog';
 import { OpenFollowupBanner } from '@/features/document-followup/components/OpenFollowupBanner';
 import {
@@ -12,7 +13,6 @@ import {
   useWorkflowInstanceId,
 } from '../../context/AppraisalContext';
 import { useGetActivityActions } from '../../api/workflow';
-import { useEnrichedPropertyGroups } from '../../hooks/useEnrichedPropertyGroups';
 import { useGetAppendices, useGetAppraisalDocuments, useGetRequestDocuments } from '../../api';
 import {
   appendixFileCount,
@@ -20,11 +20,8 @@ import {
   requestSections,
 } from '../../utils/checklistDocuments';
 import RequestDocumentsSection from '../RequestDocumentsSection';
-import CollapsibleSection from '../CollapsibleSection';
 import ValuationDocumentChecklist from './ValuationDocumentChecklist';
-import AppendixTab from './AppendixTab';
-import ReportPreviewTab from './ReportPreviewTab';
-import MachineryBookSection1Tab from './MachineryBookSection1Tab';
+import ReportBookPage from '../reportBook/ReportBookPage';
 
 type ChecklistTab = 'request' | 'valuation' | 'appendix';
 /** The valuation documents are the main tab: first, and what opens by default. */
@@ -100,11 +97,21 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
   const isReadOnly = contentReadOnly || !isTaskOwner;
   const canRaiseFollowup = !isReadOnly && (actionsData?.canRaiseFollowup ?? false);
   const [tab, selectTab] = useChecklistTab(embedded);
+  const { t: tCommon } = useTranslation('common');
 
-  // Gate the Machinery Book Section 1 form on machinery presence — same signal
-  // PropertyInformationPage uses to gate its Machinery Summary tab.
-  const { groups } = useEnrichedPropertyGroups(appraisalId);
-  const hasMachinery = groups.some(g => g.items.some(i => (i.type as string) === 'MAC'));
+  // Leaving the Appendix tab unmounts the report book, and with it any unsaved draft: ask first,
+  // with the same words as the page-leave dialog (the book itself guards only a real page leave).
+  const [bookDirty, setBookDirty] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<ChecklistTab | null>(null);
+  /** True when the tab changed: false while the leave dialog is asked. */
+  const requestTab = (next: ChecklistTab) => {
+    if (tab === 'appendix' && next !== tab && bookDirty) {
+      setLeaveTo(next);
+      return false;
+    }
+    selectTab(next);
+    return true;
+  };
 
   // The tabs' counts. The same queries the tabs use, so nothing is fetched twice.
   const { data: requestDocs } = useGetRequestDocuments(appraisal?.requestId);
@@ -146,8 +153,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
     if (!step) return;
     event.preventDefault();
     const next = TABS[(TABS.indexOf(current) + step + TABS.length) % TABS.length];
-    selectTab(next);
-    document.getElementById(`checklist-tab-${next}`)?.focus();
+    if (requestTab(next)) document.getElementById(`checklist-tab-${next}`)?.focus();
   };
 
   return (
@@ -171,7 +177,7 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
                 aria-selected={tab === key}
                 aria-controls={`checklist-panel-${key}`}
                 tabIndex={tab === key ? 0 : -1}
-                onClick={() => selectTab(key)}
+                onClick={() => requestTab(key)}
                 onKeyDown={event => onTabKeyDown(event, key)}
                 className={clsx(
                   '-mb-px inline-flex cursor-pointer items-center gap-2 border-b-2 px-3.5 py-2 text-sm font-medium',
@@ -212,33 +218,24 @@ export const DocumentChecklistTab = ({ embedded = false }: { embedded?: boolean 
           {tab === 'request' && <RequestDocumentsSection />}
           {tab === 'valuation' && <ValuationDocumentChecklist allowGenerate={!embedded} />}
           {tab === 'appendix' && (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-              {/* Left: editor — collapsible Machinery Book Section 1 + Appendix (Appendix last) */}
-              <div className="flex min-w-0 flex-col gap-6">
-                {hasMachinery && (
-                  <CollapsibleSection
-                    title={t('valuationDocuments.sections.machineryBookSection1')}
-                    defaultOpen
-                  >
-                    <section className="rounded-t-2xl rounded-b-none border border-(--palette-line-soft) bg-(--palette-surface) p-6 shadow-sm">
-                      <MachineryBookSection1Tab />
-                    </section>
-                  </CollapsibleSection>
-                )}
-
-                <CollapsibleSection title={t('valuationDocuments.sections.appendix')} defaultOpen>
-                  <AppendixTab />
-                </CollapsibleSection>
-              </div>
-
-              {/* Right: sticky report preview */}
-              <div className="min-w-0 self-start lg:sticky lg:top-4">
-                <ReportPreviewTab allowGenerate={!embedded} />
-              </div>
-            </div>
+            <ReportBookPage allowGenerate={!embedded} onDirtyChange={setBookDirty} />
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!leaveTo}
+        onClose={() => setLeaveTo(null)}
+        onConfirm={() => {
+          if (leaveTo) selectTab(leaveTo);
+          setLeaveTo(null);
+        }}
+        title={tCommon('unsaved.title')}
+        message={tCommon('unsaved.message')}
+        confirmText={tCommon('unsaved.leave')}
+        cancelText={tCommon('unsaved.stay')}
+        variant="warning"
+      />
 
       {/* Raise followup dialog */}
       {canRaiseFollowup && workflowInstanceId && taskId && (

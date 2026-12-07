@@ -8,7 +8,7 @@
     },
     "filters": {
       "search": "ค้นหา",
-      "searchPlaceholder": "เลขที่รายงานประเมิน หรือ ชื่อลูกค้า",
+      "searchPlaceholder": "เลขที่ประเมิน หรือ ชื่อลูกค้า",
       "appraiserCompany": "บริษัทผู้ประเมิน",
       "appraiserCompanyPlaceholder": "ค้นหาบริษัท...",
       "status": "สถานะ",
@@ -18,7 +18,7 @@
       "clearAll": "ล้างทั้งหมด"
     },
     "columns": {
-      "appraisalNumber": "เลขที่รายงานประเมิน",
+      "appraisalNumber": "เลขที่ประเมิน",
       "appraiser": "ผู้ประเมิน",
       "customerName": "ชื่อลูกค้า",
       "internalFollowupStaffName": "เจ้าหน้าที่ติดตามภายใน",
@@ -26,7 +26,7 @@
       "status": "สถานะ",
       "evaluationStatus": "สถานะการประเมิน",
       "rating": "คะแนน",
-      "appraisalValue": "มูลค่าประเมิน"
+      "appraisalValue": "ราคาประเมิน"
     },
     "empty": {
       "title": "ไม่พบรายการประเมิน",
@@ -40,15 +40,17 @@
   "detail": {
     "infoTitle": "ข้อมูลรายงานประเมิน",
     "info": {
-      "appraisalNumber": "เลขที่รายงานประเมิน",
+      "appraisalNumber": "เลขที่ประเมิน",
       "customerName": "ชื่อลูกค้า",
       "appraiserCompany": "บริษัทผู้ประเมิน",
       "appraisalDepartment": "ฝ่ายประเมิน",
-      "propertyType": "ประเภทหลักประกัน",
+      "propertyType": "ประเภททรัพย์สิน",
       "appraisalDate": "วันที่ประเมิน",
       "reportReceivedDate": "วันที่ได้รับรายงาน",
       "internalAppraiser": "ผู้ประเมินภายใน"
     },
+    "remarkPlaceholder": "หมายเหตุ",
+    "remarkAriaLabel": "หมายเหตุ {{criteria}}",
     "comments": {
       "additionalLabel": "ความคิดเห็นเพิ่มเติมจากผู้ประเมิน",
       "additionalPlaceholder": "กรอกความคิดเห็นเพิ่มเติม...",

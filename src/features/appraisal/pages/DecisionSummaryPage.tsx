@@ -18,7 +18,6 @@ import {
   useIsCiAppraisal,
 } from '@/features/appraisal/context/AppraisalContext';
 import { isTerminalStatus } from '@shared/config/navigationTypes';
-import { HistorySearchMapDrawer } from '@/features/common/historySearch/HistorySearchMapDrawer';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
@@ -38,6 +37,7 @@ import { usePageReadOnly } from '@/shared/contexts/PageReadOnlyContext';
 import { useConnectionStatus } from '@/features/notification/hooks/useConnectionStatus';
 import {
   decisionSummaryKeys,
+  useGetApprovalTierCriterion,
   useGetDecisionSummary,
   useSaveDecisionSummary,
   useUpdateForceSaleRate,
@@ -64,10 +64,17 @@ import GroupCard from '@/shared/components/sections/GroupCard';
 import ApproachMatrixTable from '../components/summary/ApproachMatrixTable';
 import BlockApproachMatrixTable from '../components/summary/BlockApproachMatrixTable';
 import BlockPriceSummaryTable from '../components/summary/BlockPriceSummaryTable';
+import { useAppraisalPropertyTypes } from '../hooks/useAppraisalPropertyTypes';
+import { insuranceLinesFor } from '../utils/insuranceLines';
+import InsuranceFigures from '../components/summary/InsuranceFigures';
 import GovernmentPriceTable from '../components/summary/GovernmentPriceTable';
 import CondoGovernmentPriceTable from '../components/summary/CondoGovernmentPriceTable';
 import DecisionSection, { DecisionConfirmSummary } from '../components/summary/DecisionSection';
 import {
+  type ApprovalTier,
+  APPROVAL_TIER_ACTIVITY_ID,
+  approvalTierInput,
+  commentMaxLength,
   activityTitle,
   COMMITTEE_ACTIVITY_ID,
   decisionDisplayLabel,
@@ -75,6 +82,7 @@ import {
   isDissentingVote,
   isManualAssignmentAction,
   reasonGroupOf,
+  resolveApprovalTier,
   resolveLiftoff,
   sameUser,
 } from '../components/summary/decisionHelpers';
@@ -539,6 +547,20 @@ const DecisionSummaryPage = () => {
   const [comments, setComments] = useState('');
   const [reasonCode, setReasonCode] = useState<string | null>(null);
   const [selectedAssigneeUserId, setSelectedAssigneeUserId] = useState<string | null>(null);
+  // Verification step only. Not part of the task decision draft (it has no field for them), so a
+  // reload starts again from the value's own tier.
+  const [tierPick, setTierPick] = useState<ApprovalTier | null>(null);
+  const [tierReason, setTierReason] = useState('');
+  // What the confirm dialog showed: taken when it opens, and what is sent. The criterion query can
+  // refetch while the dialog is open (a changed value); the user confirmed the tier they saw, and a
+  // criterion that moved meanwhile is the server's to refuse (400 with detail).
+  const [tierSnapshot, setTierSnapshot] = useState<{
+    /** The pick the tier belongs to: the snapshot only counts while this is still the decision. */
+    decision: string | null;
+    tier: ApprovalTier | null;
+    criterionTier: ApprovalTier | undefined;
+    reason: string;
+  } | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   // The success overlay is shown through the app-level store. It plays over this page, which stays
   // mounted (but inert) until the card closes and the app navigates to /tasks.
@@ -547,7 +569,6 @@ const DecisionSummaryPage = () => {
   // sends nothing more (no second submit or save, no approval-list polling).
   const [isSubmitted, setIsSubmitted] = useState(false);
   const submitIconRef = useRef<HTMLSpanElement>(null);
-  const [isHistorySearchOpen, setIsHistorySearchOpen] = useState(false);
   const [isAssetSummaryOpen, setIsAssetSummaryOpen] = useState(false);
   const [failures, setFailures] = useState<StructuredValidationError[]>([]);
   const [warnings, setWarnings] = useState<StructuredWarning[]>([]);
@@ -568,6 +589,17 @@ const DecisionSummaryPage = () => {
 
   // API hooks
   const { data, isLoading } = useGetDecisionSummary(appraisalId);
+
+  // Which insurance figures apply: building (or condo) insurance only for building or condo
+  // collateral, machinery insurance only for machinery. Until the property types are known (or if
+  // they failed to load) and for a block project, which has no property list, the building figure
+  // stays as it always was.
+  const propertyTypes = useAppraisalPropertyTypes(appraisalId);
+  const showBuildingInsurance =
+    !propertyTypes.ready ||
+    propertyTypes.types.length === 0 ||
+    !!data?.isBlock ||
+    insuranceLinesFor(propertyTypes.types).hasBuilding;
   const { mutate: saveSummary, isPending: isSaving } = useSaveDecisionSummary();
   const updateForceSaleRate = useUpdateForceSaleRate();
   const completeActivity = useCompleteActivity();
@@ -616,6 +648,25 @@ const DecisionSummaryPage = () => {
   );
 
   const reasonRequired = reasonGroupOf(selectedAction) !== null;
+  // The approval tier a verifier's Proceed sends (same query as DecisionSection: served from cache).
+  // Without the criterion nothing is sent and the backend routes by value, as before.
+  const isTierStep = activityId === APPROVAL_TIER_ACTIVITY_ID && isTaskOwner && !isReadOnly;
+  const { data: tierCriterion } = useGetApprovalTierCriterion(
+    resolvedWorkflowInstanceId,
+    isTierStep,
+  );
+  const approvalTier = isTierStep
+    ? resolveApprovalTier(tierCriterion, selectedAction, tierPick)
+    : null;
+  const tierIsOverride =
+    approvalTier != null && !!tierCriterion && approvalTier > tierCriterion.criterionTier;
+  const tierReasonMissing = tierIsOverride && !tierReason.trim();
+  // An existing comment can outgrow the room the tier line needs once a tier above criterion is picked.
+  const commentTooLong =
+    isTaskOwner &&
+    approvalTier != null &&
+    comments.length > commentMaxLength(approvalTier, tierCriterion?.criterionTier);
+
   // Only the task owner's Submit casts the vote; a non-owner's Submit just saves the summary.
   const isDissent = isTaskOwner && isDissentingVote(activityId, selectedDecision);
 
@@ -791,6 +842,22 @@ const DecisionSummaryPage = () => {
     }
   }, [mapDataToForm, reset]);
 
+  // Submit: freeze what the dialog is about to show (the Submit button is disabled while the tier
+  // reason is missing or the comment is too long for the tier).
+  const openConfirm = () => {
+    setTierSnapshot({
+      decision: selectedDecision,
+      tier: approvalTier,
+      criterionTier: tierCriterion?.criterionTier,
+      reason: tierReason,
+    });
+    setIsConfirmOpen(true);
+  };
+
+  // The snapshot, but only for the decision it was taken for.
+  const confirmedTier =
+    tierSnapshot && tierSnapshot.decision === selectedDecision ? tierSnapshot : null;
+
   const doCompleteActivity = (acknowledgedWarningTokens?: string[]) => {
     // Already completed (the success card is up): never complete the same task twice.
     if (isSubmitted) return;
@@ -804,6 +871,15 @@ const DecisionSummaryPage = () => {
     }
     resetProgressStore();
 
+    // Never send a comment the tier line would push over the remark column.
+    if (
+      confirmedTier?.tier != null &&
+      comments.length > commentMaxLength(confirmedTier.tier, confirmedTier.criterionTier)
+    ) {
+      toast.error(t('decisionSummary.toasts.commentTooLongForTier'));
+      return;
+    }
+
     const targetId = selectedAction?.targetActivityId;
     const overrides =
       isManualAssignment && selectedAssigneeUserId && targetId
@@ -813,7 +889,6 @@ const DecisionSummaryPage = () => {
     if (reasonRequired && !reasonCode) {
       return;
     }
-
     completeActivity.mutate(
       {
         workflowInstanceId: workflowInstanceId!,
@@ -822,6 +897,12 @@ const DecisionSummaryPage = () => {
           decisionTaken: selectedDecision!,
           comments,
           ...(reasonCode && { reasonCode }),
+          ...(confirmedTier &&
+            approvalTierInput(
+              confirmedTier.tier,
+              confirmedTier.criterionTier,
+              confirmedTier.reason,
+            )),
           // For appraisal-initiation: refresh routing variables after maker edits
           ...(activityId === 'appraisal-initiation' && {
             isPma,
@@ -1231,17 +1312,11 @@ const DecisionSummaryPage = () => {
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-xs uppercase tracking-wider text-(--palette-gray-500) font-semibold">
-                            {t('decisionSummary.fields.buildingInsurance')}
-                          </p>
-                          <p className="text-xl font-semibold tabular-nums text-(--palette-ink) mt-1">
-                            {data?.buildingInsurance != null
-                              ? formatNumber(data.buildingInsurance, 2)
-                              : '-'}
-                          </p>
-                          <p className="text-xs text-(--palette-gray-400) mt-0.5">
-                            {t('decisionSummary.fields.buildingInsuranceHint')}
-                          </p>
+                          <InsuranceFigures
+                            buildingInsurance={data?.buildingInsurance}
+                            machineryInsurance={data?.machineryInsurance}
+                            showBuilding={showBuildingInsurance}
+                          />
                         </div>
                       </div>
                       {data?.isBlock && (
@@ -1439,10 +1514,12 @@ const DecisionSummaryPage = () => {
                             label={t('decisionSummary.fields.forceSellingPriceReview')}
                             value={notVerifiedLock ? 0 : forceSellingPriceReviewDerived}
                           />
-                          <ReadOnlyField
-                            label={t('decisionSummary.fields.buildingInsuranceReview')}
-                            value={buildingInsuranceReviewDisplay}
-                          />
+                          {showBuildingInsurance && (
+                            <ReadOnlyField
+                              label={t('decisionSummary.fields.buildingInsuranceReview')}
+                              value={buildingInsuranceReviewDisplay}
+                            />
+                          )}
                         </div>
                       </InlineSubSection>
                     </SectionReadOnlyWrap>
@@ -1502,6 +1579,9 @@ const DecisionSummaryPage = () => {
                 onDecisionChange={value => {
                   setSelectedDecision(value);
                   setReasonCode(null);
+                  // A dialog opened for another decision must not outlive the change.
+                  setIsConfirmOpen(false);
+                  setTierSnapshot(null);
                 }}
                 comments={comments}
                 onCommentsChange={setComments}
@@ -1509,6 +1589,10 @@ const DecisionSummaryPage = () => {
                 onAssigneeChange={setSelectedAssigneeUserId}
                 selectedReasonCode={reasonCode}
                 onReasonChange={setReasonCode}
+                tierPick={tierPick}
+                onTierPickChange={setTierPick}
+                tierReason={tierReason}
+                onTierReasonChange={setTierReason}
                 workflowInstanceId={resolvedWorkflowInstanceId}
                 activityId={resolvedActivityId}
                 // Committee votes live in the Decision section's left column. Terminal appraisals
@@ -1537,17 +1621,6 @@ const DecisionSummaryPage = () => {
                   <Button variant="ghost" type="button" onClick={handleCancel}>
                     {t('decisionSummaryPageExtra.cancelButton')}
                   </Button>
-                  <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
-                  {/* History Search map icon — opens nearby appraisal/MC map */}
-                  <button
-                    type="button"
-                    onClick={() => setIsHistorySearchOpen(true)}
-                    title={t('decisionSummary.historySearchTitle')}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded text-(--palette-gray-500) hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors text-xs"
-                  >
-                    <Icon name="map-location-dot" style="solid" className="w-4 h-4" />
-                    <span className="hidden sm:inline">{t('decisionSummary.historySearch')}</span>
-                  </button>
                   <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
                   {isDirty && (
                     <span
@@ -1587,9 +1660,11 @@ const DecisionSummaryPage = () => {
                       (isTaskOwner && !!selectedDecision && !selectedAction) ||
                       (isTaskOwner && isManualAssignment && !selectedAssigneeUserId) ||
                       (isTaskOwner && reasonRequired && !reasonCode) ||
+                      tierReasonMissing ||
+                      commentTooLong ||
                       (isDissent && !comments.trim())
                     }
-                    onClick={() => setIsConfirmOpen(true)}
+                    onClick={openConfirm}
                   >
                     {/* The liftoff flight starts at this icon's centre; the span carries the margin
                         so its box is exactly the 16px icon. */}
@@ -1611,12 +1686,6 @@ const DecisionSummaryPage = () => {
           )}
         </form>
       </FormProvider>
-
-      {/* History Search map drawer */}
-      <HistorySearchMapDrawer
-        isOpen={isHistorySearchOpen}
-        onClose={() => setIsHistorySearchOpen(false)}
-      />
 
       {/* Asset Summary drawer */}
       <AssetSummaryDrawer
@@ -1719,6 +1788,9 @@ const DecisionSummaryPage = () => {
             assigneeUserId={selectedAssigneeUserId}
             reasonCode={reasonCode}
             comments={comments}
+            approvalTier={confirmedTier?.tier ?? null}
+            criterionTier={confirmedTier?.criterionTier ?? null}
+            approvalTierReason={confirmedTier?.reason ?? ''}
           />
         ) : null}
       </ConfirmDialog>

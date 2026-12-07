@@ -52,7 +52,7 @@ interface HistorySearchMapDrawerProps {
 
 /**
  * Headless slide-over drawer that hosts <HistorySearchMap mode="embedded" />.
- * Used on the Summary & Decision page (and anywhere else an embedded map is needed).
+ * Used on the Properties tab and the 360 page (and anywhere else an embedded map is needed).
  *
  * Does not rely on HeadlessUI Dialog so it stays zero-dependency and avoids
  * conflicts with existing modal z-index stacking.
@@ -99,8 +99,8 @@ export function HistorySearchMapDrawer({
               type="button"
               onClick={() => setExpanded(prev => !prev)}
               className="text-(--palette-gray-400) hover:text-(--palette-gray-600) transition-colors p-1 rounded"
-              aria-label={expanded ? 'Restore map width' : 'Expand map wider'}
-              title={expanded ? 'Restore map width' : 'Expand map wider'}
+              aria-label={expanded ? t('page.restoreWidth') : t('page.expandWidth')}
+              title={expanded ? t('page.restoreWidth') : t('page.expandWidth')}
             >
               {expanded ? (
                 <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">

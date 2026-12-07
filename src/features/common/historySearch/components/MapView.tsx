@@ -194,6 +194,7 @@ interface MapViewProps {
   appraisingMcPins?: MarketComparablePinDto[];
   /** Called once with the map instance after it's created (e.g. to mount external controls). */
   onMapReady?: (map: GMap) => void;
+  onMarkersRendered?: () => void;
 }
 
 /**
@@ -229,6 +230,7 @@ export function MapView({
   appraisingMcPins,
   cluster = true,
   onMapReady,
+  onMarkersRendered,
 }: MapViewProps) {
   const { t } = useTranslation('historySearch');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -268,6 +270,10 @@ export function MapView({
   useEffect(() => {
     onCoincidentPinsRef.current = onCoincidentPins;
   }, [onCoincidentPins]);
+  const onMarkersRenderedRef = useRef(onMarkersRendered);
+  useEffect(() => {
+    onMarkersRenderedRef.current = onMarkersRendered;
+  }, [onMarkersRendered]);
 
   const clearMarkers = useCallback(() => {
     clustererRef.current?.clearMarkers();
@@ -318,8 +324,8 @@ export function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [center]);
 
-  const renderMarkers = useCallback(() => {
-    if (!mapRef.current || !window.google?.maps) return;
+  const renderMarkers = useCallback((): boolean => {
+    if (!mapRef.current || !window.google?.maps) return false;
     clearMarkers();
 
     const newMarkers: GMapMarker[] = [];
@@ -566,6 +572,7 @@ export function MapView({
         clustererRef.current.addMarkers(markersAsAny);
       }
     }
+    return true;
   }, [
     appraisalPins,
     marketComparablePins,
@@ -617,7 +624,11 @@ export function MapView({
   // dependency the first (pre-init) run is lost and markers passed as stable props
   // (e.g. the appraising pins on an embedded drawer) would never be added.
   useEffect(() => {
-    renderMarkers();
+    if (!renderMarkers()) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => onMarkersRenderedRef.current?.());
+    });
+    return () => cancelAnimationFrame(frame);
   }, [renderMarkers, mapsReady]);
 
   // Latest fit inputs, read by fitToAllPins() after async events (search, resize).

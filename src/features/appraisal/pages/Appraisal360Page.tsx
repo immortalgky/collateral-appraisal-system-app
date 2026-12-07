@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -14,13 +14,9 @@ import { useGetTaskById } from '../api/workflow';
 import { useGetRequestById } from '@features/request/api/requests';
 import { useEnrichedPropertyGroups } from '../hooks/useEnrichedPropertyGroups';
 import type { PropertyType } from '../types';
-import { useGetAppraisalMapPins } from '../api/marketComparable';
+import { useAppraisalMapPins } from '../hooks/useAppraisalMapPins';
 import { HistorySearchMapDrawer } from '@/features/common/historySearch/HistorySearchMapDrawer';
 import GoogleMapPinIcon from '@/shared/components/GoogleMapPinIcon';
-import type {
-  AppraisalPinDto,
-  MarketComparablePinDto,
-} from '@/features/common/historySearch/types';
 
 import StickyHeaderCard from '../components/360/StickyHeaderCard';
 import PreviousAppraisalsMenu from '../components/360/PreviousAppraisalsMenu';
@@ -90,8 +86,12 @@ const Appraisal360Page = () => {
     refetch: refetchDecision,
   } = useGetDecisionSummary(appraisalId);
 
-  // Map-pins data — fetched lazily when the user opens the map
-  const { data: mapPinsData } = useGetAppraisalMapPins(mapOpen ? appraisalId : undefined);
+  // Map pins data — fetched lazily when the user opens the map
+  const {
+    appraisingCollateralPins,
+    appraisingMcPins,
+    initialCenter: mapInitialCenter,
+  } = useAppraisalMapPins(appraisalId, mapOpen);
 
   // Valuation document checklist — fetched on mount rather than on click: useViewDocument has
   // to open the tab synchronously inside the click gesture (Safari popup blocker), so the
@@ -125,54 +125,6 @@ const Appraisal360Page = () => {
     },
     [appraisalDocuments, viewDocument],
   );
-
-  // Map the API shapes to the history-search DTOs (pad missing fields with null).
-  // appraisalId is set to the current page's appraisalId so PinDetailDrawer can
-  // look up appraisal data correctly. appraisalPropertyId is used as the React key
-  // via the per-property lat/lon uniqueness — it's not stored in the DTO shape.
-  const appraisingCollateralPins = useMemo<AppraisalPinDto[]>(
-    () =>
-      (mapPinsData?.collateral ?? []).map(c => ({
-        appraisalId: appraisalId ?? '',
-        appraisalNumber: null,
-        lat: c.lat,
-        lon: c.lon,
-        propertyType: c.propertyType,
-        buildingType: null,
-        appraisedValue: null,
-        appraisedDate: null,
-        distanceKm: null,
-        province: c.province,
-        district: c.district,
-        subDistrict: c.subDistrict,
-        customerName: null,
-      })),
-    [mapPinsData, appraisalId],
-  );
-
-  const appraisingMcPins = useMemo<MarketComparablePinDto[]>(
-    () =>
-      (mapPinsData?.marketComparables ?? []).map(m => ({
-        marketComparableId: m.marketComparableId,
-        lat: m.lat,
-        lon: m.lon,
-        propertyType: m.propertyType,
-        surveyName: m.surveyName,
-        infoDateTime: m.infoDateTime,
-        offerPrice: m.offerPrice,
-        salePrice: m.salePrice,
-        distanceKm: null,
-        appraisalNumber: null,
-        customerName: null,
-        appraisalDate: null,
-      })),
-    [mapPinsData],
-  );
-
-  // Center the map on the first collateral pin if available.
-  const mapInitialCenter = appraisingCollateralPins[0]
-    ? { lat: appraisingCollateralPins[0].lat, lon: appraisingCollateralPins[0].lon }
-    : undefined;
 
   const isPageLoading = isLoadingAppraisal;
 

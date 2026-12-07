@@ -423,6 +423,10 @@
     "footerHint": "点击或按 Enter 选择 · ↑ ↓ 移动"
   },
   "requestForm": {
+    "currentRound": {
+      "label": "本次检验",
+      "value": "第 {{n}} 次"
+    },
     "sections": {
       "purposeAndPrior": "评估目的与原评估",
       "channelAndLimit": "渠道与授信额度",

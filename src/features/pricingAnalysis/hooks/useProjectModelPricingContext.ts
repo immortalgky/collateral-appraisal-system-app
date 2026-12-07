@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import axios from '@shared/api/axiosInstance';
 import { projectModelPricingContextKeys } from '../api/queryKeys';
 import {
@@ -50,7 +51,10 @@ export function useProjectModelPricingContext({
     retry: 1,
   });
 
-  const flat = query.data ? flattenPricingContext(query.data) : undefined;
+  const flat = useMemo(
+    () => (query.data ? flattenPricingContext(query.data) : undefined),
+    [query.data],
+  );
 
   return {
     context: query.data,

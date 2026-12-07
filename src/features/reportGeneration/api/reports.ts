@@ -37,6 +37,8 @@ export interface ReportJobDetail {
   fileSizeBytes: number | null | undefined;
   durationMs: number | null | undefined;
   errorMessage: string | null | undefined;
+  /** Download name of the finished artifact, e.g. the Thai appraisal-book title. */
+  fileName?: string;
 }
 
 export interface ReportJobSummary {

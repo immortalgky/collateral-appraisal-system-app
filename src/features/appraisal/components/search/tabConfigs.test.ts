@@ -82,8 +82,9 @@ describe('makeAppraisalColumns', () => {
 
   it('lists the visible columns in the default order, with the hidden ones after them', () => {
     const keys = columns.map(c => c.key);
-    expect(keys.slice(0, 12)).toEqual([
+    expect(keys.slice(0, 14)).toEqual([
       'appraisalCustomer',
+      'prevAppraisalNumber',
       'status',
       'purpose',
       'propertyTypes',
@@ -91,13 +92,14 @@ describe('makeAppraisalColumns', () => {
       'priority',
       'assignee',
       'appointmentDateTime',
+      'appraisalDate',
       'province',
       'requestor',
       'bankingSegment',
       'createdAt',
     ]);
     // priority keeps its place (it lands after SLA when turned on); the rest of the hidden ones trail
-    expect(keys.slice(12)).toEqual(APPRAISAL_DEFAULT_HIDDEN_COLUMNS.filter(k => k !== 'priority'));
+    expect(keys.slice(14)).toEqual(APPRAISAL_DEFAULT_HIDDEN_COLUMNS.filter(k => k !== 'priority'));
   });
 
   it('can show the default sort on one of its columns', () => {

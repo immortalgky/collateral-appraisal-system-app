@@ -96,7 +96,6 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
     position: '',
     department: '',
     companyId: null,
-    aoCode: '',
     employeeId: '',
   });
   const [editScope, setEditScope] = useState<'Bank' | 'Company'>('Bank');
@@ -141,7 +140,6 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
       ...prev,
       companyId: scope === 'Bank' ? null : prev.companyId,
       department: scope === 'Company' ? '' : prev.department,
-      aoCode: scope === 'Company' ? '' : prev.aoCode,
       employeeId: scope === 'Company' ? '' : prev.employeeId,
     }));
   };
@@ -156,7 +154,6 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
       position: user.position ?? '',
       department: user.department ?? '',
       companyId: user.companyId,
-      aoCode: user.aoCode ?? '',
       employeeId: user.employeeId ?? '',
     });
     setEditScope(user.companyId ? 'Company' : 'Bank');
@@ -193,8 +190,7 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
         position: editForm.position || null,
         department: isCompany ? null : editForm.department || null,
         companyId: isCompany ? editForm.companyId || null : null,
-        aoCode: isCompany ? null : editForm.aoCode || null,
-        employeeId: isCompany ? null : editForm.employeeId || null,
+        employeeId: isCompany ? null : editForm.employeeId?.trim() || null,
         authSource: editAuthSource,
         // Only sent when the admin actually moved it; the API leaves the flag alone when omitted.
         isTemporaryAccess:
@@ -501,11 +497,10 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
               { label: t('fields.firstName'), value: user.firstName },
               { label: t('fields.lastName'), value: user.lastName },
               { label: t('fields.position'), value: user.position },
-              // Department and AO Code apply to Bank users only; Company users carry a company instead.
+              // Department applies to Bank users only; Company users carry a company instead.
               ...(userScope === 'Bank'
                 ? [
                     { label: t('fields.department'), value: user.department },
-                    { label: t('fields.aoCode'), value: user.aoCode },
                     { label: t('fields.employeeId'), value: user.employeeId },
                   ]
                 : []),
@@ -1087,15 +1082,6 @@ const UserDetailPanel = ({ userId }: UserDetailPanelProps) => {
                       setEditForm(prev => ({ ...prev, department: value }));
                     }}
                     placeholder={t('placeholders.department')}
-                  />
-                  <TextInput
-                    label={t('fields.aoCode')}
-                    value={editForm.aoCode ?? ''}
-                    onChange={e => {
-                      const value = e.currentTarget.value;
-                      setEditForm(prev => ({ ...prev, aoCode: value }));
-                    }}
-                    placeholder={t('placeholders.aoCode')}
                   />
                   <TextInput
                     label={t('fields.employeeId')}

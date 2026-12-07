@@ -384,6 +384,21 @@ describe('UnitPriceTab', () => {
     expect(screen.getByText('Total — 2 units')).toBeInTheDocument();
   });
 
+  it('shows the floor name, with a small calculation floor only when the two differ', () => {
+    state.prices = [
+      unitPrice({ projectUnitId: 'a', roomNumber: '12A01', floorNumber: '12A', floorLevel: 13 }),
+      unitPrice({ projectUnitId: 'b', roomNumber: '1201', floorNumber: '12', floorLevel: 12 }),
+    ];
+    renderTab();
+
+    const named = screen.getByText('12A01').closest('tr') as HTMLElement;
+    expect(within(named).getByText('12A')).toBeInTheDocument();
+    expect(within(named).getByText('Calc. floor 13')).toBeInTheDocument();
+    const plain = screen.getByText('1201').closest('tr') as HTMLElement;
+    expect(within(plain).getByText('12')).toBeInTheDocument();
+    expect(within(plain).queryByText(/Calc\. floor/)).toBeNull();
+  });
+
   it('says "1 unit", not "1 units", in the header count and the total row', () => {
     state.prices = [unitPrice()];
     renderTab();

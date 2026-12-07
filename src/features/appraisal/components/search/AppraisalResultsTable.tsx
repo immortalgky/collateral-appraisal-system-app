@@ -169,6 +169,11 @@ function AppraisalResultsTable({
       if (isNaN(d.getTime())) return '—';
       return formatDate(d, 'dd/MM/yyyy HH:mm');
     }
+    if (key === 'appraisalDate') {
+      const d = new Date(val as string);
+      if (isNaN(d.getTime())) return '—';
+      return formatDate(d, 'dd/MM/yyyy');
+    }
     if (key === 'assignedDate') {
       return new Date(val as string).toLocaleDateString();
     }
@@ -195,7 +200,7 @@ function AppraisalResultsTable({
 
   /**
    * Whether a cell on screen already shows this match, marked: the number and customer always do,
-   * the province and requestor only when their column is on.
+   * the province, requestor and previous appraisal number only when their column is on.
    */
   const shownInCell = (item: AppraisalDto, m: SearchMatch) => {
     switch (m.field) {
@@ -208,6 +213,8 @@ function AppraisalResultsTable({
         return visibleColumns.has('province') && m.value === getCellValue(item, 'province');
       case 'requestorName':
         return visibleColumns.has('requestor') && m.value.trim() === item.requestorName?.trim();
+      case 'prevAppraisalNumber':
+        return visibleColumns.has('prevAppraisalNumber') && m.value === item.prevAppraisalNumber;
       default:
         return false;
     }
@@ -552,6 +559,26 @@ function AppraisalResultsTable({
     );
   }
 
+  // A render helper, not a component: declared inside the table, a component would be a new type on every render and remount in every row.
+  const customerInfo = (item: AppraisalDto) => (
+    <span className="inline-flex min-w-0 flex-1 items-center gap-1.5">
+      <span
+        className="truncate font-medium text-(--palette-ink)"
+        title={item.customerName || undefined}
+      >
+        <Highlight text={item.customerName} term={termFor(item, 'customerName')} />
+      </span>
+      {item.customerCount > 1 && (
+        <span
+          title={t('list.moreCustomers', { count: item.customerCount - 1 })}
+          className="shrink-0 rounded bg-(--palette-surface-3) px-1 py-0.5 text-[10px] font-medium text-(--palette-gray-500)"
+        >
+          +{item.customerCount - 1}
+        </span>
+      )}
+    </span>
+  );
+
   return (
     <div
       ref={setContainer}
@@ -701,14 +728,19 @@ function AppraisalResultsTable({
                         </span>
                       ) : col.key === 'appraisalCustomer' ? (
                         // Number over customer. The wrapper is inline so it is as wide as its
-                        // widest line; compact density puts both on one line, like it drops
-                        // every other second line.
+                        // widest line. Compact density puts both on one line, like it drops
+                        // every other second line: the name takes the cell's width and the
+                        // flag / ban icons stay at the right edge.
                         <span
-                          className={`inline-flex max-w-full ${
-                            compact ? 'items-baseline gap-2' : 'flex-col'
-                          }`}
+                          className={
+                            compact
+                              ? 'flex w-full min-w-0 items-baseline gap-2'
+                              : 'inline-flex max-w-full flex-col'
+                          }
                         >
-                          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-(--palette-primary-text)">
+                          <span
+                            className={`${compact ? 'flex min-w-0 flex-1' : 'inline-flex'} items-center gap-1.5 font-medium text-(--palette-primary-text)`}
+                          >
                             {isLoadingRow && (
                               <Icon
                                 name="spinner"
@@ -716,11 +748,14 @@ function AppraisalResultsTable({
                                 className="size-3 animate-spin text-(--palette-primary-text) shrink-0"
                               />
                             )}
-                            <Highlight
-                              text={item.appraisalNumber}
-                              term={termFor(item, 'appraisalNumber')}
-                              appraisalNumber
-                            />
+                            <span className="shrink-0">
+                              <Highlight
+                                text={item.appraisalNumber}
+                                term={termFor(item, 'appraisalNumber')}
+                                appraisalNumber
+                              />
+                            </span>
+                            {compact && customerInfo(item)}
                             {item.priority === 'High' && (
                               // Only High is marked (Normal is most rows). The Priority column is
                               // off by default, so this flag is how a high-priority job shows.
@@ -733,27 +768,26 @@ function AppraisalResultsTable({
                                 <Icon style="solid" name="flag" className="size-3" />
                               </span>
                             )}
-                          </span>
-                          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
-                            <span
-                              className="truncate font-medium text-(--palette-ink)"
-                              title={item.customerName || undefined}
-                            >
-                              <Highlight
-                                text={item.customerName}
-                                term={termFor(item, 'customerName')}
-                              />
-                            </span>
-                            {item.customerCount > 1 && (
+                            {item.isSuspended && (
                               <span
-                                title={t('list.moreCustomers', { count: item.customerCount - 1 })}
-                                className="shrink-0 rounded bg-(--palette-surface-3) px-1 py-0.5 text-[10px] font-medium text-(--palette-gray-500)"
+                                role="img"
+                                title={t('list.isSuspended.tooltip')}
+                                aria-label={t('list.isSuspended.tooltip')}
+                                className="inline-flex shrink-0 text-(--palette-danger)"
                               >
-                                +{item.customerCount - 1}
+                                <Icon style="solid" name="ban" className="text-xs" />
                               </span>
                             )}
                           </span>
+                          {!compact && customerInfo(item)}
                           {matchedOnLine(item)}
+                        </span>
+                      ) : col.key === 'prevAppraisalNumber' && item.prevAppraisalNumber ? (
+                        <span className="tabular-nums">
+                          <Highlight
+                            text={item.prevAppraisalNumber}
+                            term={termFor(item, 'prevAppraisalNumber')}
+                          />
                         </span>
                       ) : col.key === 'propertyTypes' ? (
                         // A long list (several types joined) is cut by the cell: the title has it all.

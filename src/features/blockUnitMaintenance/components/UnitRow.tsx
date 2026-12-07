@@ -56,7 +56,7 @@ export const UnitRow = ({
   const identityCells = isCondo(projectType) ? (
     <>
       <td className="py-1.5 px-3 text-(--palette-gray-600)">{unit.sequenceNumber}</td>
-      <td className="py-1.5 px-3 text-(--palette-ink)">{unit.floor ?? '-'}</td>
+      <td className="py-1.5 px-3 text-(--palette-ink)">{unit.floorNumber ?? '-'}</td>
       <td className="py-1.5 px-3 text-(--palette-ink)">{unit.towerName ?? '-'}</td>
       <td className="py-1.5 px-3 text-(--palette-gray-600)">
         {unit.condoRegistrationNumber ?? '-'}
