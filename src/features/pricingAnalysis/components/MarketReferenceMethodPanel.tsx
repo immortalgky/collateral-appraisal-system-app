@@ -9,7 +9,7 @@
  * MarketSurveySelectionModal (which reads that context for subject-pin data) works
  * without changes.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
@@ -186,6 +186,13 @@ export function MarketReferenceMethodPanel({
 
   const noop = useCallback(() => {}, []);
 
+  // Stable identity so the panels' memoized group subject is not rebuilt every render.
+  // Declared before the loading early-return below (rules of hooks).
+  const subjectProperties = useMemo(
+    () => (subjectProperty ? [subjectProperty] : []),
+    [subjectProperty],
+  );
+
   // Minimal server data for context
   const serverData = buildServerData(marketSurveys, subjectProperty, allFactorsQuery.data);
 
@@ -247,7 +254,7 @@ export function MarketReferenceMethodPanel({
       methodId: activeMethodId ?? undefined,
       methodType,
     },
-    properties: subjectProperty ? [subjectProperty] : [],
+    properties: subjectProperties,
     marketSurveys,
     allFactors: allFactorsQuery.data,
     templateList: resolvedTemplateList,

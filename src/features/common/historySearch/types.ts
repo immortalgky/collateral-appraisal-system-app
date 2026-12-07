@@ -1,6 +1,7 @@
 // ─── Request types ────────────────────────────────────────────────────────────
 
-export type HistorySearchPeriod = 'Past3y' | 'Past2y' | 'Past1y' | 'Current';
+export const HISTORY_SEARCH_PERIODS = ['Past3y', 'Past2y', 'Past1y', 'Current', 'Custom'] as const;
+export type HistorySearchPeriod = (typeof HISTORY_SEARCH_PERIODS)[number];
 
 export interface PaginationRequest {
   pageNumber: number;
@@ -109,6 +110,7 @@ export interface HistorySearchFormValues {
   centerLon: string;
   radiusKm: string;
   period: HistorySearchPeriod;
+  periodYears?: string;
   // Green-only filters (form holds strings; coerce on submit).
   appraisalReportNo: string;
   titleDeedNo: string;
@@ -140,9 +142,9 @@ export interface HistorySearchFormValues {
  * for future work (per FSD §2.6.7 pin taxonomy).
  */
 export interface PinFilterState {
-  showCollateral: boolean;            // Appraisal (existing in system)
-  showMarketComparables: boolean;     // Market Comparable (existing in system)
-  showCollateralAppraising: boolean;  // Collateral currently being appraised
-  showMcAppraising: boolean;          // Market Comparable currently being appraised
-  showSupportingData: boolean;        // Supporting Data (Standalone import)
+  showCollateral: boolean; // Appraisal (existing in system)
+  showMarketComparables: boolean; // Market Comparable (existing in system)
+  showCollateralAppraising: boolean; // Collateral currently being appraised
+  showMcAppraising: boolean; // Market Comparable currently being appraised
+  showSupportingData: boolean; // Supporting Data (Standalone import)
 }

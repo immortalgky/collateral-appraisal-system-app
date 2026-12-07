@@ -53,14 +53,14 @@ function AppraisalSuspensionPage() {
 
   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
     useAppraisalSuspensions({
-      appraisalNumber: searchValue,
+      search: searchValue,
       status: statusFilter,
       pageNumber,
       pageSize,
     });
 
-  // A term below the minimum is never sent; show the hint instead of treating it as no search
-  // (which would list every suspended appraisal as if it matched).
+  // A term below the minimum is never sent; the prompt (which states the minimum) stays instead of
+  // treating it as no search, which would list every suspended appraisal as if it matched.
   const isSearchTooShort = debouncedSearch.length > 0 && !searchValue;
   // Same rule as the query's `enabled`, applied to the debounced value so "not found" never flashes while typing.
   const hasQuery = !isSearchTooShort && (!!searchValue || statusFilter === 'Suspended');
@@ -111,11 +111,6 @@ function AppraisalSuspensionPage() {
                 ) : undefined
               }
             />
-            {isSearchTooShort && (
-              <p aria-live="polite" className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                {t('page.searchTooShort', { count: MIN_SEARCH_LENGTH })}
-              </p>
-            )}
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -169,7 +164,7 @@ function AppraisalSuspensionPage() {
                   columns={Array.from({ length: COLUMNS.length }, () => ({ width: 'w-20' }))}
                   rows={3}
                 />
-              ) : isError ? (
+              ) : hasQuery && isError ? (
                 <tr>
                   <td colSpan={COLUMNS.length}>
                     <DataErrorState variant="inline" onRetry={() => refetch()} />
@@ -185,8 +180,10 @@ function AppraisalSuspensionPage() {
                         className="size-10 text-(--palette-gray-300)"
                       />
                       {/* "Not found" only once there is a search; before that, ask for one. */}
-                      <p className="text-(--palette-gray-500) font-medium">
-                        {t(hasQuery ? 'table.empty' : 'table.prompt')}
+                      <p aria-live="polite" className="text-(--palette-gray-500) font-medium">
+                        {hasQuery
+                          ? t('table.empty')
+                          : t('table.prompt', { count: MIN_SEARCH_LENGTH })}
                       </p>
                     </div>
                   </td>

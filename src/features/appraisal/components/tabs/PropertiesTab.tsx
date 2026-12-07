@@ -33,6 +33,8 @@ import { PropertySplitView } from '../PropertySplitView';
 import { MachinerySummaryStrip } from '../MachinerySummaryStrip';
 import { useMachinerySummaryStatus } from '../../hooks/useMachinerySummaryStatus';
 import { PropertiesMapModal } from '../PropertiesMapModal';
+import { HistorySearchMapDrawer } from '@/features/common/historySearch/HistorySearchMapDrawer';
+import { useAppraisalMapPins } from '../../hooks/useAppraisalMapPins';
 import { MoveToGroupModal } from '../MoveToGroupModal';
 import { DeleteConfirmationModal } from '../DeleteConfirmationModal';
 import { PropertyContextMenu } from '../PropertyContextMenu';
@@ -122,6 +124,8 @@ export const PropertiesTab = ({ viewMode, onViewModeChange, editorSlot }: Proper
 
   // Properties map modal — holds the id of the property whose pin was clicked.
   const [mapSelectedId, setMapSelectedId] = useState<string | null>(null);
+  const [isHistorySearchOpen, setIsHistorySearchOpen] = useState(false);
+  const historyMapPins = useAppraisalMapPins(appraisalId, isHistorySearchOpen);
   /** Which property the split view is showing. Lives here so switching views keeps the choice. */
   const [splitSelectedId, setSplitSelectedId] = useState<string | null>(null);
   const handleShowOnMap = useCallback((propertyId: string) => setMapSelectedId(propertyId), []);
@@ -575,6 +579,17 @@ export const PropertiesTab = ({ viewMode, onViewModeChange, editorSlot }: Proper
         </span>
 
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsHistorySearchOpen(true)}
+            title={t('properties.toolbar.historySearchTitle')}
+            className="flex items-center gap-1.5 px-2 py-1 rounded text-(--palette-gray-500) hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors text-xs"
+          >
+            <Icon name="map-location-dot" style="solid" className="text-sm" />
+            <span className="hidden sm:inline">{t('properties.toolbar.historySearch')}</span>
+          </button>
+          <div className="hidden h-6 w-px bg-(--palette-line) sm:block" />
+
           <PropertiesViewSwitcher value={viewMode} onChange={onViewModeChange} />
 
           {/* Primary, to match the rest of the toolbar. Adding a property is the more frequent
@@ -770,6 +785,14 @@ export const PropertiesTab = ({ viewMode, onViewModeChange, editorSlot }: Proper
           }
         />
       )}
+      <HistorySearchMapDrawer
+        isOpen={isHistorySearchOpen}
+        onClose={() => setIsHistorySearchOpen(false)}
+        initialCenter={historyMapPins.initialCenter}
+        initialRadiusKm={5}
+        appraisingCollateralPins={historyMapPins.appraisingCollateralPins}
+        appraisingMcPins={historyMapPins.appraisingMcPins}
+      />
     </div>
   );
 };

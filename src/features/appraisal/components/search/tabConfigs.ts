@@ -325,6 +325,12 @@ export const makeAppraisalColumns = (t: TFunction<'appraisal'>): AppraisalColumn
       { key: 'customerName', label: t('list.columns.customer') },
     ],
   },
+  {
+    key: 'prevAppraisalNumber',
+    label: t('list.columns.prevAppraisalNumber'),
+    sortable: false,
+    width: 150,
+  },
   { key: 'status', label: t('list.columns.status'), sortable: true, width: 135 },
   // Purpose over job type (appraisal type): the job type is a second line, not a column, so the
   // sort stays on the purpose.

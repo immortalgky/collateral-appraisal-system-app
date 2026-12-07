@@ -432,6 +432,29 @@ describe('AppraisalResultsTable search matches', () => {
     );
   });
 
+  it('marks a previous appraisal number in its own column instead of adding a line', () => {
+    setup(
+      {
+        appraisalNumber: '69105524',
+        prevAppraisalNumber: '69105522',
+        matchedOn: [{ field: 'prevAppraisalNumber', value: '69105522' }],
+      },
+      '69105522',
+      { columns: pick('appraisalCustomer', 'prevAppraisalNumber') },
+    );
+    expect(screen.getByText('69105522').tagName).toBe('MARK');
+    expect(screen.queryByText(matchedLabel(), { exact: false })).toBeNull();
+  });
+
+  it('in compact density, marks the customer on the number line', () => {
+    setup({ matchedOn: [{ field: 'customerName', value: 'Somchai Wongprasert' }] }, 'Somchai', {
+      density: 'compact',
+    });
+    const mark = screen.getByText('Somchai');
+    expect(mark.tagName).toBe('MARK');
+    expect(mark.closest('td')).toHaveTextContent('69105467');
+  });
+
   it('adds no line when the match is already on screen and marked', () => {
     setup(
       {

@@ -4,7 +4,9 @@
   },
   "page": {
     "title": "ค้นหาประวัติ (Pin)",
-    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่"
+    "description": "ค้นหาประวัติการประเมินและตัวเปรียบเทียบตลาดบนแผนที่",
+    "restoreWidth": "คืนขนาดแผนที่",
+    "expandWidth": "ขยายแผนที่ให้กว้างขึ้น"
   },
   "searchPanel": {
     "title": "เงื่อนไขการค้นหา",
@@ -18,8 +20,13 @@
       "Past3y": "3 ปีที่ผ่านมา",
       "Past2y": "2 ปีที่ผ่านมา",
       "Past1y": "1 ปีที่ผ่านมา",
-      "Current": "ปีปัจจุบัน"
+      "Current": "ปีปัจจุบัน",
+      "Custom": "กำหนดเอง"
     },
+    "periodCustomValue_one": "{{count}} ปีที่ผ่านมา",
+    "periodCustomValue_other": "{{count}} ปีที่ผ่านมา",
+    "periodYearsPlaceholder": "จำนวนปีย้อนหลัง",
+    "periodYearsInvalid": "ระบุจำนวนปี 1–{{max}} ปี",
     "filters": "ตัวกรองเพิ่มเติม",
     "collateralOnlyFilters": "ตัวกรองหลักประกัน",
     "addressFilters": "ตัวกรองที่อยู่",
@@ -114,7 +121,7 @@
       "openReport": "เปิดรายงานประเมิน",
       "prices": "ราคาประเมิน (บาท)",
       "appraisalPrice": "ราคาประเมิน",
-      "forceSellingPrice": "ราคาขายบังคับ",
+      "forceSellingPrice": "ราคาบังคับขาย",
       "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "propertyGroups": "กลุ่มทรัพย์สิน",
       "coordinatesNotSet": "ไม่ได้ระบุ",
