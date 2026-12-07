@@ -689,7 +689,7 @@ function ReappraisalListPage() {
                                 {unitLabel(
                                   {
                                     roomNumber: item.unitRoomNumber,
-                                    floor: item.unitFloor,
+                                    floorNumber: item.unitFloorNumber,
                                     towerName: item.unitTowerName,
                                     houseNumber: item.unitHouseNumber,
                                     plotNumber: item.unitPlotNumber,

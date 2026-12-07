@@ -1,7 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { FormFields } from '@/shared/components/form';
+import { FormFieldShell, FormFields } from '@/shared/components/form';
+import { useFormReadOnly } from '@/shared/components/form/context';
+import Input from '@/shared/components/Input';
 import SectionHeader from '@/shared/components/sections/SectionHeader';
 import {
   FACILITY_SUM_PURPOSE,
@@ -11,6 +13,7 @@ import {
   makePurposeFields,
 } from '../configs/fields';
 import PriorAppraisalBlock from '../components/PriorAppraisalBlock';
+import { useAppraisalCopyHandler } from '../contexts/AppraisalCopyContext';
 
 /**
  * The purpose and the prior appraisal are locked where `meta.priorLocked` is set: a submitted
@@ -20,17 +23,32 @@ import PriorAppraisalBlock from '../components/PriorAppraisalBlock';
 const RequestForm = () => {
   const { t } = useTranslation('request');
   const locked = !!useWatch({ name: 'meta.priorLocked' });
-  const purposeFields = useMemo(
-    () =>
-      makePurposeFields(t).map(field =>
-        locked && field.name === 'purpose' ? { ...field, disabled: true } : field,
-      ),
-    [t, locked],
-  );
   const channelFields = useMemo(() => makeChannelFields(t), [t]);
   const limits = useMemo(() => makeLimitFields(t), [t]);
   const { setValue } = useFormContext();
   const purpose = useWatch({ name: 'purpose' });
+  const readOnly = useFormReadOnly();
+  const copy = useAppraisalCopyHandler();
+  // The round this construction inspection will have: set by the system, display-only. The page
+  // hands it over only for a construction-inspection prior that is not blocked (and null otherwise),
+  // through the context rather than the form: a reset would drop it and it would count as a change.
+  const round = copy?.round ?? null;
+  const roundId = useId();
+  // The purpose gives up half its width while the round field is shown, so purpose, round, priority
+  // and the appraisal-book toggle fit one row (3 + 3 + 3 + 3); without the round it stays half a row.
+  const purposeFields = useMemo(
+    () =>
+      makePurposeFields(t).map(field =>
+        field.name !== 'purpose'
+          ? field
+          : {
+              ...field,
+              ...(locked && { disabled: true }),
+              ...(round != null && { wrapperClassName: 'col-span-3' }),
+            },
+      ),
+    [t, locked, round],
+  );
   const additional = useWatch({ name: 'detail.loanDetail.additionalFacilityLimit' });
   const previous = useWatch({ name: 'detail.loanDetail.previousFacilityLimit' });
 
@@ -61,12 +79,36 @@ const RequestForm = () => {
     ];
   }, [purpose, limits, t]);
 
+  // Label, span and read page behave like the neighbouring fields: the same shell FormFields uses.
+  // Edit: a read-only (computed) box, focusable. Read page: label
+  // over a plain value, the classes FormReadValue gives a text value.
+  const roundField =
+    round == null ? null : (
+      <FormFieldShell
+        name="currentRound"
+        label={t('requestForm.currentRound.label')}
+        labelFor={readOnly ? undefined : roundId}
+        wrapperClassName="col-span-3"
+        read={readOnly}
+      >
+        {readOnly ? (
+          <div className="min-w-0 text-sm text-(--palette-ink) [overflow-wrap:anywhere]">
+            {t('requestForm.currentRound.value', { n: round })}
+          </div>
+        ) : (
+          <Input id={roundId} value={t('requestForm.currentRound.value', { n: round })} readOnly />
+        )}
+      </FormFieldShell>
+    );
+
   return (
     <div className="flex flex-col gap-6">
       <div>
         <SectionHeader title={t('requestForm.sections.purposeAndPrior')} />
         <div className="grid grid-cols-12 gap-x-3.5 gap-y-3">
-          <FormFields fields={purposeFields} />
+          <FormFields fields={purposeFields.filter(f => f.name === 'purpose')} />
+          {roundField}
+          <FormFields fields={purposeFields.filter(f => f.name !== 'purpose')} />
           <PriorAppraisalBlock />
         </div>
       </div>

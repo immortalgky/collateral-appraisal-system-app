@@ -423,6 +423,10 @@
     "footerHint": "คลิกหรือกด Enter เพื่อเลือก · ↑ ↓ เพื่อเลื่อน"
   },
   "requestForm": {
+    "currentRound": {
+      "label": "ตรวจงวดครั้งนี้",
+      "value": "ครั้งที่ {{n}}"
+    },
     "sections": {
       "purposeAndPrior": "วัตถุประสงค์และเล่มเดิม",
       "channelAndLimit": "ช่องทางและวงเงิน",

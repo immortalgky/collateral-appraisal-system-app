@@ -4273,36 +4273,3 @@ export const allMachinerySummaryFields: FormField[] = [
   ...machinerySummaryLegalFields,
 ];
 
-/**
- * Report intro (วัตถุประสงค์) — three free-text fields, for every appraisal type. Labels here are
- * placeholders for schema-building only (buildFormSchema doesn't use `label` for validation) —
- * ReportIntroTab.tsx renders translated labels via `t('reportIntro.fields.<name>')` instead.
- */
-export const reportIntroFields: FormField[] = [
-  {
-    type: 'textarea',
-    label: 'Assignment',
-    name: 'assignment',
-    wrapperClassName: 'col-span-12',
-    maxLength: 4000,
-    showCharCount: true,
-  },
-
-  {
-    type: 'textarea',
-    label: 'Valuation Purpose',
-    name: 'valuationPurpose',
-    wrapperClassName: 'col-span-12',
-    maxLength: 4000,
-    showCharCount: true,
-  },
-
-  {
-    type: 'textarea',
-    label: 'Property Characteristics',
-    name: 'propertyCharacteristics',
-    wrapperClassName: 'col-span-12',
-    maxLength: 4000,
-    showCharCount: true,
-  },
-];

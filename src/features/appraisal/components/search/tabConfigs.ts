@@ -239,6 +239,15 @@ export const makeAppraisalFilters = (t: TFunction<'appraisal'>): FilterField[] =
     futureDates: true,
   },
   {
+    key: 'appraisalDate',
+    group: 'time',
+    label: t('list.filters.appraisalDate'),
+    type: 'date-range',
+    fromKey: 'appraisalDateFrom',
+    toKey: 'appraisalDateTo',
+    futureDates: true,
+  },
+  {
     key: 'slaDueDate',
     group: 'time',
     label: t('list.filters.slaDue'),
@@ -334,6 +343,7 @@ export const makeAppraisalColumns = (t: TFunction<'appraisal'>): AppraisalColumn
   // see the note on APPRAISAL_DEFAULT_HIDDEN_COLUMNS), the user code for Internal.
   { key: 'assignee', label: t('list.columns.assignee'), sortable: false, width: 230 },
   { key: 'appointmentDateTime', label: t('list.columns.appointment'), sortable: true, width: 150 },
+  { key: 'appraisalDate', label: t('list.columns.appraisalDate'), sortable: true, width: 150 },
   { key: 'province', label: t('list.columns.province'), sortable: true, width: 130 },
   { key: 'requestor', label: t('list.columns.requestor'), sortable: false, width: 190 },
   { key: 'bankingSegment', label: t('list.columns.bankingSegment'), sortable: true, width: 150 },

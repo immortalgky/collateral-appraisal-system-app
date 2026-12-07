@@ -559,7 +559,7 @@ describe('block unit cells', () => {
           towerName: 'A',
           numberOfFloors: 5,
           numberOfUnits: 4,
-          floors: [{ floor: 1, units: 4, soldUnits: 1 }],
+          floors: [{ floorLevel: 1, units: 4, soldUnits: 1 }],
         },
       ],
       unassignedUnits: 0,
@@ -581,7 +581,7 @@ describe('block units beyond the cell cap', () => {
           towerName: 'A',
           numberOfFloors: 5,
           numberOfUnits: 4100,
-          floors: [{ floor: 1, units: 4100, soldUnits: 0 }],
+          floors: [{ floorLevel: 1, units: 4100, soldUnits: 0 }],
         },
       ],
       unassignedUnits: 0,
@@ -764,7 +764,11 @@ describe('what is not drawn is said', () => {
   });
 
   it('counts only the units past the cell cap when every floor is known', () => {
-    const floors = Array.from({ length: 10 }, (_, i) => ({ floor: i + 1, units: 5, soldUnits: 0 }));
+    const floors = Array.from({ length: 10 }, (_, i) => ({
+      floorLevel: i + 1,
+      units: 5,
+      soldUnits: 0,
+    }));
     const kit = block([{ towerName: 'A', numberOfFloors: 10, numberOfUnits: 50, floors }]);
     expect(kit.callouts[0].sub).not.toContain('unitsNotDrawn');
   });

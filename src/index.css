@@ -214,6 +214,12 @@
   animation: shimmer 1.6s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+
 /* Additional global styles */
 
 /*

@@ -423,6 +423,10 @@
     "footerHint": "Click, or press Enter, to choose · ↑ ↓ to move"
   },
   "requestForm": {
+    "currentRound": {
+      "label": "This inspection",
+      "value": "Round {{n}}"
+    },
     "sections": {
       "purposeAndPrior": "Purpose and prior appraisal",
       "channelAndLimit": "Channel and facility limit",

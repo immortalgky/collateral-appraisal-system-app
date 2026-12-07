@@ -65,6 +65,7 @@ export interface AppraisalDto {
   appraisalType: string;
   priority: string;
   isPma: boolean;
+  isSuspended: boolean;
   purpose: string | null;
   previouslyQuotedNumber?: string | null;
   channel: string | null;
@@ -134,6 +135,8 @@ export interface AppraisalDto {
    * without it a row can be in the result for no visible reason. Null without `search`.
    */
   matchedOn?: SearchMatch[] | null;
+  /** The previous appraisal's number (CAS or legacy AS400 book). Null when there is none. */
+  prevAppraisalNumber?: string | null;
 }
 
 export interface AppraisalSearchResponse {

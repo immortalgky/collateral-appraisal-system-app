@@ -211,10 +211,14 @@ export function useEnrichedPricingAnalysis({
   const error = pricingSelectionQuery.error;
 
   const groupDetail = groupDetailQuery.data;
-  const properties = propertyDetailQueries.map(q => q.data).filter(Boolean) as Record<
-    string,
-    unknown
-  >[];
+  // Memoized so `properties` (and the group subject built from it) keep a stable identity.
+  const entryIdsKey = allPropertyEntries.map(e => e.propertyId).join(',');
+  const updatedAtKey = propertyDetailQueries.map(q => q.dataUpdatedAt).join(',');
+  const properties = useMemo(
+    () => propertyDetailQueries.map(q => q.data).filter(Boolean) as Record<string, unknown>[],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entryIdsKey, updatedAtKey],
+  );
 
   // Map propertyId → detail data for panels that need all properties (e.g., CostMachinePanel)
   // Memoized to prevent infinite re-render loops when used as a dependency
@@ -249,8 +253,10 @@ export function useEnrichedPricingAnalysis({
 
   // When subject is projectModel, inject flat as properties[0] so panels
   // that use properties[0] for the subject column get the resolved values.
-  const effectiveProperties =
-    skipGroupDetail && flatContext ? [flatContext as Record<string, unknown>] : properties;
+  const effectiveProperties = useMemo(
+    () => (skipGroupDetail && flatContext ? [flatContext as Record<string, unknown>] : properties),
+    [skipGroupDetail, flatContext, properties],
+  );
 
   return {
     groupDetail,

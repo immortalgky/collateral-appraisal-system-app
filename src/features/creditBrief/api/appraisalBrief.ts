@@ -390,12 +390,13 @@ export interface BriefTower {
   towerName: string | null;
   numberOfFloors: number | null;
   numberOfUnits: number | null;
-  /** Units grouped by floor. `floor: null` collects units recorded with no floor. */
+  /** Units grouped by floor level. `floorLevel: null` collects units recorded with no floor. */
   floors: BriefTowerFloor[];
 }
 
 export interface BriefTowerFloor {
-  floor: number | null;
+  /** Calculation level of the real storey (not the display name). */
+  floorLevel: number | null;
   units: number;
   soldUnits: number;
 }
