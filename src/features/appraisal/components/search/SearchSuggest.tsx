@@ -28,6 +28,8 @@ interface SearchSuggestProps {
   failed?: boolean;
   minLength: number;
   items: AppraisalDto[];
+  /** Says where `items` came from when they are another field's rows (the #598 fallback). */
+  itemsNote?: string;
   fieldOptions: SuggestFieldOption[];
   /** The scope the box searches now: the highlighted chip. */
   field: string;
@@ -58,6 +60,7 @@ function SearchSuggest({
   failed = false,
   minLength,
   items,
+  itemsNote,
   fieldOptions,
   field,
   counts,
@@ -152,29 +155,34 @@ function SearchSuggest({
               {t('list.suggest.noMatch')}
             </p>
           ) : (
-            items.map(item => {
-              const i = ++index;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-suggest-item
-                  onClick={() => onPickItem(item)}
-                  style={NO_OUTLINE}
-                  className={rowClass(i)}
-                >
-                  <span className="shrink-0 font-medium text-(--palette-primary-text)">
-                    {item.appraisalNumber}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-(--palette-ink)">
-                    {item.customerName}
-                  </span>
-                  <Badge type="status" value={item.status} size="sm">
-                    {t(`list.status.${item.status}`, { defaultValue: item.status })}
-                  </Badge>
-                </button>
-              );
-            })
+            <>
+              {itemsNote && (
+                <p className="px-2.5 pb-1.5 text-xs text-(--palette-gray-400)">{itemsNote}</p>
+              )}
+              {items.map(item => {
+                const i = ++index;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-suggest-item
+                    onClick={() => onPickItem(item)}
+                    style={NO_OUTLINE}
+                    className={rowClass(i)}
+                  >
+                    <span className="shrink-0 font-medium text-(--palette-primary-text)">
+                      {item.appraisalNumber}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-(--palette-ink)">
+                      {item.customerName}
+                    </span>
+                    <Badge type="status" value={item.status} size="sm">
+                      {t(`list.status.${item.status}`, { defaultValue: item.status })}
+                    </Badge>
+                  </button>
+                );
+              })}
+            </>
           ),
         )}
         {section(
