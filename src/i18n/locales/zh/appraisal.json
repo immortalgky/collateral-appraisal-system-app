@@ -1762,7 +1762,8 @@
         "mainPath": "到本估价的路径",
         "latest": "最新估价（按评估日期）",
         "viewing": "正在查看",
-        "more": "更多估价，点击显示"
+        "more": "更多估价，点击显示",
+        "moreSample": "+N"
       }
     },
     "pageTitle": "评估进度跟踪",

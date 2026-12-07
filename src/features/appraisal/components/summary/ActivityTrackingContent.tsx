@@ -878,7 +878,7 @@ const ActivityTrackingSwitch = ({ appraisalId }: ActivityTrackingContentProps) =
           ))}
         </div>
         {/* Waits for the number, so the link never reads "Back to" with nothing after it. */}
-        {shownId !== appraisalId && original?.appraisalNumber && (
+        {shownId.toLowerCase() !== appraisalId.toLowerCase() && original?.appraisalNumber && (
           <button
             type="button"
             onClick={() => setShownId(appraisalId)}

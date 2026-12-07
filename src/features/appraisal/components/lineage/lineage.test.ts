@@ -164,4 +164,21 @@ describe('timeline by approval date', () => {
     expect(byAppraisal.columns.map(c => c.month)).toEqual(['2026-03']);
     expect(byAppraisal.columns.some(c => c.noDate)).toBe(false);
   });
+
+  it('keeps a +N chip in a dated column when one shown sibling is not approved', () => {
+    const model = buildLineageModel([
+      node('r', null, 1, approved(2)),
+      ...[1, 2, 3, 4, 5].map(i => node(`k${i}`, 'r', 1 + i, i === 5 ? {} : approved(10 + i))),
+    ]);
+    const visible = visibleNodes(model, {
+      selectedKey: 'k1',
+      viewingKey: null,
+      openedKeys: new Set(),
+      fullTree: false,
+    });
+    const layout = layoutTimeline(visible, 'approval');
+    const noDate = layout.columns.find(c => c.noDate)!;
+    expect(layout.positions.get('k5')!.x).toBeGreaterThanOrEqual(noDate.x);
+    expect(layout.positions.get('more:r')!.x).toBeLessThan(noDate.x);
+  });
 });

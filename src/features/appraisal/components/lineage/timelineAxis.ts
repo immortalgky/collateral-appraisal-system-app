@@ -53,6 +53,12 @@ export interface AxisViewport {
   width: number;
 }
 
+/** The label widths above are at the 14px root; labels are rem, so they grow with the root size. */
+const rootScale = () =>
+  typeof document === 'undefined'
+    ? 1
+    : (parseFloat(getComputedStyle(document.documentElement).fontSize) || 14) / 14;
+
 const yearOf = (month: string) => month.slice(0, 4);
 
 /**
@@ -71,6 +77,9 @@ export function timelineAxis(
   const dated = columns.filter(c => c.month !== '');
   const lineage = dated.length > 0 ? { first: dated[0].month, last: dated.at(-1)!.month } : null;
 
+  const scale = rootScale();
+  const fullMin = FULL_LABEL_MIN_PX * scale;
+  const shortMin = SHORT_LABEL_MIN_PX * scale;
   const shown: AxisColumn[] = [];
   let previous: string | null = null;
   // The on-screen x where the last drawn label ends; the next label must start at or after it.
@@ -83,16 +92,10 @@ export function timelineAxis(
       const startsYear =
         shown.length === 0 || (previous !== null && yearOf(previous) !== yearOf(column.month));
       const fits: AxisLabelSize =
-        width >= FULL_LABEL_MIN_PX
-          ? 'full'
-          : width >= SHORT_LABEL_MIN_PX
-            ? 'short'
-            : startsYear
-              ? 'year'
-              : 'none';
+        width >= fullMin ? 'full' : width >= shortMin ? 'short' : startsYear ? 'year' : 'none';
       const labelLeft = Math.max(left, 0);
       const label = fits !== 'none' && labelLeft >= freeFrom ? fits : 'none';
-      if (label !== 'none') freeFrom = labelLeft + LABEL_PX[label];
+      if (label !== 'none') freeFrom = labelLeft + LABEL_PX[label] * scale;
       shown.push({
         month: column.month,
         left,

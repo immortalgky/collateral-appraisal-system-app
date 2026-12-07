@@ -79,7 +79,11 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
   if (isError || !data) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-3">
-        <Icon name="triangle-exclamation" style="solid" className="text-4xl text-red-400" />
+        <Icon
+          name="triangle-exclamation"
+          style="solid"
+          className="text-4xl text-red-400 dark:text-red-300"
+        />
         <p className="text-sm text-(--palette-gray-500)">{t('common:status.failedToLoad')}</p>
       </div>
     );
@@ -107,7 +111,7 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
       {data.truncated && (
         <div
           role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-gray-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-(--palette-ink)"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-(--palette-ink) dark:border-amber-500/30 dark:bg-amber-500/10"
         >
           {t('activityTracking.lineage.truncated')}
         </div>

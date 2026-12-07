@@ -1766,7 +1766,8 @@
         "mainPath": "Path to this appraisal",
         "latest": "Latest appraisal (by appraisal date)",
         "viewing": "Viewing",
-        "more": "More appraisals, click to show"
+        "more": "More appraisals, click to show",
+        "moreSample": "+N"
       }
     },
     "pageTitle": "Appraisal Tracking",

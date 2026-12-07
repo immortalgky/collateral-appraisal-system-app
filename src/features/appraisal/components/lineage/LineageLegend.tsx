@@ -31,7 +31,11 @@ function LineageLegend() {
     },
     { mark: card({ viewing: true }), label: t('activityTracking.lineage.legend.viewing') },
     {
-      mark: <span className={clsx('px-1.5 leading-normal', CHIP_LOOK)}>+N</span>,
+      mark: (
+        <span className={clsx('px-1.5 leading-normal', CHIP_LOOK)}>
+          {t('activityTracking.lineage.legend.moreSample')}
+        </span>
+      ),
       label: t('activityTracking.lineage.legend.more'),
     },
   ];

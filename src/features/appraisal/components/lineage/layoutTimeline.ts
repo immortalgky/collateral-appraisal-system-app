@@ -68,7 +68,9 @@ export function layoutTimeline(visible: VisibleLineage, by: TimelineDate): Linea
       month.set(item.key, placed);
       if (parent !== null && placed !== null) {
         const latest = latestChildMonth.get(parent);
-        if (latest === undefined || placed > latest) latestChildMonth.set(parent, placed);
+        // NO_DATE sorts after every month; it only stands for the chip while no child has a month.
+        if (latest === undefined || (placed !== NO_DATE && (latest === NO_DATE || placed > latest)))
+          latestChildMonth.set(parent, placed);
       }
     } else {
       month.set(

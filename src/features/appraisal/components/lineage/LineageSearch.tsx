@@ -58,7 +58,11 @@ function LineageSearch({ model, labels, onPick, belowAxis }: LineageSearchProps)
       if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const closeOnEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      // Only while the list is open: the slide-over around the search closes on any Escape not stopped here.
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
     };
     // Capture phase: React Flow's pan/zoom stops the canvas's pointer events from bubbling, so a bubbling
     // listener never heard a click on the canvas.
@@ -98,6 +102,11 @@ function LineageSearch({ model, labels, onPick, belowAxis }: LineageSearchProps)
         belowAxis ? BELOW_AXIS_TOP_CLASS : 'top-3',
         open && 'bottom-3',
       )}
+      onBlur={e => {
+        // A null relatedTarget (click on a non-focusable spot) is left to the pointerdown handler.
+        const next = e.relatedTarget as Node | null;
+        if (next && !boxRef.current?.contains(next)) setOpen(false);
+      }}
     >
       <div className="pointer-events-auto">
         <Input
