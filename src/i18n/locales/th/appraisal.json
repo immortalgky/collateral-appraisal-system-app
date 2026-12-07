@@ -1689,6 +1689,87 @@
     }
   },
   "activityTracking": {
+    "lineage": {
+      "view": {
+        "label": "มุมมอง",
+        "activity": "ติดตามงาน",
+        "tree": "ประวัติการประเมิน"
+      },
+      "backTo": "กลับไปที่ {{number}}",
+      "truncated": "สายเล่มประเมินนี้มีจำนวนเล่มมากเกินกว่าจะแสดงได้ทั้งหมด จึงแสดงเพียงบางส่วน",
+      "empty": "ไม่มีเล่มประเมินที่เชื่อมโยง",
+      "legacyBook": "เล่มจากระบบเดิม",
+      "legacyTag": "AS400",
+      "timeline": {
+        "axis": "เดือนบนไทม์ไลน์",
+        "range": "{{first}} – {{last}}",
+        "lineage": "ทั้งสาย {{first}} – {{last}}",
+        "noApprovalDate": "ไม่มีวันที่อนุมัติ"
+      },
+      "search": {
+        "placeholder": "ค้นหาเลขที่เล่ม",
+        "no": "ลำดับ",
+        "noMatch": "ไม่พบเล่มที่ตรงกัน"
+      },
+      "toolbar": {
+        "mode": "มุมมองสายเล่ม",
+        "path": "เน้นเส้นทาง",
+        "timeline": "ไทม์ไลน์",
+        "sortBy": "เรียงตาม",
+        "appraisalDate": "วันที่ประเมิน",
+        "approvalDate": "วันที่อนุมัติ",
+        "fullTree": "แสดงทั้งหมด",
+        "reset": "รีเซ็ตมุมมอง",
+        "confirmFullTree": {
+          "title": "แสดงทั้งหมดหรือไม่",
+          "message": "สายนี้มี {{count}} เล่ม การแสดงทั้งหมดอาจใช้เวลาสักครู่",
+          "confirm": "แสดงทั้งหมด"
+        }
+      },
+      "thisAppraisal": "เล่มนี้",
+      "badge": {
+        "root": "ต้นสาย",
+        "latest": "เล่มล่าสุด"
+      },
+      "inspection": "ตรวจงวดครั้งที่ {{number}}",
+      "more": "+{{count}}",
+      "moreLabel_one": "แสดงอีก {{count}} เล่มภายใต้ {{number}}",
+      "moreLabel_other": "แสดงอีก {{count}} เล่มภายใต้ {{number}}",
+      "detail": {
+        "title": "รายละเอียดเล่มประเมิน",
+        "number": "เลขที่เล่ม",
+        "status": "สถานะ",
+        "cancelReason": "เหตุผลที่ยกเลิก",
+        "date": "วันที่ประเมิน",
+        "approvalDate": "วันที่อนุมัติ",
+        "awaitingApproval": "รออนุมัติ",
+        "value": "มูลค่าประเมิน",
+        "baht": "บาท",
+        "withheld": "แสดงหลังคณะกรรมการอนุมัติ",
+        "purpose": "วัตถุประสงค์",
+        "type": "ประเภทการประเมิน",
+        "inspection": "ตรวจงวด",
+        "openActivity": "เปิดการติดตามงาน",
+        "collapse": "ย่อแผง",
+        "expand": "ขยายแผง",
+        "children": "เล่มลูก ({{count}})",
+        "roots": "ต้นสาย ({{count}})",
+        "parent": "เล่มแม่",
+        "goTo": "ไปที่ {{number}}",
+        "showMore": "แสดงอีก {{count}} เล่ม",
+        "legacyNote": "บันทึกในระบบ AS400 ไม่สามารถเปิดใน CAS ได้"
+      },
+      "legend": {
+        "title": "คำอธิบายสัญลักษณ์",
+        "root": "ต้นสาย",
+        "selected": "เล่มนี้",
+        "mainPath": "เส้นทางมาถึงเล่มนี้",
+        "latest": "เล่มล่าสุด (ตามวันที่ประเมิน)",
+        "viewing": "กำลังดู",
+        "more": "เล่มที่ซ่อนอยู่ กดเพื่อแสดง",
+        "moreSample": "+N"
+      }
+    },
     "pageTitle": "ติดตามงานประเมิน",
     "tabs": {
       "timeline": "ไทม์ไลน์",

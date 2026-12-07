@@ -1685,6 +1685,87 @@
     }
   },
   "activityTracking": {
+    "lineage": {
+      "view": {
+        "label": "视图",
+        "activity": "活动",
+        "tree": "评估历史"
+      },
+      "backTo": "返回 {{number}}",
+      "truncated": "该谱系过大，仅显示部分评估。",
+      "empty": "没有关联的评估。",
+      "legacyBook": "旧系统估价",
+      "legacyTag": "AS400",
+      "timeline": {
+        "axis": "时间线月份",
+        "range": "{{first}} – {{last}}",
+        "lineage": "整个谱系 {{first}} – {{last}}",
+        "noApprovalDate": "无批准日期"
+      },
+      "search": {
+        "placeholder": "搜索估价编号",
+        "no": "序号",
+        "noMatch": "没有匹配的估价"
+      },
+      "toolbar": {
+        "mode": "谱系视图",
+        "path": "路径聚焦",
+        "timeline": "时间线",
+        "sortBy": "排序依据",
+        "appraisalDate": "评估日期",
+        "approvalDate": "批准日期",
+        "fullTree": "完整树",
+        "reset": "重置视图",
+        "confirmFullTree": {
+          "title": "显示完整树？",
+          "message": "此谱系共有 {{count}} 个估价，全部绘制可能需要一些时间。",
+          "confirm": "显示完整树"
+        }
+      },
+      "thisAppraisal": "本估价",
+      "badge": {
+        "root": "谱系起点",
+        "latest": "最新估价"
+      },
+      "inspection": "第 {{number}} 次检查",
+      "more": "+{{count}}",
+      "moreLabel_one": "显示 {{number}} 下另外 {{count}} 份评估",
+      "moreLabel_other": "显示 {{number}} 下另外 {{count}} 份评估",
+      "detail": {
+        "title": "评估详情",
+        "number": "评估编号",
+        "status": "状态",
+        "cancelReason": "取消原因",
+        "date": "评估日期",
+        "approvalDate": "批准日期",
+        "awaitingApproval": "待批准",
+        "value": "评估价值",
+        "baht": "泰铢",
+        "withheld": "委员会批准后显示",
+        "purpose": "目的",
+        "type": "评估类型",
+        "inspection": "检查轮次",
+        "openActivity": "打开活动",
+        "collapse": "收起面板",
+        "expand": "展开面板",
+        "children": "子估价（{{count}}）",
+        "roots": "谱系起点（{{count}}）",
+        "parent": "父估价",
+        "goTo": "前往 {{number}}",
+        "showMore": "再显示 {{count}} 个",
+        "legacyNote": "记录于 AS400 系统，无法在 CAS 中打开。"
+      },
+      "legend": {
+        "title": "图例",
+        "root": "谱系起点",
+        "selected": "本估价",
+        "mainPath": "到本估价的路径",
+        "latest": "最新估价（按评估日期）",
+        "viewing": "正在查看",
+        "more": "更多估价，点击显示",
+        "moreSample": "+N"
+      }
+    },
     "pageTitle": "评估进度跟踪",
     "tabs": {
       "timeline": "时间线",
