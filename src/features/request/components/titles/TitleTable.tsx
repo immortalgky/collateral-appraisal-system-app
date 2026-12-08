@@ -106,6 +106,8 @@ interface TitleTableProps {
   /** One decision for the whole card (see TitleTableGroup): the actions fold into the ⋮ menu. */
   collapsed: boolean;
   heading: string;
+  /** A control for the right of the heading row (the estate table's sort). Keep the node stable: the table is memoised. */
+  headingAction?: ReactNode;
   /** Array indices shown, in array order (the filter has already been applied). */
   rows: readonly number[];
   /** Titles in this table before any filter, for the heading and the first / last checks. */
@@ -947,6 +949,7 @@ export const TitleTable = memo(function TitleTable({
   kind,
   collapsed: cardCollapsed,
   heading,
+  headingAction,
   rows,
   groupRows,
   titles,
@@ -1059,6 +1062,7 @@ export const TitleTable = memo(function TitleTable({
         <span className="text-xs font-normal text-(--palette-gray-400)">
           {t('forms.titleCount', { count: groupRows.length })}
         </span>
+        {headingAction && <span className="ml-auto self-center">{headingAction}</span>}
       </div>
       <div className="max-h-[60vh] overflow-auto border-y border-(--palette-line)">
         <DndContext

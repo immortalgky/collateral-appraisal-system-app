@@ -63,7 +63,23 @@ vi.mock('@/shared/components/ParameterDisplay', () => ({
   default: ({ code }: { code?: string | null }) => <span>{code}</span>,
 }));
 vi.mock('../hooks/useRequiredDocuments', () => ({ useTitleLevelRequiredDocuments: () => {} }));
-vi.mock('../components/TitleImportDialog', () => ({ TitleImportDialog: () => null }));
+// Stands in for the dialog but keeps the callback the form hands it, so a test can confirm rows.
+const importDialog = vi.hoisted(() => ({
+  onConfirm: undefined as undefined | ((rows: unknown[]) => void),
+}));
+vi.mock('../components/TitleImportDialog', () => ({
+  TitleImportDialog: (props: {
+    onConfirm: (rows: unknown[]) => void;
+    isOpen: boolean;
+    mode?: string;
+  }) => {
+    importDialog.onConfirm = props.onConfirm;
+    return props.isOpen ? <div data-testid={`import-${props.mode ?? 'sheet'}`} /> : null;
+  },
+}));
+// Has its own tests (it needs a query client); here only what the form hands it is checked.
+const attachSpy = vi.hoisted(() => vi.fn());
+vi.mock('../hooks/useDeedAttachments', () => ({ useDeedAttachments: () => attachSpy }));
 // Has its own tests (and its own lookups); here only where it sits is checked.
 vi.mock('../components/PriorAppraisalSummary', () => ({
   default: () => <div data-testid="prior-summary" />,
@@ -265,10 +281,190 @@ describe('the bulk import button', () => {
     render(<Harness titles={[land('1')]} />);
     const button = screen.getByRole('button', { name: /titleImport\.button/ });
     expect(button.className).not.toMatch(/\btext-green/);
-    expect(button.className).toContain('bg-transparent!');
+    // No important fill: `bg-transparent!` would beat the variant's own hover background
+    expect(button.className).not.toContain('bg-transparent');
     expect(button.className).toContain('hover:bg-(--palette-surface-3)');
     expect(button.className).not.toMatch(/\b(bg|border)-green/);
     expect(button.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('the OCR reader button', () => {
+  it('opens the deed reader directly, while bulk import opens the Excel dialog', async () => {
+    const user = userEvent.setup();
+    render(<Harness titles={[land('1')]} />);
+    expect(screen.queryByTestId('import-deed')).not.toBeInTheDocument();
+
+    // Named by its label alone: the "New" pill is decoration
+    const ai = screen.getByRole('button', { name: 'titleImport.ocrReader' });
+    expect(ai.querySelector('svg')).not.toBeNull();
+    const badge = within(ai).getByText('titleImport.ocrNew');
+    expect(badge).toHaveAttribute('aria-hidden', 'true');
+    // On the icon's corner (a relative wrapper around the icon), not after the label
+    expect(badge.className).toContain('absolute');
+    expect(badge.className).toContain('bg-purple-700!');
+    expect(badge.parentElement!.className).toContain('relative');
+    expect(badge.parentElement!.querySelector('svg')).not.toBeNull();
+    await user.click(ai);
+    expect(screen.getByTestId('import-deed')).toBeInTheDocument();
+    expect(screen.queryByTestId('import-sheet')).not.toBeInTheDocument();
+  });
+
+  it('is the first button of the header group, ahead of Sort, and plain purple text rather than solid', () => {
+    render(<Harness titles={[land('1'), land('2')]} />);
+    const group = screen.getByRole('button', { name: 'titleImport.ocrReader' }).parentElement!;
+    expect([...group.querySelectorAll('button')].map(b => b.textContent)).toEqual([
+      'titleImport.ocrNewtitleImport.ocrReader',
+      'titleImport.button',
+      expect.any(String), // the add menu
+    ]);
+    const ai = group.firstElementChild!;
+    // Plain like the bulk-import button (no fill or border at rest), with purple text and a soft hover
+    expect(ai.className).not.toContain('bg-transparent');
+    expect(ai.className).toContain('hover:bg-purple-50!');
+    expect(ai.className).toContain('dark:hover:bg-purple-500/15!');
+    expect(ai.className).toContain('text-purple-700!');
+    expect(ai.className).toContain('dark:text-purple-300!');
+    expect(ai.className).not.toMatch(/(^|\s)(border-purple|bg-purple|bg-primary)/);
+  });
+
+  it('leaves the sort button out of the header: it sits in the estate heading, and only with two estate titles', async () => {
+    const { unmount } = render(<Harness titles={[land('2'), land('1'), vehicle('กข 1')]} />);
+    const header = screen.getByRole('button', { name: 'titleImport.ocrReader' }).parentElement!;
+    expect(within(header).queryByRole('button', { name: /titleSection\.sort\.button/ })).toBeNull();
+    expect(
+      within(movableTable()).queryByRole('button', { name: /titleSection\.sort\.button/ }),
+    ).toBeNull();
+
+    const sort = within(estateTable()).getByRole('button', { name: /titleSection\.sort\.button/ });
+    expect(sort).toBeEnabled();
+    await userEvent.click(sort);
+    expect(order()).toEqual(['1', '2', 'กข 1']);
+    expect(
+      within(estateTable()).getByRole('button', { name: /titleSection\.sort\.button/ }),
+    ).toBeDisabled();
+    unmount();
+
+    // One estate title (the second is a movable): nothing to sort
+    render(<Harness titles={[land('1'), vehicle('กข 1'), vehicle('กข 2')]} />);
+    expect(screen.queryByRole('button', { name: /titleSection\.sort\.button/ })).toBeNull();
+  });
+
+  it('is not offered on a read-only form', () => {
+    render(<Harness titles={[land('1')]} readOnly />);
+    expect(
+      screen.queryByRole('button', { name: /titleImport\.ocrReader/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('leaves bulk import on the Excel dialog', async () => {
+    const user = userEvent.setup();
+    render(<Harness titles={[land('1')]} />);
+    await user.click(screen.getByRole('button', { name: /titleImport\.button/ }));
+    expect(screen.getByTestId('import-sheet')).toBeInTheDocument();
+    expect(screen.queryByTestId('import-deed')).not.toBeInTheDocument();
+  });
+});
+
+describe('rows confirmed from the import dialog', () => {
+  const importRow = (title: Partial<RequestTitleDtoType>, incomplete?: boolean) => ({
+    sheet: 'Property',
+    rowNumber: 2,
+    title,
+    subDistrictName: null,
+    districtName: null,
+    provinceName: null,
+    dopaSubDistrictName: null,
+    dopaDistrictName: null,
+    dopaProvinceName: null,
+    incomplete,
+  });
+
+  it('appends an incomplete deed row unparsed, while an Excel row still has to pass the form schema', () => {
+    render(<Harness titles={[land('1')]} />);
+
+    act(() =>
+      importDialog.onConfirm?.([
+        // From a deed image: no owner, no addresses; the form's Save check deals with it later.
+        importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'D1' }, true),
+        // A complete Excel row passes the parse and is added.
+        importRow(land('E1')),
+        // An incomplete Excel row (no flag) is the schema having drifted from the server: rejected.
+        importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'E2' }),
+      ]),
+    );
+
+    expect(order()).toEqual(['1', 'D1', 'E1']);
+    expect(screen.getByText(/titleImport\.rejectedOnAppend/)).toBeInTheDocument();
+  });
+
+  it('hands the deed pages of the added rows to the attachment step, by the new titles’ positions', () => {
+    render(<Harness titles={[land('1')]} />);
+    const first = { file: new File(['x'], 'a.pdf'), pages: [1, 2] };
+    const second = { file: new File(['y'], 'b.jpg'), pages: [1] };
+
+    act(() =>
+      importDialog.onConfirm?.([
+        {
+          ...importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'D1' }, true),
+          attachment: first,
+        },
+        // Rejected (an Excel row that fails the schema): no title, so nothing to attach to
+        {
+          ...importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'E2' }),
+          attachment: first,
+        },
+        {
+          ...importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'D3' }, true),
+          attachment: second,
+        },
+        importRow({ collateralType: '01', titleType: 'DEED', titleNumber: 'D4' }, true),
+      ]),
+    );
+
+    expect(order()).toEqual(['1', 'D1', 'D3', 'D4']);
+    expect(attachSpy).toHaveBeenCalledWith([
+      { index: 1, source: first },
+      { index: 2, source: second },
+    ]);
+  });
+
+  it('appends an incomplete condo row from a deed image with its condo fields intact', () => {
+    render(<Harness titles={[land('1')]} />);
+
+    act(() =>
+      importDialog.onConfirm?.([
+        importRow(
+          {
+            collateralType: '28',
+            titleType: '',
+            titleNumber: '9001, 9002',
+            condoName: 'Testcondo Residence',
+            buildingNumber: 'A',
+            floorNumber: '7',
+            roomNumber: '70/7',
+            condoRegistrationNumber: '123',
+            usableArea: 35.25,
+            ownerName: 'Somying Testcase',
+          },
+          true,
+        ),
+      ]),
+    );
+
+    const [, added] = form.getValues('titles') as RequestTitleDtoType[];
+    expect(added).toMatchObject({
+      collateralType: '28',
+      titleType: '',
+      titleNumber: '9001, 9002',
+      condoName: 'Testcondo Residence',
+      buildingNumber: 'A',
+      floorNumber: '7',
+      roomNumber: '70/7',
+      condoRegistrationNumber: '123',
+      usableArea: 35.25,
+    });
+    expect(screen.queryByText(/titleImport\.rejectedOnAppend/)).not.toBeInTheDocument();
   });
 });
 

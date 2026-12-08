@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import FormCard from '@/shared/components/sections/FormCard';
 import Icon from '@/shared/components/Icon';
 import Button from '@/shared/components/Button';
+import Badge from '@/shared/components/Badge';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import { NumberInput } from '@/shared/components/inputs';
 import { useFormReadOnly } from '@/shared/components/form';
@@ -27,6 +28,7 @@ import { TitleImportDialog } from '../components/TitleImportDialog';
 import type { TitleImportRow } from '../api/titleImport';
 import { blockedByRequestUploads } from '../utils/carryForward';
 import { useRequestUploadBusy } from '../hooks/useRequestUploadBusy';
+import { useDeedAttachments, type DeedAttachment } from '../hooks/useDeedAttachments';
 import type { UploadedDocument } from '../types/document';
 import PriorAppraisalSummary from '../components/PriorAppraisalSummary';
 import { TitleDrawer } from '../components/titles/TitleDrawer';
@@ -150,6 +152,7 @@ const TitleInformationForm = memo(function TitleInformationForm({
   requestId,
   showCarryForward,
 }: TitleInformationFormProps) {
+  const attachDeedPages = useDeedAttachments(getOrCreateSession);
   const documentUpload = useMemo(
     () => (getOrCreateSession ? { getOrCreateSession, requestId, showCarryForward } : undefined),
     [getOrCreateSession, requestId, showCarryForward],
@@ -208,6 +211,7 @@ const TitleInformationForm = memo(function TitleInformationForm({
 
   const [filter, setFilter] = useState<TitleFilter>(NO_FILTER);
   const [isImportOpen, setImportOpen] = useState(false);
+  const [isAiReadOpen, setAiReadOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
   // copies is nullable on purpose: the box is legitimately empty mid-edit, and coercing it back to
   // 1 on every keystroke makes NumberInput rewrite the display under the caret — backspace 5, see 1
@@ -607,7 +611,10 @@ const TitleInformationForm = memo(function TitleInformationForm({
    */
   const handleImportedRows = (rows: TitleImportRow[]) => {
     const accepted: RequestTitleDtoType[] = [];
+    const attachments: DeedAttachment[] = [];
     const rejected: string[] = [];
+    // The new titles land after the ones there now, in this order
+    const firstNew = ((getValues('titles') as unknown[] | undefined) ?? []).length;
 
     rows.forEach(row => {
       // Address names are display-only and live outside the persisted DTO, so they are resolved
@@ -642,8 +649,15 @@ const TitleInformationForm = memo(function TitleInformationForm({
       // Keep the PARSED value, not the candidate: zod carries the coercions the form's own inputs
       // rely on, and appending the raw object would skip them.
       const parsed = RequestTitleDto.safeParse(candidate);
+      const addedAt = firstNew + accepted.length;
       if (parsed.success) {
         accepted.push(parsed.data as RequestTitleDtoType);
+        if (row.attachment) attachments.push({ index: addedAt, source: row.attachment });
+      } else if (row.incomplete) {
+        // A deed read from an image arrives without the DOPA address and often more, so the strict
+        // parse is expected to fail; the clerk fills the rest in and Save runs the real validation.
+        accepted.push(candidate);
+        if (row.attachment) attachments.push({ index: addedAt, source: row.attachment });
       } else {
         rejected.push(`${row.sheet} #${row.rowNumber}`);
       }
@@ -653,6 +667,8 @@ const TitleInformationForm = memo(function TitleInformationForm({
       setFilter(NO_FILTER);
       // One append with the whole batch: appending in a loop re-renders the list once per row.
       append(accepted);
+      // Not awaited: the rows are in the form (uploading) at once, and the files follow
+      void attachDeedPages(attachments);
     }
 
     if (rejected.length > 0) {
@@ -695,6 +711,25 @@ const TitleInformationForm = memo(function TitleInformationForm({
     if (session && session.index >= fields.length) setSession(null);
   }, [session, fields.length]);
   const canOrder = !isReadOnly;
+  // Sorting only moves estate titles, so the button lives in that table's heading. A stable node:
+  // TitleTable is memoised and a fresh element each render would defeat it.
+  const sortAction = useMemo(
+    () =>
+      !isReadOnly && groups.estate.length > 1 ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          // Pulled up so the heading row keeps its height
+          className="-my-1"
+          disabled={estateSorted}
+          onClick={sortByNumber}
+          leftIcon={<Icon style="solid" name="arrow-down-1-9" className="size-3!" />}
+        >
+          {t('titleSection.sort.button')}
+        </Button>
+      ) : undefined,
+    [isReadOnly, groups.estate.length, estateSorted, sortByNumber, t],
+  );
   const incompleteSubtitle =
     incompleteCount > 0
       ? ` · ${t('titleSection.incompleteCount', { count: incompleteCount })}`
@@ -723,22 +758,37 @@ const TitleInformationForm = memo(function TitleInformationForm({
           rightIcon={
             !isReadOnly ? (
               <div className="flex flex-wrap items-center justify-end gap-2">
-                {titles.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={estateSorted}
-                    onClick={sortByNumber}
-                    leftIcon={<Icon style="solid" name="arrow-down-1-9" className="size-3.5" />}
-                  >
-                    {t('titleSection.sort.button')}
-                  </Button>
-                )}
+                {/* First, and purple text only (the solid primary stays "add"): the new way in. */}
                 <Button
                   variant="ghost"
                   size="sm"
-                  // A plain text button like the sort one beside it: no icon, no fill at rest, a soft hover.
-                  className="bg-transparent!"
+                  className="text-purple-700! hover:bg-purple-50! dark:text-purple-300! dark:hover:bg-purple-500/15!"
+                  onClick={() => setAiReadOpen(true)}
+                  leftIcon={
+                    // The "New" pill rides the icon's top-right corner, out of the label's way.
+                    // Decoration only: the button's name is the label alone.
+                    <span className="relative mr-1.5 inline-flex">
+                      <Icon style="solid" name="robot" className="size-3.5!" />
+                      <Badge
+                        tone="purple"
+                        badgeStyle="solid"
+                        size="xs"
+                        dot={false}
+                        aria-hidden
+                        className="absolute -top-2 -right-3 px-1! py-0! text-[0.7143rem]! leading-3 bg-purple-700! dark:bg-purple-300! dark:text-purple-950!"
+                      >
+                        {t('titleImport.ocrNew')}
+                      </Badge>
+                    </span>
+                  }
+                >
+                  {t('titleImport.ocrReader')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  // A plain text button like the sort one beside it: the ghost variant already has no fill
+                  // at rest and a grey hover (an important `bg-transparent!` here would cancel that hover).
                   onClick={() => setImportOpen(true)}
                 >
                   {t('titleImport.button')}
@@ -789,6 +839,7 @@ const TitleInformationForm = memo(function TitleInformationForm({
                       kind="estate"
                       collapsed={collapsed}
                       heading={t('titleSection.group.estate')}
+                      headingAction={sortAction}
                       rows={estateRows}
                       groupRows={estateGroup}
                       titles={listTitles}
@@ -866,6 +917,13 @@ const TitleInformationForm = memo(function TitleInformationForm({
           <TitleImportDialog
             isOpen={isImportOpen}
             onClose={() => setImportOpen(false)}
+            onConfirm={handleImportedRows}
+          />
+          <TitleImportDialog
+            mode="deed"
+            allowed={allowed}
+            isOpen={isAiReadOpen}
+            onClose={() => setAiReadOpen(false)}
             onConfirm={handleImportedRows}
           />
 
