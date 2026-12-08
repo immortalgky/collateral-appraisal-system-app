@@ -1177,7 +1177,8 @@
     "machineryInfo": {
       "groups": {
         "identification": "机器信息",
-        "ownership": "所有权与购买",
+        "ownership": "所有权与登记",
+        "purchase": "购买与安装",
         "condition": "状况与性能",
         "dimensions": "尺寸",
         "notes": "零件与备注",

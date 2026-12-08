@@ -179,46 +179,50 @@ const MachineRegistrationInput = ({
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      <RadioGroup
-        variant="button"
-        orientation="horizontal"
-        label={t('machineRegistration.type')}
-        options={modeOptions}
-        value={parts.mode}
-        // Clicking the chosen chip hands back '': the type is always one of the options.
-        onChange={next => next && setMode(next as 'single' | 'multiple')}
-        disabled={disabled}
-      />
-
-      <div className="flex items-center gap-2">
-        <div className="w-36 shrink-0">
-          <TextInput
-            id={id}
-            inputMode="numeric"
-            inputMask="99-999-999"
-            value={parts.prefix}
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {/* The group keeps its name for assistive tech; the visible stacked label is dropped. */}
+        <div role="group" aria-label={t('machineRegistration.type')}>
+          <RadioGroup
+            variant="button"
+            orientation="horizontal"
+            options={modeOptions}
+            value={parts.mode}
+            // Clicking the chosen chip hands back '': the type is always one of the options.
+            onChange={next => next && setMode(next as 'single' | 'multiple')}
             disabled={disabled}
-            aria-label={t('machineRegistration.prefix')}
-            onChange={e => update({ ...parts, prefix: e.target.value })}
-            onBlur={onBlur}
           />
         </div>
-        <span aria-hidden="true">-</span>
-        {digitBox('start')}
-        {parts.mode === 'multiple' && (
-          <>
-            <span aria-hidden="true">-</span>
-            {digitBox('end')}
-          </>
+        <span aria-hidden="true" className="h-5 w-px bg-(--palette-line)" />
+        <div className="flex items-center gap-2">
+          <div className="w-36 shrink-0">
+            <TextInput
+              id={id}
+              inputMode="numeric"
+              inputMask="99-999-999"
+              value={parts.prefix}
+              disabled={disabled}
+              aria-label={t('machineRegistration.prefix')}
+              onChange={e => update({ ...parts, prefix: e.target.value })}
+              onBlur={onBlur}
+            />
+          </div>
+          <span aria-hidden="true">-</span>
+          {digitBox('start')}
+          {parts.mode === 'multiple' && (
+            <>
+              <span aria-hidden="true">-</span>
+              {digitBox('end')}
+            </>
+          )}
+        </div>
+        {current && (
+          <p className={HELPER_TEXT} data-testid="machine-registration-summary">
+            <span className="font-medium text-(--palette-ink)">{current}</span>
+            {count !== null && <> · {t('machineRegistration.count', { n: count })}</>}
+          </p>
         )}
       </div>
-      {current && (
-        <p className={HELPER_TEXT} data-testid="machine-registration-summary">
-          <span className="font-medium text-(--palette-ink)">{current}</span>
-          {count !== null && <> · {t('machineRegistration.count', { n: count })}</>}
-        </p>
-      )}
 
       {error && (
         <p className={ERROR_TEXT}>
