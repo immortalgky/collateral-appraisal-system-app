@@ -148,7 +148,7 @@ function NumberCell({
       </div>
       {showCustomer && (
         <span
-          className="truncate text-xs text-(--palette-gray-500)"
+          className="truncate font-medium text-(--palette-ink)"
           title={customerName || undefined}
         >
           {customerName || <Dash />}
