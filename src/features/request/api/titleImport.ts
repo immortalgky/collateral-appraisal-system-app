@@ -31,6 +31,19 @@ export interface TitleImportRow {
   dopaSubDistrictName: string | null;
   dopaDistrictName: string | null;
   dopaProvinceName: string | null;
+  /**
+   * Set by readers that cannot finish a title on their own (the deed reader leaves the DOPA address
+   * and more to the user). The form adds it without the strict parse, and Save validates it as usual.
+   */
+  incomplete?: boolean;
+  /** The deed's own pages, to be attached to the title once it is added (deed reader only). */
+  attachment?: DeedPageSource;
+}
+
+/** Part of an uploaded file: these 1-based pages of it. */
+export interface DeedPageSource {
+  file: File;
+  pages: number[];
 }
 
 export interface TitleImportPreview {
@@ -116,6 +129,141 @@ export const useTitleImportPastePreview = () =>
         params,
         { timeout: IMPORT_TIMEOUT_MS },
       );
+      return data;
+    },
+  });
+
+// --- Deed reader (OCR) ------------------------------------------------------------------------
+
+export const DEED_OCR_LIMITS = {
+  maxFiles: 10,
+  maxFileBytes: 100 * 1024 * 1024,
+  /** Per request, like the server's own cap. */
+  maxTotalBytes: 100 * 1024 * 1024,
+  /** Pages across the request, counted by the server (shown in the hint; the browser cannot count them). */
+  maxPages: 50,
+  accept: '.jpg,.jpeg,.png,.pdf',
+} as const;
+
+/** Read = one place; CrossChecked = two places agree; Uncertain / NotFound = the user must look. */
+export type DeedFieldStatus = 'Read' | 'CrossChecked' | 'Uncertain' | 'NotFound';
+
+export const DEED_FIELD_NAMES = [
+  'titleNumber',
+  'bookNumber',
+  'pageNumber',
+  'rawang',
+  'landParcelNumber',
+  'surveyNumber',
+  'areaRai',
+  'areaNgan',
+  'areaSquareWa',
+  'ownerName',
+] as const;
+
+export type DeedFieldName = (typeof DEED_FIELD_NAMES)[number];
+
+/** A condominium title (อ.ช.2) card's fields, named as in the title form. */
+export const CONDO_FIELD_NAMES = [
+  'titleNumber',
+  'condoName',
+  'buildingNumber',
+  'floorNumber',
+  'roomNumber',
+  'condoRegistrationNumber',
+  'usableArea',
+  'ownerName',
+] as const;
+
+export type CondoFieldName = (typeof CONDO_FIELD_NAMES)[number];
+
+/** Every field either kind of card can carry. */
+export type DeedOcrFieldName = DeedFieldName | CondoFieldName;
+
+/** Where one reading of the deed number came from. */
+export type DeedCandidateSource = 'Margin' | 'Box' | 'BackHeader';
+
+/** One reading of the deed number, offered when the places that carry it disagree. */
+export interface DeedOcrCandidate {
+  value: string;
+  crop: string | null;
+  source: DeedCandidateSource;
+}
+
+export interface DeedOcrField {
+  value: string | number | null;
+  status: DeedFieldStatus;
+  /** On `titleNumber` only, when its sources disagree: `value` is the majority reading, and these let the user switch. */
+  candidates?: DeedOcrCandidate[];
+  /** `data:image/jpeg;base64,...` of the spot on the page the value was read from. */
+  crop: string | null;
+}
+
+/** One place on the address list: codes for the form, names to show. */
+export interface DeedOcrAddressCandidate {
+  subDistrict: string | null;
+  district: string | null;
+  province: string | null;
+  postcode: string | null;
+  subDistrictName: string | null;
+  districtName: string | null;
+  provinceName: string | null;
+}
+
+export interface DeedOcrAddress extends DeedOcrAddressCandidate {
+  status: 'Resolved' | 'NotFound' | 'Ambiguous';
+  /** Sent for Ambiguous, and for NotFound when near matches exist: the user picks one. */
+  candidates?: DeedOcrAddressCandidate[];
+}
+
+export interface DeedOcrDeed {
+  /** Absent means a land deed. */
+  kind?: 'Deed' | 'Condo';
+  /** 1-based pages of `source.fileName` that make up this title: the front, then its backs. */
+  pages?: number[];
+  source: { fileName: string; pageNumber: number };
+  /** `titleType` (condo cards) is the deed type code, used for the row and not shown. */
+  fields: Partial<Record<DeedOcrFieldName | 'titleType', DeedOcrField>>;
+  titleAddress: DeedOcrAddress | null;
+}
+
+export interface DeedOcrSkippedPage {
+  fileName: string;
+  pageNumber: number;
+  /**
+   * DeedBackUsed is not a skip: a back page that was used to confirm the deed number.
+   * DuplicateDeed: the same deed scanned twice; this copy was dropped.
+   */
+  reason: 'DeedBack' | 'DeedBackUsed' | 'CondoBack' | 'NotADeed' | 'Unreadable' | 'DuplicateDeed';
+}
+
+export interface DeedOcrPreview {
+  deeds: DeedOcrDeed[];
+  skippedPages: DeedOcrSkippedPage[];
+}
+
+/**
+ * Reads deed images / PDFs server-side. Nothing is saved — the response is a list the user
+ * corrects and confirms. OCR runs about 1-3 s a page (up to 50 pages), so this goes through
+ * blobTransfer, which waits on the server instead of cutting the call at a fixed deadline.
+ */
+export const useDeedOcrPreview = () =>
+  useMutation({
+    // `signal` stops the request (and so the server's reading) when the user cancels or leaves.
+    mutationFn: async ({
+      files,
+      signal,
+    }: {
+      files: File[];
+      signal?: AbortSignal;
+    }): Promise<DeedOcrPreview> => {
+      const formData = new FormData();
+      files.forEach(file => formData.append('files', file));
+
+      const { data } = await uploadForm<DeedOcrPreview>('/requests/titles/ocr-preview', formData, {
+        label: files.length === 1 ? files[0].name : `${files.length} deed files`,
+        signal,
+      });
       return data;
     },
   });

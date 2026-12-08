@@ -1,22 +1,27 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import Modal from '@/shared/components/Modal';
 import Icon from '@/shared/components/Icon';
+import { TransferCancelledError } from '@/shared/api/blobTransfer';
 import { Dropdown } from '@/shared/components/inputs';
 import { useParametersByGroup } from '@/shared/utils/parameterUtils';
 import {
+  DEED_OCR_LIMITS,
   TITLE_IMPORT_SHEETS,
+  useDeedOcrPreview,
   useDownloadTitleImportTemplate,
   useTitleImportFilePreview,
   useTitleImportPastePreview,
+  type DeedOcrPreview,
   type TitleImportPreview,
   type TitleImportRow,
   type TitleImportRowError,
   type TitleImportSheet,
 } from '../api/titleImport';
 import { isMovableTitle } from '../utils/titleList';
+import { DeedPicker, DeedPreviewStep } from './DeedOcrImport';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -25,6 +30,10 @@ interface TitleImportDialogProps {
   onClose: () => void;
   /** Called with the rows the user accepted. They are appended to the form, not saved. */
   onConfirm: (rows: TitleImportRow[]) => void;
+  /** `sheet` (default): upload or paste an Excel range. `deed`: read title documents with OCR. */
+  mode?: 'sheet' | 'deed';
+  /** `deed` mode: the collateral codes the request allows (null: all), as for the add menu. */
+  allowed?: ReadonlySet<string> | null;
 }
 
 type Source = 'file' | 'paste';
@@ -36,11 +45,20 @@ type Source = 'file' | 'paste';
  * Both sources hit the same validator, so the preview means the same thing either way. Nothing is
  * written here — confirming only fills the form, and the request is saved as usual afterwards.
  */
-export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDialogProps) {
+export function TitleImportDialog({
+  isOpen,
+  onClose,
+  onConfirm,
+  mode = 'sheet',
+  allowed,
+}: TitleImportDialogProps) {
   const { t } = useTranslation(['request', 'common']);
 
   const [source, setSource] = useState<Source>('file');
   const [preview, setPreview] = useState<TitleImportPreview | null>(null);
+  const [deedResult, setDeedResult] = useState<DeedOcrPreview | null>(null);
+  // What was read from, kept so each deed's pages can be attached to its title once added.
+  const [deedFiles, setDeedFiles] = useState<File[]>([]);
   const [previewTab, setPreviewTab] = useState<'ok' | 'errors'>('ok');
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -52,13 +70,23 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
   // longer matches is stale: the dialog stays mounted with the form, so without this a preview the
   // user walked away from lands anyway and is waiting, ready to import, the next time it opens.
   const requestToken = useRef(0);
+  // The deed reading in flight, so closing, cancelling or leaving stops it (and frees the server).
+  const deedRead = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      requestToken.current += 1;
+      deedRead.current?.abort();
+    },
+    [],
+  );
 
   const { mutateAsync: downloadTemplate, isPending: isDownloading } =
     useDownloadTitleImportTemplate();
   const { mutateAsync: previewFile, isPending: isParsingFile } = useTitleImportFilePreview();
   const { mutateAsync: previewPaste, isPending: isParsingPaste } = useTitleImportPastePreview();
+  const { mutateAsync: previewDeeds, isPending: isReadingDeeds } = useDeedOcrPreview();
 
-  const isBusy = isParsingFile || isParsingPaste;
+  const isBusy = isParsingFile || isParsingPaste || isReadingDeeds;
 
   const collateralTypes = useParametersByGroup('CollateralType');
 
@@ -87,7 +115,10 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
    *  couple of cells, and re-copying the whole range from Excel is the expensive part. */
   const backToInput = () => {
     requestToken.current += 1;
+    deedRead.current?.abort();
     setPreview(null);
+    setDeedResult(null);
+    setDeedFiles([]);
     setPreviewTab('ok');
     setFileName(null);
     setIsDragging(false);
@@ -106,7 +137,11 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
   };
 
   const showFailure = (error: unknown) => {
-    const failure = error as { code?: string; response?: { data?: { detail?: string } } };
+    const failure = error as {
+      code?: string;
+      apiError?: { detail?: string };
+      response?: { data?: { detail?: string } };
+    };
 
     // A timeout never reached the parser, so "check the file" would be a lie — and the user would
     // retry the same file and fail the same way.
@@ -115,7 +150,11 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
       return;
     }
 
-    toast.error(failure?.response?.data?.detail ?? t('titleImport.parseFailed'));
+    // A stalled transfer carries its own message (server too slow / connection stopped), which
+    // says more than "could not read the file" about a file the server may never have seen.
+    toast.error(
+      failure?.apiError?.detail ?? failure?.response?.data?.detail ?? t('titleImport.parseFailed'),
+    );
   };
 
   const handleFile = async (file: File) => {
@@ -143,6 +182,51 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
     }
   };
 
+  const handleDeedFiles = async (files: File[]) => {
+    if (isBusy) return;
+    // Mirrors the server's own guards so an obvious mistake never costs a round trip.
+    if (files.length > DEED_OCR_LIMITS.maxFiles) {
+      toast.error(t('titleImport.deed.tooManyFiles', { max: DEED_OCR_LIMITS.maxFiles }));
+      return;
+    }
+    const mb = DEED_OCR_LIMITS.maxFileBytes / (1024 * 1024);
+    for (const file of files) {
+      if (!/\.(jpe?g|png|pdf)$/i.test(file.name)) {
+        toast.error(t('titleImport.deed.fileTypeError', { name: file.name }));
+        return;
+      }
+      if (file.size > DEED_OCR_LIMITS.maxFileBytes) {
+        toast.error(t('titleImport.deed.fileSizeError', { name: file.name, mb }));
+        return;
+      }
+    }
+
+    if (files.reduce((sum, file) => sum + file.size, 0) > DEED_OCR_LIMITS.maxTotalBytes) {
+      toast.error(
+        t('titleImport.deed.totalSizeError', { mb: DEED_OCR_LIMITS.maxTotalBytes / (1024 * 1024) }),
+      );
+      return;
+    }
+
+    const token = ++requestToken.current;
+    const controller = new AbortController();
+    deedRead.current = controller;
+
+    try {
+      const result = await previewDeeds({ files, signal: controller.signal });
+      if (token !== requestToken.current) return;
+      setDeedFiles(files);
+      setDeedResult(result);
+    } catch (error) {
+      // Cancelled by the user (close, Cancel, leaving the page): not a failure to report
+      if (token !== requestToken.current || error instanceof TransferCancelledError) return;
+      // Kept for "Try again": a busy reader (503) or a dropped connection is worth another go with
+      // the same files, and they are not worth choosing twice.
+      setDeedFiles(files);
+      showFailure(error);
+    }
+  };
+
   const handlePaste = async () => {
     const token = ++requestToken.current;
 
@@ -165,6 +249,13 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
     onClose();
   };
 
+  const handleDeedConfirm = (rows: TitleImportRow[]) => {
+    if (rows.length === 0) return;
+    onConfirm(rows);
+    reset();
+    onClose();
+  };
+
   const copyErrorLog = async () => {
     if (!preview) return;
     const log = preview.errors
@@ -180,9 +271,29 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={t('titleImport.title')} size="2xl">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={t(mode === 'deed' ? 'titleImport.ocrReader' : 'titleImport.title')}
+      size="2xl"
+    >
       <div className="flex flex-col gap-4">
-        {!preview ? (
+        {deedResult ? (
+          <DeedPreviewStep
+            result={deedResult}
+            files={deedFiles}
+            onBack={backToInput}
+            onCancel={handleClose}
+            onConfirm={handleDeedConfirm}
+            allowed={allowed}
+          />
+        ) : mode === 'deed' ? (
+          <DeedPicker
+            isBusy={isReadingDeeds}
+            retryFiles={deedFiles}
+            onFiles={files => void handleDeedFiles(files)}
+          />
+        ) : !preview ? (
           <>
             {/* Source picker */}
             <div className="flex gap-1 p-1 bg-(--palette-surface-3) rounded-lg w-fit">
@@ -326,26 +437,28 @@ export function TitleImportDialog({ isOpen, onClose, onConfirm }: TitleImportDia
           />
         )}
 
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-(--palette-line-soft)">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="px-4 py-2 text-sm font-medium text-(--palette-gray-600) bg-(--palette-surface-3) rounded-lg hover:bg-(--palette-line) transition-colors"
-          >
-            {t('common:actions.cancel')}
-          </button>
-          {preview && (
+        {/* Footer (the deed preview carries its own, next to the cards it confirms) */}
+        {!deedResult && (
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-(--palette-line-soft)">
             <button
               type="button"
-              disabled={preview.rows.length === 0}
-              onClick={handleConfirm}
-              className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              onClick={handleClose}
+              className="px-4 py-2 text-sm font-medium text-(--palette-gray-600) bg-(--palette-surface-3) rounded-lg hover:bg-(--palette-line) transition-colors"
             >
-              {t('titleImport.confirm', { count: preview.rows.length })}
+              {t('common:actions.cancel')}
             </button>
-          )}
-        </div>
+            {preview && (
+              <button
+                type="button"
+                disabled={preview.rows.length === 0}
+                onClick={handleConfirm}
+                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {t('titleImport.confirm', { count: preview.rows.length })}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </Modal>
   );
@@ -379,7 +492,7 @@ function PreviewStep({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm text-(--palette-gray-500) hover:text-(--palette-ink)"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-(--palette-gray-500) hover:text-(--palette-ink)"
           >
             <Icon style="solid" name="arrow-left" className="size-3.5" />
             {t('titleImport.chooseAnother')}
