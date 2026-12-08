@@ -5,6 +5,7 @@ import type {
   GetAppraisalAppendicesResponse,
   GetRequestDocumentsByRequestIdResponse,
 } from '../types/documentChecklist';
+import { reportBookKeys } from './reportBook';
 
 // ==================== Query Keys ====================
 
@@ -74,6 +75,8 @@ export const useAddAppendixDocument = () => {
       queryClient.invalidateQueries({
         queryKey: documentChecklistKeys.appendices(variables.appraisalId),
       });
+      // The book's page numbers are stale now: the outline says so.
+      queryClient.invalidateQueries({ queryKey: reportBookKeys.outline(variables.appraisalId) });
     },
   });
 };
@@ -104,6 +107,8 @@ export const useRemoveAppendixDocument = () => {
       queryClient.invalidateQueries({
         queryKey: documentChecklistKeys.appendices(variables.appraisalId),
       });
+      // The book's page numbers are stale now: the outline says so.
+      queryClient.invalidateQueries({ queryKey: reportBookKeys.outline(variables.appraisalId) });
     },
   });
 };
@@ -135,6 +140,8 @@ export const useUpdateAppendixLayout = () => {
       queryClient.invalidateQueries({
         queryKey: documentChecklistKeys.appendices(variables.appraisalId),
       });
+      // The book's page numbers are stale now: the outline says so.
+      queryClient.invalidateQueries({ queryKey: reportBookKeys.outline(variables.appraisalId) });
     },
   });
 };

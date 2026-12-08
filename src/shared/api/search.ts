@@ -9,6 +9,24 @@ import type { SearchScope, SearchResponse } from '@shared/types/search';
  */
 export const MIN_SEARCH_LENGTH = 3;
 
+/**
+ * The term for a pinned-column filter. The server strips only a leading `*` there and matches
+ * anywhere anyway, so a trailing `*` would be matched literally: send the bare term.
+ */
+export const pinnedTerm = (term: string) => term.replace(/^[\s*]+|[\s*]+$/g, '');
+
+/** `*term*`: contains. A bare `*term` is ends-with on the server (LikePattern.Build), not "anywhere". */
+export const containsGlob = (term: string) => `*${pinnedTerm(term)}*`;
+
+/**
+ * Length that counts toward MIN_SEARCH_LENGTH: the term without its stars and surrounding space,
+ * in every scope (`*a*` and `***` are not searches; the server would scan for everything).
+ */
+export const searchableLength = (term: string) => pinnedTerm(term).length;
+
+/** Already `*x*`: widening it again would change nothing. */
+export const isWrappedGlob = (term: string) => /^\*.+\*$/.test(term.trim());
+
 export const searchKeys = {
   all: ['search'] as const,
   query: (q: string, scope: SearchScope) => ['search', q, scope] as const,
@@ -26,7 +44,7 @@ export function useSearchQuery(query: string, scope: SearchScope) {
       });
       return data;
     },
-    enabled: query.length >= MIN_SEARCH_LENGTH,
+    enabled: searchableLength(query) >= MIN_SEARCH_LENGTH,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

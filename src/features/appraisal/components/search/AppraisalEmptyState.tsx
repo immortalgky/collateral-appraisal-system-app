@@ -11,18 +11,24 @@ import SearchTips from './SearchTips';
  * the user has no appraisals yet is not a failure, and telling a new external-company user to
  * "adjust your filters" would be nonsense.
  *
- * The four search rules ride along when a search or filter is what emptied the list — that is the
+ * The search rules ride along when a search or filter is what emptied the list — that is the
  * moment people want them. The list of WHICH fields "all fields" covers does not: that answers
  * "what can I search for", a question about the box rather than about this result set, and it
  * lives in the toolbar's "can't find it?" button.
  */
 interface AppraisalEmptyStateProps {
   isFiltered: boolean;
+  /** The selected search field (the box's scope), for the tips. */
+  searchField?: string;
   /** One-click ways out of this empty result, e.g. "Clear filters". Offered only when filtered. */
   actions?: { key: string; label: string; onClick: () => void }[];
 }
 
-function AppraisalEmptyState({ isFiltered, actions = [] }: AppraisalEmptyStateProps) {
+function AppraisalEmptyState({
+  isFiltered,
+  searchField = 'all',
+  actions = [],
+}: AppraisalEmptyStateProps) {
   const { t } = useTranslation('appraisal');
 
   return (
@@ -53,7 +59,7 @@ function AppraisalEmptyState({ isFiltered, actions = [] }: AppraisalEmptyStatePr
           <p className="mb-2 text-left text-xs font-medium text-(--palette-ink)">
             {t('list.searchTips.title')}
           </p>
-          <SearchTips minLength={MIN_SEARCH_LENGTH} />
+          <SearchTips minLength={MIN_SEARCH_LENGTH} allFields={searchField === 'all'} />
         </div>
       )}
     </div>

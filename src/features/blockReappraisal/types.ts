@@ -61,7 +61,9 @@ export interface BlockReappraisalUnitDetail {
   usableArea: number | null;
   sellingPrice: number | null;
   /** Condo only */
-  floor: number | null;
+  floorNumber: string | null;
+  /** Condo only. Calculation + sort only. */
+  floorLevel: number | null;
   /** Condo only */
   towerName: string | null;
   /** Condo only */

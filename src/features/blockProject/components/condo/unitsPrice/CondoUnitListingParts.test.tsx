@@ -157,7 +157,10 @@ describe('CondoUnitFilters', () => {
         modelAllCount={3}
         modelFilter=""
         onModelFilter={vi.fn()}
-        floorOptions={[1, 2]}
+        floorOptions={[
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+        ]}
         floorFilter=""
         onFloorFilter={vi.fn()}
         query=""

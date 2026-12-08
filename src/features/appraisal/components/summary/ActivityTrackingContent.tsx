@@ -24,6 +24,10 @@ import { teamsChatUrl } from '@/features/creditBrief/teamsChat';
 import ProgressSpine from '@/features/creditBrief/components/ProgressSpine';
 import { phaseLabel } from '@/features/creditBrief/phaseLabels';
 import HolderCard from '@/features/creditBrief/components/HolderCard';
+import { useAuthStore } from '@features/auth/store';
+import LineageCanvas from '@/features/appraisal/components/lineage/LineageCanvas';
+import TrackingViewTabs from './TrackingViewTabs';
+import { useTrackingController, type TrackingController } from './useTrackingController';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -120,11 +124,7 @@ const Section = ({
 
 // ── Content ───────────────────────────────────────────────────────────────────
 
-interface ActivityTrackingContentProps {
-  appraisalId: string;
-}
-
-const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) => {
+const ActivityTrackingDetail = ({ appraisalId }: { appraisalId: string }) => {
   const { t, i18n } = useTranslation(['appraisal', 'common']);
   const localizeCompanyName = useLocalizedCompanyName();
   const canOpenWorkspace = useCanOpenAppraisalWorkspace();
@@ -821,5 +821,65 @@ const ActivityTrackingContent = ({ appraisalId }: ActivityTrackingContentProps) 
     </div>
   );
 };
+
+// ── View switch (Activity / Lineage) ─────────────────────────────────────────
+
+interface ActivityTrackingContentProps {
+  appraisalId: string;
+  /**
+   * The state of the panel when the host draws the tabs itself (the slide-over header). Without it the
+   * content keeps its own state and draws the tabs above itself.
+   */
+  tracking?: TrackingController;
+}
+
+/**
+ * Activity Tracking with a switch to the Appraisal Lineage. Lives here so the search slide-over, the workspace
+ * tab and the task tree all get it.
+ *
+ * "Open tracking" on a lineage node changes which appraisal is shown here, and so the selected appraisal of the
+ * lineage; "Back to …" returns to the one the panel was opened for. External company users never see the switch:
+ * the lineage endpoint refuses them (403), and the tab would only lead there.
+ */
+const ActivityTrackingSwitch = ({ appraisalId, tracking }: ActivityTrackingContentProps) => {
+  const { t } = useTranslation('appraisal');
+  const isExternal = useAuthStore(s => !!s.user?.companyId);
+  const own = useTrackingController(appraisalId);
+  const ctl = tracking ?? own;
+  const shownId = ctl.shownId ?? appraisalId;
+  const { data: original } = useGetAppraisalById(appraisalId);
+
+  if (isExternal) return <ActivityTrackingDetail appraisalId={appraisalId} />;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3 px-1">
+        {!tracking && <TrackingViewTabs view={ctl.view} onChange={ctl.setView} />}
+        {/* Waits for the number, so the link never reads "Back to" with nothing after it. */}
+        {shownId.toLowerCase() !== appraisalId.toLowerCase() && original?.appraisalNumber && (
+          <button
+            type="button"
+            onClick={ctl.backToOpened}
+            className="cursor-pointer text-xs font-medium text-(--palette-primary-text) hover:underline"
+          >
+            {t('activityTracking.lineage.backTo', { number: original.appraisalNumber })}
+          </button>
+        )}
+      </div>
+
+      {ctl.view === 'activity' ? (
+        // Keyed so the detail's own state starts fresh for each appraisal shown.
+        <ActivityTrackingDetail key={shownId} appraisalId={shownId} />
+      ) : (
+        <LineageCanvas key={shownId} appraisalId={shownId} onOpenActivity={ctl.showActivityOf} />
+      )}
+    </div>
+  );
+};
+
+/** Keyed by the appraisal the panel was opened for, so switching rows resets the view and selection. */
+const ActivityTrackingContent = ({ appraisalId, tracking }: ActivityTrackingContentProps) => (
+  <ActivityTrackingSwitch key={appraisalId} appraisalId={appraisalId} tracking={tracking} />
+);
 
 export default ActivityTrackingContent;

@@ -32,7 +32,7 @@ export const useGetProject = (appraisalId: string) => {
     queryKey: projectKeys.detail(appraisalId),
     queryFn: async (): Promise<Project | null> => {
       const { data } = await axios.get<Project | null>(`/appraisals/${appraisalId}/project`);
-      return data ?? null;
+      return data || null; // a 204 arrives as an empty string
     },
     enabled: !!appraisalId,
   });

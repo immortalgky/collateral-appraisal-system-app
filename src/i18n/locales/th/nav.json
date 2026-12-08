@@ -6,7 +6,7 @@
     "requests": "คำขอ",
     "appraisals": "การประเมิน",
     "tasks": "งาน",
-    "templates": "เทมเพลต",
+    "templates": "แม่แบบ",
     "settings": "ตั้งค่า"
   },
   "userMenu": {
@@ -20,7 +20,7 @@
     "searchIn": "ค้นในฟิลด์กลุ่ม",
     "recent": "ล่าสุด",
     "tipLabel": "เคล็ดลับ:",
-    "tip": "พิมพ์ * นำหน้าเพื่อค้นแบบมีคำนั้นอยู่ตรงกลาง",
+    "tip": "ใส่ * ครอบคำ (*คำ*) เพื่อค้นคำที่อยู่ตรงไหนก็ได้",
     "noRecentSearches": "คำค้นล่าสุดจะแสดงที่นี่",
     "noResults": "ไม่พบผลลัพธ์",
     "error": "เกิดข้อผิดพลาด",
@@ -30,7 +30,7 @@
     "seeAll_other": "ดูผลทั้งหมดในหน้ารายการ ({{count}})",
     "appraisalCount_one": "{{count}} งาน",
     "appraisalCount_other": "{{count}} งาน",
-    "noAppraisalNumber": "ยังไม่มีเลขประเมิน",
+    "noAppraisalNumber": "ยังไม่มีเลขที่ประเมิน",
     "searchSubstring": "ค้นแบบมีคำนี้อยู่ข้างใน",
     "substringActive": "กำลังค้นแบบมีคำนี้อยู่ข้างใน ซึ่งช้ากว่าปกติ",
     "filters": {
@@ -41,15 +41,15 @@
     },
     "scopeHint": {
       "all": "ค้นทุกฟิลด์",
-      "documents": "เลขคำขอ · เลขประเมิน · เลข LOS",
+      "documents": "เลขคำขอ · เลขที่ประเมิน · เลข LOS",
       "customers": "ชื่อลูกค้า · เบอร์โทร · ผู้ติดต่อ · ผู้ยื่นคำขอ",
       "properties": "เลขโฉนด · เลขที่ดิน · ห้องชุด · ทะเบียนรถ · ชื่อโครงการ"
     },
     "fields": {
-      "appraisalNumber": "เลขประเมิน",
+      "appraisalNumber": "เลขที่ประเมิน",
       "requestNumber": "เลขคำขอ",
       "loanApplicationNumber": "เลข LOS",
-      "prevAppraisalNumber": "เลขประเมินเดิม",
+      "prevAppraisalNumber": "เลขที่ประเมินเดิม",
       "externalCaseKey": "เลขอ้างอิงภายนอก",
       "customerName": "ลูกค้า",
       "contactNumber": "เบอร์ลูกค้า",
@@ -58,17 +58,18 @@
       "requestorName": "ผู้ยื่นคำขอ",
       "titleNumber": "เลขโฉนด",
       "landParcelNumber": "เลขที่ดิน",
-      "roomNumber": "เลขห้องชุด",
+      "roomNumber": "ห้องชุดเลขที่",
       "licensePlateNumber": "ทะเบียนรถ",
       "ownerName": "ผู้ถือกรรมสิทธิ์",
       "projectName": "ชื่อโครงการ",
-      "condoName": "ชื่อคอนโด",
+      "condoName": "ชื่ออาคารชุด",
       "province": "จังหวัด",
       "district": "อำเภอ",
       "subDistrict": "ตำบล",
       "dopaProvince": "จังหวัด",
       "dopaDistrict": "อำเภอ",
-      "dopaSubDistrict": "ตำบล"
+      "dopaSubDistrict": "ตำบล",
+      "address": "ที่อยู่"
     }
   },
   "notifications": "การแจ้งเตือน",

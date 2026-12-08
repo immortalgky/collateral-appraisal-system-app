@@ -37,7 +37,7 @@ export const useGetProjectLand = (appraisalId: string, enabled = true) => {
       const { data } = await axios.get<ProjectLand | null>(
         `/appraisals/${appraisalId}/project/land`,
       );
-      return data ?? null;
+      return data || null; // a 204 arrives as an empty string
     },
     enabled: !!appraisalId && enabled,
   });

@@ -2,7 +2,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { DirectComparisonDto, type DirectComparisonType } from '../schemas/directComparisonForm';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   CalculationType,
   ComparativeFactorType,
@@ -33,6 +33,7 @@ import { MethodTopBarPortal } from './MethodTopBarPortal';
 import { TemplatePopover } from './TemplatePopover';
 import { directComparisonPath } from '../adapters/directComparisonFieldPath';
 import { fmt } from '../domain/formatters';
+import { buildGroupSubject } from '../domain/buildGroupSubject';
 
 interface DirectComparisonPanelProps {
   activeMethod?: {
@@ -92,9 +93,10 @@ export function DirectComparisonPanel({
   const { methodId, methodType } = activeMethod ?? {};
   const isCostApproach = methodType === 'DC_COST';
 
-  const property: Record<string, unknown> | undefined = isCostApproach
-    ? (properties?.find(p => p.propertyType === 'L' || p.propertyType === 'LSL') ?? properties?.[0])
-    : properties?.[0];
+  const property = useMemo(
+    () => buildGroupSubject(properties, isCostApproach),
+    [properties, isCostApproach],
+  );
   const buildingCost =
     properties?.filter(p => p.propertyType === 'B' || p.propertyType === 'LSB') ?? [];
 

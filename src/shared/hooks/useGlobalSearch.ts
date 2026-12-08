@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MIN_SEARCH_LENGTH, useSearchQuery } from '@shared/api/search';
+import {
+  MIN_SEARCH_LENGTH,
+  containsGlob,
+  isWrappedGlob,
+  searchableLength,
+  useSearchQuery,
+} from '@shared/api/search';
 import type { SearchAppraisal, SearchScope } from '@shared/types/search';
 import { addRecentSearch, getRecentSearches } from '@shared/utils/recentSearches';
 import { APPRAISAL_SEARCH_ROUTE, RETURN_PATH_KEY } from '@shared/constants/search';
@@ -13,9 +19,10 @@ export function useGlobalSearch() {
   const [isFocused, setIsFocused] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches);
-  // Opt-in substring search. The server matches by prefix by default (`term%`, seekable); a leading
-  // `*` switches it to `%term%`, which scans. Offered only after a prefix search finds nothing, so
-  // the scan happens when the user asks for it rather than on every half-typed word.
+  // Opt-in substring search. The server matches by prefix by default (`term%`, seekable); `*term*`
+  // switches it to `%term%`, which scans (a bare `*term` would be ends-with). Offered only after a
+  // prefix search finds nothing, so the scan happens when the user asks for it rather than on every
+  // half-typed word.
   const [expandSubstring, setExpandSubstring] = useState(false);
   // Which groups are folded away. Owned here rather than in the view because keyboard navigation
   // has to skip the rows a fold hides — otherwise the highlight lands on something invisible.
@@ -39,19 +46,20 @@ export function useGlobalSearch() {
     setHighlightedIndex(-1);
   }, [debouncedQuery, selectedScope, expandSubstring]);
 
-  const wireQuery = expandSubstring && debouncedQuery ? `*${debouncedQuery}` : debouncedQuery;
+  const wireQuery =
+    expandSubstring && debouncedQuery ? containsGlob(debouncedQuery) : debouncedQuery;
   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } = useSearchQuery(
     wireQuery,
     selectedScope,
   );
 
-  // Both trimmed, and both on the same basis as the server: QuickSearchEndpoint rejects a term
+  // Both trimmed and star-stripped, and both on the same basis as the server: QuickSearchEndpoint rejects a term
   // shorter than MinTermLength AFTER trimming, so counting raw spaces here made the panel claim it
   // was showing results for "   " while the spinner — which did trim — stayed off, for a request
   // that comes back 400.
-  const isShowingResults = debouncedQuery.trim().length >= MIN_SEARCH_LENGTH;
+  const isShowingResults = searchableLength(debouncedQuery) >= MIN_SEARCH_LENGTH;
 
-  const termIsSearchable = searchQuery.trim().length >= MIN_SEARCH_LENGTH;
+  const termIsSearchable = searchableLength(searchQuery) >= MIN_SEARCH_LENGTH;
 
   /**
    * A request for what is typed is actually on the wire.
@@ -238,6 +246,8 @@ export function useGlobalSearch() {
     recentSearches,
     isShowingResults,
     expandSubstring,
+    // Offered only while a prefix search could still widen: not once expanded, not for `*x*`.
+    canSearchSubstring: !expandSubstring && !isWrappedGlob(debouncedQuery),
 
     data,
     groups,

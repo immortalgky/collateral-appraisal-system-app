@@ -6,6 +6,8 @@ import {
   keepPreviousData,
 } from '@tanstack/react-query';
 import axios from '@shared/api/axiosInstance';
+import { pinnedTerm } from '@shared/api/search';
+import { shouldRetry } from '@shared/api/shouldRetry';
 import { downloadBlob } from '@shared/api/blobTransfer';
 import { saveBlob } from '@/shared/utils/saveBlob';
 import type { SearchMatch } from '@/shared/types/search';
@@ -50,6 +52,8 @@ export interface AppraisalSearchParams {
   /** The appraisal (valuation) date range; the end day is included. */
   appraisalDateFrom?: string;
   appraisalDateTo?: string;
+  /** All-fields search only: order rows by the field that matched and fill `matchGroup*`. */
+  groupByMatch?: boolean;
   sortBy?: string;
   sortDir?: string;
   pageNumber: number;
@@ -135,6 +139,12 @@ export interface AppraisalDto {
    * without it a row can be in the result for no visible reason. Null without `search`.
    */
   matchedOn?: SearchMatch[] | null;
+  /** `groupByMatch` only (null otherwise): the highest-priority matched field, or 'address'. */
+  matchGroup?: string | null;
+  /** Rows in that group across the whole result. */
+  matchGroupCount?: number | null;
+  /** The group began on an earlier page. */
+  matchGroupContinued?: boolean | null;
   /** The previous appraisal's number (CAS or legacy AS400 book). Null when there is none. */
   prevAppraisalNumber?: string | null;
 }
@@ -229,11 +239,15 @@ export function useAppraisalSearchCounts(
   fields: readonly string[],
   filters: Record<string, string>,
   enabled: boolean,
+  /** Read a stale count that is refetching as `undefined` (still deciding). The fallback needs this; the suggest panel can show the old number. */
+  freshOnly = false,
 ) {
   const results = useQueries({
     queries: fields.map(field => {
+      // What this field actually sends: a pinned field gets the bare term, so `***` is empty there.
+      const sent = field === 'all' ? term : pinnedTerm(term);
       const params: AppraisalSearchParams = {
-        ...(field === 'all' ? { search: term } : { [field]: term }),
+        ...(field === 'all' ? { search: sent } : { [field]: sent }),
         ...filters,
         pageNumber: 0,
         pageSize: 1,
@@ -247,14 +261,28 @@ export function useAppraisalSearchCounts(
           });
           return data.result.count;
         },
-        enabled: enabled && term.length > 0,
+        enabled: enabled && sent.length > 0,
         staleTime: 30_000,
+        // A failed count reads as null: the global rule (no retry of a 4xx or a cancel), capped at
+        // one retry so a blip does not hold the fallback behind the default backoff.
+        retry: (n: number, e: unknown) => shouldRetry(n, e, 1),
       };
     }),
   });
   // null on error, so a failed count stops spinning instead of reading as "still loading".
   return Object.fromEntries(
-    fields.map((f, i) => [f, results[i].isError ? null : results[i].data]),
+    fields.map((f, i) => [
+      f,
+      // Fetching comes before the error check: a failed query with old data keeps status 'error'
+      // while it refetches, and that is still deciding, not a skip.
+      freshOnly &&
+      results[i].fetchStatus === 'fetching' &&
+      (results[i].isStale || results[i].isError)
+        ? undefined
+        : results[i].isError
+          ? null
+          : results[i].data,
+    ]),
   ) as Record<string, number | null | undefined>;
 }
 

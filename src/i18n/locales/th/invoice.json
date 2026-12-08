@@ -100,13 +100,13 @@
     "selectFirst": "กรุณาเลือกอย่างน้อยหนึ่งงาน"
   },
   "book": {
-    "searchPlaceholder": "ค้นหาด้วยเลขที่รายงานประเมิน...",
+    "searchPlaceholder": "ค้นหาด้วยเลขที่ประเมิน...",
     "submittedFrom": "ส่งตั้งแต่",
     "submittedTo": "ส่งถึง",
     "feePaymentMethod": "วิธีการชำระค่าธรรมเนียม",
     "empty": "ไม่พบงานที่มีสิทธิ์",
     "col": {
-      "appraisalReportNo": "เลขที่รายงาน",
+      "appraisalReportNo": "เลขที่ประเมิน",
       "customerName": "ชื่อลูกค้า",
       "costCenter": "ศูนย์ต้นทุน",
       "notAvailable": "ไม่มีข้อมูล",

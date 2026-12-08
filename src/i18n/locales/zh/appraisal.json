@@ -21,6 +21,7 @@
     "columns": {
       "appraisalNumber": "估价编号",
       "appraisalNumberCustomer": "估价编号 / 客户",
+      "prevAppraisalNumber": "上次评估编号",
       "customer": "客户",
       "status": "状态",
       "priority": "优先级",
@@ -154,7 +155,7 @@
       "PreAppraisal": "预估价"
     },
     "searchTooShort": "请至少输入 {{count}} 个字符进行搜索",
-    "searchPrefixHint": "从开头匹配。在关键词前加 * 可匹配中间的内容。",
+    "searchPrefixHint": "估价单号、申请单号和客户姓名可匹配值中的任意位置；其他字段从开头匹配，用 * 包住关键词（*关键词*）可匹配任意位置。",
     "searchSubstringHint": "匹配值中任意位置的内容。",
     "exportTruncatedTitle": "导出文件将被截断",
     "exportTruncatedWarning": "此搜索匹配 {{total}} 条评估记录，但导出最多包含 {{max}} 行。文件将被截断。是否继续？",
@@ -199,7 +200,6 @@
       "my-company-queue": "分配给贵公司的评估任务"
     },
     "priorityHigh": "高优先级",
-    "prevAppraisal": "来自评估 {{number}}",
     "saved": "已保存",
     "saveCurrentSearch": "保存当前搜索",
     "searchNamePlaceholder": "搜索名称...",
@@ -210,9 +210,10 @@
     "activityTracking": "评估进度跟踪",
     "searchTips": {
       "title": "找不到？可以这样试试",
-      "prefix": "默认从值的开头匹配 — 输入 691 可找到 69105467，输入 05467 则不行",
-      "wildcard": "以 * 开头可匹配值中间的内容，例如 *john",
-      "scoped": "在搜索框左侧选择单个字段，即可匹配该字段中的任意位置",
+      "anywhere": "估价单号、申请单号和客户姓名可匹配值的任意部分，例如输入 05467 可找到 69105467",
+      "wildcard": "其他字段从开头匹配。用 * 包住关键词可匹配任意位置，例如 *john*",
+      "suffix": "仅在开头加 * 可匹配值结尾的内容，例如 *john",
+      "scoped": "或在搜索框左侧选择单个字段，即可匹配该字段中的任意位置",
       "minLength": "至少输入 {{count}} 个字符才会开始搜索",
       "coverageTitle": "“全部字段”会搜索哪些内容",
       "coverage": {
@@ -250,6 +251,12 @@
       "close": "关闭",
       "shortcut": "按 / 搜索 · j / k 移动 · Enter 打开"
     },
+    "fallback": {
+      "notFound": "在{{field}}中未找到",
+      "showing": "显示以下字段的结果",
+      "back": "返回{{field}}",
+      "announce": "在{{from}}中未找到，显示{{shown}}的结果"
+    },
     "emptyActions": {
       "searchAll": "搜索全部字段",
       "clearFilters": "清除筛选",
@@ -260,7 +267,10 @@
       "title": "密度",
       "comfortable": "宽松",
       "compact": "紧凑"
-    }
+    },
+    "openLineage": "查看评估谱系",
+    "matchGroup": "匹配{{field}}",
+    "matchGroupContinued": "（续）"
   },
   "appointment": {
     "sectionTitle": "预约信息",
@@ -925,8 +935,6 @@
       "noApproachData": "暂无方法数据。",
       "noGovernmentPrice": "暂无政府评估价格数据。"
     },
-    "historySearch": "历史搜索",
-    "historySearchTitle": "历史搜索（附近估价和市场可比案例）",
     "unsavedChanges": "有未保存的更改",
     "confirmDialog": {
       "title": "提交决策摘要",
@@ -1037,10 +1045,18 @@
     "approvalTier": {
       "label": "审批级别",
       "hint": "{{label}} {{value}} 泰铢 → 标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "valueLabels": { "appraisalValue": "评估价值", "facilityLimit": "融资限额", "other": "价值" },
+      "valueLabels": {
+        "appraisalValue": "评估价值",
+        "facilityLimit": "融资限额",
+        "other": "价值"
+      },
       "commentReserved": "选择高于标准的级别会为级别原因预留空间：备注最多 {{max}} 个字符，请缩短。",
       "hintNoValue": "标准为第 {{tier}} 级 · 可选更高级别，不可选更低级别",
-      "bands": { "1": "价值不足 1000 万", "2": "1000 万 – 3000 万", "3": "超过 3000 万 · 须等待会议" },
+      "bands": {
+        "1": "价值不足 1000 万",
+        "2": "1000 万 – 3000 万",
+        "3": "超过 3000 万 · 须等待会议"
+      },
       "pills": {
         "below": "低于标准",
         "criterion": "符合标准",
@@ -1257,7 +1273,9 @@
     },
     "toolbar": {
       "groups": "个组",
-      "properties": "项资产"
+      "properties": "项资产",
+      "historySearch": "历史搜索",
+      "historySearchTitle": "历史搜索（附近估价和市场可比案例）"
     },
     "picker": {
       "title": "选择资产类型",
@@ -1681,6 +1699,97 @@
     }
   },
   "activityTracking": {
+    "lineage": {
+      "view": {
+        "label": "视图",
+        "activity": "活动",
+        "lineage": "评估谱系"
+      },
+      "backTo": "返回 {{number}}",
+      "truncated": "该谱系过大，仅显示部分评估。",
+      "empty": "没有关联的评估。",
+      "legacyBook": "旧系统估价",
+      "legacyTag": "AS400",
+      "legacyStatus": "来自旧系统",
+      "awaitingApproval": "待批准",
+      "openFullPage": "全页打开",
+      "tag": {
+        "this": "本估价",
+        "root": "起点",
+        "latest": "最新"
+      },
+      "inspection": "第 {{number}} 次检查",
+      "more": "+{{count}} 份已隐藏",
+      "moreLabel_one": "显示 {{number}} 下另外 {{count}} 份评估",
+      "moreLabel_other": "显示 {{number}} 下另外 {{count}} 份评估",
+      "zoom": {
+        "in": "放大",
+        "out": "缩小",
+        "fit": "适应屏幕"
+      },
+      "page": {
+        "title": "评估谱系"
+      },
+      "pathBar": {
+        "label": "到本估价的路径",
+        "thisOne": "{{number}} · 本估价",
+        "wholeLineage": "整个谱系共 {{count}} 份",
+        "wholeLineageSpan": "整个谱系共 {{count}} 份 · {{first}} – {{last}}"
+      },
+      "toolbar": {
+        "display": "显示方式",
+        "tree": "谱系图",
+        "table": "表格",
+        "search": "搜索估价编号",
+        "noMatch": "没有匹配的估价",
+        "sortBy": "排序依据",
+        "sort": {
+          "lineage": "谱系顺序",
+          "date": "评估日期，最新在前"
+        },
+        "showAll": "显示全部估价（{{count}}）",
+        "hideOthers": "隐藏路径外的估价",
+        "confirmFullTree": {
+          "title": "显示全部估价？",
+          "message": "此谱系共有 {{count}} 个估价，全部绘制可能需要一些时间。",
+          "confirm": "显示全部"
+        }
+      },
+      "table": {
+        "typePurpose": "类型 · 目的",
+        "value": "评估价值（泰铢）",
+        "continues": "承接 {{number}}"
+      },
+      "detail": {
+        "title": "评估详情",
+        "number": "评估编号",
+        "status": "状态",
+        "cancelReason": "取消原因",
+        "date": "评估日期",
+        "approvalDate": "批准日期",
+        "value": "评估价值",
+        "baht": "泰铢",
+        "withheld": "委员会批准后显示",
+        "purpose": "目的",
+        "type": "类型",
+        "openActivity": "打开本估价的跟踪",
+        "goTo": "前往 {{number}}",
+        "path": "从起点出发的路径",
+        "next": "承接本估价的估价",
+        "noNext": "尚无承接本估价的估价。",
+        "legacyNote": "记录于 AS400 系统，无法在 CAS 中打开。"
+      },
+      "legend": {
+        "title": "图例",
+        "selected": "本估价（从搜索页打开的）",
+        "mainPath": "从起点到本估价的路径",
+        "viewing": "正在查看详情的估价",
+        "cancelled": "已取消",
+        "legacy": "来自旧系统（AS400）",
+        "root": "谱系的第一份估价",
+        "latest": "评估日期最新（含已取消）"
+      }
+    },
     "pageTitle": "评估进度跟踪",
     "tabs": {
       "timeline": "时间线",
@@ -2203,8 +2312,7 @@
       "documentChecklist": "文件清单",
       "appraisalBookBuilder": "估价报告书编制",
       "appendix": "附录",
-      "machinerySummary": "机械设备摘要",
-      "reportIntro": "目的"
+      "machinerySummary": "机械设备摘要"
     },
     "appendixChooser": {
       "title": "选择附录类型",
@@ -2230,33 +2338,22 @@
       "confirm": "移除"
     }
   },
-  "reportIntro": {
-    "title": "目的",
-    "subtitle": "估价报告书目的页的填写内容",
-    "save": "保存",
-    "saved": "目的页已保存",
-    "saveFailed": "保存目的页失败",
-    "loadFailed": "加载目的页失败",
-    "resetToTemplate": "使用默认文本",
-    "fields": {
-      "assignment": "委托事项",
-      "valuationPurpose": "资产评估目的",
-      "propertyCharacteristics": "评估资产的特征"
-    }
-  },
   "reportPreview": {
     "title": "估价报告书预览",
     "refresh": "刷新预览",
     "openInNewTab": "在新标签页中打开",
-    "generatePreview": "生成预览",
-    "idleHint": "生成鉴定报告预览以在此处查看。",
-    "noPreviewYet": "暂无报告书预览",
     "previewUnavailable": "无法显示报告书预览",
-    "generating": "正在生成预览…",
     "fetchFailed": "加载报告预览失败",
     "renderFailed": "渲染报告预览失败",
     "renderTimedOut": "预览渲染耗时过长，请重试。",
     "machinerySavedPrompt": "机械设备摘要已保存 — 点击“刷新预览”以更新报告。"
+  },
+  "reportFormat": {
+    "label": "报告格式",
+    "full": "完整版",
+    "short": "简版",
+    "hint": "简版以简略形式显示第 2–4 项，仅显示所选值（没有简版版式的类型将打印完整版）。",
+    "saveFailed": "更改报告格式失败"
   },
   "gallery": {
     "sectionTitle": "图库",
@@ -4160,5 +4257,288 @@
     "condo": {
       "isRentedOutLocked": "已选“租约约束”，故为“有” · 租赁合同与租金信息页已开启"
     }
+  },
+  "zoom": {
+    "label": "缩放",
+    "in": "放大",
+    "out": "缩小",
+    "fit": "适合宽度"
+  },
+  "reportBook": {
+    "loading": "加载中…",
+    "loadFailed": "无法加载报告册",
+    "untitled": "（未命名章节）",
+    "newSectionTitle": "新章节",
+    "saved": "章节已保存",
+    "saveFailed": "操作失败",
+    "save": "保存",
+    "unsavedTag": "未保存",
+    "approvedLocked": "已批准 · 已锁定",
+    "pagesInPreview": "预览第 {{pages}} 页",
+    "approvedBanner": {
+      "title": "已批准，请通过 Appraisal Correction 修改。",
+      "body": "此报告册已锁定，仅可查看：包括册子格式、自编章节及其中的文字。",
+      "link": "前往 Appraisal Correction"
+    },
+    "header": {
+      "staleList": "预览后已更改：{{list}}",
+      "staleGeneric": "预览后章节或格式已更改，页码可能不准",
+      "generating": "正在生成册子…",
+      "sectionsCount_one": "{{count}} 个章节",
+      "sectionsCount_other": "{{count}} 个章节",
+      "customCount": "自行编写 {{count}}",
+      "blanksCount": "空白字段 {{count}}",
+      "shortTitle": "简版：第 2–4 项为简略形式，仅显示所选值",
+      "shortHint": "其余与完整版相同。没有简版版式的类型（项目、施工）仍打印完整版 · 自编章节在两种版本中打印相同",
+      "fullTitle": "完整版：打印全部章节",
+      "fullHint": "第 2–4 项以文字叙述 · 自编章节在两种版本中打印相同",
+      "changeUntilApproved": "批准前可更改",
+      "approvedNote": "已批准，不能再更改格式",
+      "lastPreview": "最近预览 {{time}}",
+      "pages": "{{n}} 页",
+      "noPreview": "尚无报告册预览",
+      "openPdf": "打开册子 PDF",
+      "regenerate": "生成册子预览"
+    },
+    "appendix": {
+      "groupsCount_one": "{{count}} 组",
+      "groupsCount_other": "{{count}} 组",
+      "filesCount_one": "{{count}} 个文件",
+      "filesCount_other": "{{count}} 个文件",
+      "pdfFiles_one": "{{count}} 个 PDF 文件",
+      "pdfFiles_other": "{{count}} 个 PDF 文件",
+      "summaryNote": "按成书打印顺序排列 · PDF 文件作为所在组的附页打印",
+      "fromPhotosTab": "来自照片标签页",
+      "photosCount_one": "{{count}} 张照片",
+      "photosCount_other": "{{count}} 张照片",
+      "printedFirst": "排在其他组之前打印",
+      "editInPhotos": "在照片标签页编辑",
+      "pdfAfter": "PDF 页接在本组之后（带边框）",
+      "noFiles": "附录暂无文件",
+      "addFile": "+ 文件",
+      "addTo": "为 {{name}} 添加文件",
+      "removeFile": "删除 {{name}}",
+      "emptyTypes": "尚无文件的类型（{{count}}）：点击添加"
+    },
+    "hide": {
+      "title": "隐藏此章节？",
+      "message": "册中将不打印此部分，其后的章节编号会前移。",
+      "messageUnsaved": "册中将不打印此部分，其后的章节编号会前移。此部分尚未保存的修改将被丢弃。",
+      "confirm": "隐藏",
+      "banner": "此章节已隐藏，因此册中不打印。",
+      "showSection": "显示此章节"
+    },
+    "errors": {
+      "partHasReplacement": "此部分有自编版本：请先删除，再隐藏该部分。",
+      "partHidden": "此部分已隐藏。请先显示，再自行编写。",
+      "appraisalClosed": "评估已关闭，无法再修改报告册。",
+      "duplicateReplacement": "此部分已有自编版本。",
+      "tooManySections": "一本报告册最多可包含 50 个自编章节。请先删除不用的章节，再添加新的。",
+      "addedNotMoved": "章节已添加，但未能移动到所选位置。请在目录中检查其位置。"
+    },
+    "pending": {
+      "adding": "正在添加…",
+      "newPage": "新页…",
+      "loading": "正在加载章节"
+    },
+    "pdf": {
+      "title": "评估报告册 PDF",
+      "close": "关闭",
+      "openNewTab": "在新标签页中打开"
+    },
+    "outline": {
+      "appendixEmpty": "尚无图片或文件",
+      "hide": "隐藏（册中不打印）",
+      "hiddenLabel": "已隐藏 · 不打印",
+      "show": "显示",
+      "hiddenShort": "已隐藏",
+      "deleteSection": "删除此章节",
+      "untitledPage": "插页",
+      "collapse": "收起目录",
+      "expand": "展开目录",
+      "jump": "跳转到章节",
+      "title": "报告册目录",
+      "orderNote": "按打印顺序",
+      "groupFront": "前置部分",
+      "groupBody": "正文",
+      "groupTail": "册尾",
+      "pagePrefix": "页",
+      "typedHere": "在此填写",
+      "fromSystem": "来自系统",
+      "replacedBy": "使用自编版本：{{title}}",
+      "tagCustom": "自编",
+      "replace": "自行编写",
+      "restore": "使用系统数据",
+      "add": "+ 插入新页",
+      "addAfter": "在 {{title}} 之后添加章节",
+      "coverTitle": "封面和送达函",
+      "coverSource": "来自系统",
+      "summaryTitle": "评估结果摘要页",
+      "summarySource": "来自价值摘要"
+    },
+    "system": {
+      "pageN": "第 {{n}} 页",
+      "blanksLine": "空白字段 {{count}} · 在预览中以黄色高亮",
+      "previewFailed": "无法加载此章节的预览",
+      "previewLoading": "正在加载预览",
+      "previewTitle": "此章节的打印效果",
+      "goProperty": "前往资产信息",
+      "goSummary": "前往 Decision Summary",
+      "replacedBy": "此章节使用自行编写的版本（<b>{{title}}</b>），因此册中不打印系统数据。",
+      "notPrintedReplaced": "不打印系统数据（使用自编版本）"
+    },
+    "custom": {
+      "newPage": "另起一页",
+      "orientation": "纸张方向",
+      "portrait": "纵向",
+      "landscape": "横向",
+      "delete": "删除此章节",
+      "deleteRestore": "删除并使用系统数据",
+      "deleteConfirm": "删除此章节及其中的内容？此操作无法撤销。",
+      "deleteRestoreConfirm": "删除自编章节并改用系统数据？其中的内容将丢失，且无法撤销。",
+      "replaces": "自行编写的章节：",
+      "replacesNote": "系统数据不打印 · 章节编号不变",
+      "content": "内容",
+      "sameBothFormats": "完整版与简版打印相同",
+      "settings": "设置",
+      "settingsAria": "章节设置",
+      "samePage": "接上一页",
+      "replacesNoteNoNumber": "系统数据不打印",
+      "printTitle": "打印标题",
+      "printTitleNumbered": "关闭后正文不打印标题;本章节保留原编号,目录中仍显示。",
+      "untitledPage": "插入页（无标题）",
+      "draftHint": "系统文本作为起点 · 尚未保存为自行编写的版本",
+      "systemMenu": "系统文本",
+      "reloadSystem": "重新载入系统文本",
+      "useSystem": "改回使用系统数据",
+      "reloadConfirm": "未保存的修改将被系统文本替换（可用撤销找回）。",
+      "reloadAction": "替换",
+      "reloadFailed": "无法载入系统文本",
+      "cancelDraft": "取消",
+      "discardTitle": "放弃已修改的内容？",
+      "discardMessage": "已修改的文本将被丢弃，并重新显示系统章节。",
+      "discardAction": "放弃",
+      "noHeading": "无标题"
+    },
+    "editor": {
+      "toolbar": "内容工具",
+      "undo": "撤销",
+      "redo": "重做",
+      "style": "段落样式",
+      "fontSize": "字号",
+      "textColor": "文字颜色",
+      "colors": {
+        "automatic": "自动",
+        "themeTitle": "主题颜色",
+        "standardTitle": "标准色",
+        "recentTitle": "最近使用的颜色",
+        "more": "其他颜色…",
+        "withShade": "{{name}}，{{shade}}",
+        "lighter": "淡 {{n}}%",
+        "darker": "深 {{n}}%",
+        "theme": {
+          "white": "白色",
+          "black": "黑色",
+          "lightGray": "浅灰",
+          "blueGray": "蓝灰",
+          "blue": "蓝色",
+          "orange": "橙色",
+          "gray": "灰色",
+          "gold": "金色",
+          "deepBlue": "深蓝",
+          "green": "绿色"
+        },
+        "standard": {
+          "darkRed": "深红",
+          "red": "红色",
+          "orange": "橙色",
+          "yellow": "黄色",
+          "lightGreen": "浅绿",
+          "green": "绿色",
+          "lightBlue": "浅蓝",
+          "blue": "蓝色",
+          "darkBlue": "深蓝",
+          "purple": "紫色"
+        }
+      },
+      "align": {
+        "left": "左对齐",
+        "center": "居中",
+        "right": "右对齐",
+        "justify": "两端对齐"
+      },
+      "tableTools": "表格工具",
+      "tableRow": "行",
+      "tableColumn": "列",
+      "tableCell": "单元格",
+      "rowAbove": "在上方插入行",
+      "rowBelow": "在下方插入行",
+      "headerRow": "标题行",
+      "deleteRow": "删除行",
+      "columnLeft": "在左侧插入列",
+      "columnRight": "在右侧插入列",
+      "deleteColumn": "删除列",
+      "mergeCells": "合并单元格",
+      "splitCell": "拆分单元格",
+      "deleteTable": "删除表格",
+      "tableBorders": "表格边框",
+      "tableCompact": "紧凑表格",
+      "sheet": "页面视图",
+      "notInCell": "表格或列表内不可用",
+      "titleHidden": "正文不打印 · 目录仍显示",
+      "noImageInList": "列表内无法插入图片",
+      "checkbox": "勾选框 ☐",
+      "dotted": "点线下划线",
+      "dottedLine": "空白点线",
+      "bar": "灰色标题栏",
+      "escHint": "按 Esc 再按 Tab 离开编辑框",
+      "sizeDefault": "{{size}}（默认）",
+      "titlePlaceholder": "章节标题",
+      "titleRequired": "保存前请填写章节标题",
+      "pageLabel": "第 {{n}} 页",
+      "image": {
+        "tools": "图片工具",
+        "size": "图片大小",
+        "sizeN": "宽度 {{n}}%",
+        "caption": "图片说明",
+        "editCaption": "编辑图片说明",
+        "align": "图片对齐",
+        "moveLeft": "左移",
+        "moveRight": "右移",
+        "delete": "删除图片"
+      },
+      "paragraph": "段落",
+      "heading1": "标题 1",
+      "heading2": "标题 2",
+      "bold": "加粗",
+      "italic": "斜体",
+      "underline": "下划线",
+      "bulletList": "项目符号",
+      "orderedList": "编号",
+      "insert": "插入",
+      "table": "表格",
+      "gallery": "图库图片",
+      "galleryPicked": "已选 {{n}} 张",
+      "galleryEmpty": "本案图库中还没有图片",
+      "perRow": "每行图片数",
+      "perRowN": "每行 {{n}} 张",
+      "cancel": "取消",
+      "insertPhotos": "插入 {{n}} 张",
+      "pageBreak": "分页线",
+      "pageBreakLabel": "— 分页 —",
+      "pageBreakLabelLandscape": "— 新页 (横向) —",
+      "pageBreakLabelPortrait": "— 新页 (纵向) —",
+      "pageBreakNew": "新页",
+      "pageBreakNewLandscape": "新页 · 横向",
+      "pageBreakNewPortrait": "新页 · 纵向",
+      "values": "{ } 系统值",
+      "valuesTitle": "系统值",
+      "valuesHint": "点击插入到光标处",
+      "valuesNote": "以可编辑的普通文本插入当前值，不与系统关联：若源数据之后变化，需自行修改此文本。",
+      "valuesFailed": "无法加载系统值",
+      "placeholder": "在此输入内容，或使用上方工具栏插入表格、图片和系统值"
+    },
+    "unsavedPill": "有未保存的修改",
+    "savedPill": "已保存"
   }
 }

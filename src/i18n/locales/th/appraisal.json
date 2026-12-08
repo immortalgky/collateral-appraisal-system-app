@@ -9,18 +9,19 @@
     "defaultTitle": "การตรวจสอบล้มเหลว"
   },
   "list": {
-    "title": "การประเมินราคา",
+    "title": "รายการงานประเมิน",
     "countFound": "พบ {{count}} รายการประเมิน",
     "browseHint": "ค้นหาและเรียกดูรายการประเมินราคา",
-    "searchPlaceholder": "ค้นหาด้วยเลขประเมิน ชื่อลูกค้า หรือเลขคำขอ...",
+    "searchPlaceholder": "ค้นหาด้วยเลขที่ประเมิน ชื่อลูกค้า หรือเลขคำขอ...",
     "export": "ส่งออก",
     "exportXlsx": "Excel (.xlsx)",
     "exportCsv": "CSV (.csv)",
     "empty": "ไม่พบรายการประเมินราคา",
     "emptyHint": "ลองปรับเงื่อนไขการค้นหาหรือตัวกรอง",
     "columns": {
-      "appraisalNumber": "เลขประเมิน",
-      "appraisalNumberCustomer": "เลขประเมิน / ลูกค้า",
+      "appraisalNumber": "เลขที่ประเมิน",
+      "appraisalNumberCustomer": "เลขที่ประเมิน / ลูกค้า",
+      "prevAppraisalNumber": "เลขที่ประเมินครั้งก่อน",
       "customer": "ลูกค้า",
       "status": "สถานะ",
       "priority": "ความสำคัญ",
@@ -61,8 +62,8 @@
       "bankingSegmentPlaceholder": "ทุกกลุ่มลูกค้า",
       "purposeLabel": "วัตถุประสงค์",
       "purposePlaceholder": "ทุกวัตถุประสงค์",
-      "propertyTypeLabel": "ประเภทหลักประกัน",
-      "propertyTypePlaceholder": "ทุกประเภทหลักประกัน",
+      "propertyTypeLabel": "ประเภททรัพย์สิน",
+      "propertyTypePlaceholder": "ทุกประเภททรัพย์สิน",
       "assignedDateFrom": "วันมอบหมายตั้งแต่",
       "assignedDateTo": "วันมอบหมายถึง",
       "multiSelected": "{{label}}: เลือกไว้ {{count}} รายการ",
@@ -148,13 +149,13 @@
       "External": "ภายนอก"
     },
     "appraisalType": {
-      "New": "ใหม่",
-      "ReAppraisal": "ประเมินใหม่",
-      "Progressive": "ตามความคืบหน้า",
+      "New": "รายใหม่",
+      "ReAppraisal": "ประเมินทบทวน",
+      "Progressive": "ประเมินตามความคืบหน้า",
       "PreAppraisal": "ประเมินเบื้องต้น"
     },
     "searchTooShort": "พิมพ์อย่างน้อย {{count}} ตัวอักษรเพื่อค้นหา",
-    "searchPrefixHint": "ค้นจากต้นคำ พิมพ์ * นำหน้าเพื่อค้นแบบมีคำนั้นอยู่ตรงกลาง",
+    "searchPrefixHint": "เลขที่ประเมิน เลขที่คำขอ และชื่อลูกค้าค้นเจอจากส่วนไหนของค่าก็ได้ ฟิลด์อื่นค้นจากต้นคำ ใส่ * ครอบคำ (*คำ*) เพื่อค้นตรงไหนก็ได้",
     "searchSubstringHint": "ค้นแบบมีคำนั้นอยู่ตรงไหนก็ได้ในค่านั้น",
     "exportTruncatedTitle": "ไฟล์ส่งออกจะถูกตัด",
     "exportTruncatedWarning": "ผลการค้นหามี {{total}} รายการ แต่ไฟล์ส่งออกได้สูงสุด {{max}} แถว ไฟล์จะถูกตัดให้สั้นลง ต้องการดำเนินการต่อหรือไม่",
@@ -199,7 +200,6 @@
       "my-company-queue": "งานประเมินที่มอบหมายให้บริษัทของคุณ"
     },
     "priorityHigh": "ความสำคัญสูง",
-    "prevAppraisal": "จากเล่มประเมิน {{number}}",
     "saved": "ที่บันทึกไว้",
     "saveCurrentSearch": "บันทึกการค้นหานี้",
     "searchNamePlaceholder": "ตั้งชื่อการค้นหา...",
@@ -210,9 +210,10 @@
     "activityTracking": "ติดตามงานประเมิน",
     "searchTips": {
       "title": "ค้นหาไม่เจอ? ลองแบบนี้",
-      "prefix": "ปกติค้นจากต้นค่า — พิมพ์ 691 เจอ 69105467 แต่พิมพ์ 05467 ไม่เจอ",
-      "wildcard": "ใส่ * นำหน้าเพื่อค้นคำที่อยู่ตรงกลาง เช่น *john",
-      "scoped": "เลือกฟิลด์เจาะจงจากปุ่มซ้ายของช่องค้นหา จะค้นแบบมีคำนั้นอยู่ตรงไหนก็ได้",
+      "anywhere": "เลขที่ประเมิน เลขที่คำขอ และชื่อลูกค้า ค้นเจอจากส่วนไหนของค่าก็ได้ เช่น 05467 เจอ 69105467",
+      "wildcard": "ฟิลด์อื่นค้นจากต้นค่า ใส่ * ครอบคำเพื่อค้นตรงไหนก็ได้ เช่น *john*",
+      "suffix": "ใส่ * นำหน้าอย่างเดียวเพื่อค้นคำที่อยู่ท้ายค่า เช่น *john",
+      "scoped": "หรือเลือกฟิลด์เจาะจงจากปุ่มซ้ายของช่องค้นหา จะค้นแบบมีคำนั้นอยู่ตรงไหนก็ได้ในฟิลด์นั้น",
       "minLength": "พิมพ์อย่างน้อย {{count}} ตัวอักษรระบบจึงจะเริ่มค้น",
       "coverageTitle": "“ทุกฟิลด์” ค้นจากอะไรบ้าง",
       "coverage": {
@@ -238,17 +239,23 @@
       "error": "โหลดจำนวนของกลุ่มไม่สำเร็จ"
     },
     "suggest": {
-      "goTo": "ไปที่ใบประเมิน",
+      "goTo": "ไปที่งานประเมิน",
       "scope": "ค้นในฟิลด์",
       "searchIn": "ค้นหา “{{term}}” ใน",
       "recent": "ค้นหาล่าสุด",
       "matches": "{{count}} รายการ",
       "none": "ไม่พบ",
-      "noMatch": "ไม่พบใบประเมินที่ตรงกัน",
+      "noMatch": "ไม่พบงานประเมินที่ตรงกัน",
       "navigate": "เลือก",
       "submit": "ค้นหา",
       "close": "ปิด",
       "shortcut": "กด / เพื่อไปที่ช่องค้นหา · j / k เลื่อนแถว · Enter เปิดรายละเอียด"
+    },
+    "fallback": {
+      "notFound": "ไม่พบใน{{field}}",
+      "showing": "แสดงผลจาก",
+      "back": "กลับไป{{field}}",
+      "announce": "ไม่พบใน{{from}} แสดงผลจาก{{shown}}"
     },
     "emptyActions": {
       "searchAll": "ค้นหาในทุกฟิลด์",
@@ -260,7 +267,10 @@
       "title": "ความหนาแน่น",
       "comfortable": "สบายตา",
       "compact": "กระชับ"
-    }
+    },
+    "openLineage": "ดูสายเล่มประเมิน",
+    "matchGroup": "ตรงกับ{{field}}",
+    "matchGroupContinued": "(ต่อ)"
   },
   "appointment": {
     "sectionTitle": "ข้อมูลการนัดหมาย",
@@ -438,10 +448,10 @@
     "assignmentDetails": {
       "titleInternal": "รายละเอียดการมอบหมายภายใน",
       "titleExternal": "รายละเอียดการมอบหมายภายนอก",
-      "subtitle": "กำหนดวิธีการมอบหมายและเลือกผู้รับมอบหมาย",
+      "subtitle": "กำหนดวิธีการมอบหมายและเลือกผู้รับผิดชอบ",
       "methodLabel": "วิธีการมอบหมาย",
       "manual": "เลือกเอง",
-      "manualDesc": "เลือกผู้รับมอบหมายโดยตรง",
+      "manualDesc": "เลือกผู้รับผิดชอบโดยตรง",
       "roundrobin": "อัตโนมัติ",
       "quotation": "ขอใบเสนอราคา",
       "quotationDesc": "ขอใบเสนอราคาจากบริษัทก่อน"
@@ -503,7 +513,7 @@
       "quotationLocked": "ล็อคการมอบหมาย — งานอยู่ใน Quotation #{{quotationNumber}} ({{status}}) ยกเลิกหรือนำออกเพื่อเปลี่ยนแปลง",
       "quotationNotFinalized": "ใบเสนอราคาต้องสรุปผลพร้อมผู้ชนะก่อนมอบหมายบริษัทภายนอก",
       "loadingActions": "กำลังโหลดตัวเลือก กรุณาลองใหม่อีกครั้ง",
-      "selectAssignee": "กรุณาเลือกผู้รับมอบหมายถัดไปก่อนส่ง",
+      "selectAssignee": "กรุณาเลือกผู้รับผิดชอบถัดไปก่อนส่ง",
       "draftSaved": "บันทึกฉบับร่างแล้ว",
       "draftSaveFailed": "ไม่สามารถบันทึกฉบับร่างได้"
     },
@@ -802,7 +812,7 @@
       "totalFeeAmount": "ค่าธรรมเนียมรวม",
       "totalDiscount": "ส่วนลดรวม",
       "totalNetAmount": "ยอดสุทธิรวม",
-      "totalEstimateManday": "จำนวนวันทำงานประมาณการ",
+      "totalEstimateManday": "จำนวนวันทำงาน (man-day)",
       "submittedAt": "ส่งเมื่อ",
       "status": "สถานะ"
     },
@@ -865,7 +875,7 @@
     "appraisalDate": "วันที่ประเมิน:",
     "fields": {
       "totalAppraisalPrice": "ราคาประเมินรวม",
-      "forceSellingPrice": "ราคาขายบังคับ",
+      "forceSellingPrice": "ราคาบังคับขาย",
       "forceSellingPriceHint": "ของราคาประเมิน",
       "buildingInsurance": "ประกันสิ่งปลูกสร้าง",
       "machineryInsuranceValue": "ทุนประกันภัยเครื่องจักร",
@@ -874,8 +884,8 @@
       "priceVerificationOptions": ["ยังไม่ตรวจสอบ", "ตรวจสอบแล้ว"],
       "reviewPrices": "ราคาทบทวน",
       "totalAppraisalPriceReview": "ราคาประเมินรวม (ทบทวน)",
-      "forceSellingPriceReview": "ราคาขายบังคับ (ทบทวน)",
-      "buildingInsuranceReview": "ประกันสิ่งปลูกสร้าง (ทบทวน)",
+      "forceSellingPriceReview": "ราคาบังคับขาย (ทบทวน)",
+      "buildingInsuranceReview": "ทุนประกันภัยสิ่งปลูกสร้าง (ทบทวน)",
       "condition": "เงื่อนไข",
       "conditionType": "ประเภทเงื่อนไข",
       "conditionTypePlaceholder": "เลือกประเภทเงื่อนไข...",
@@ -923,10 +933,8 @@
     },
     "empty": {
       "noApproachData": "ไม่มีข้อมูลวิธีการ",
-      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินภาครัฐ"
+      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินราชการ"
     },
-    "historySearch": "ค้นหาประวัติ",
-    "historySearchTitle": "ค้นหาประวัติ (งานประเมินและข้อมูลตลาดใกล้เคียง)",
     "unsavedChanges": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก",
     "confirmDialog": {
       "title": "ส่งสรุปการตัดสินใจ",
@@ -940,7 +948,7 @@
       "summary": {
         "decision": "การตัดสินใจ",
         "destination": "ขั้นตอนถัดไป",
-        "assignee": "ผู้รับงาน",
+        "assignee": "ผู้รับผิดชอบ",
         "reason": "เหตุผล",
         "comments": "ความคิดเห็น",
         "tier": "ระดับการอนุมัติ",
@@ -956,8 +964,8 @@
       "saveFailed": "ไม่สามารถบันทึกสรุปการตัดสินใจได้ กรุณาลองใหม่",
       "submitFailed": "ไม่สามารถส่งการตัดสินใจได้",
       "validationErrors": "เกิดข้อผิดพลาดในการตรวจสอบ",
-      "forceSaleRateSaved": "บันทึกอัตราราคาขายบังคับสำเร็จ",
-      "forceSaleRateFailed": "ไม่สามารถบันทึกอัตราราคาขายบังคับได้ กรุณาลองใหม่",
+      "forceSaleRateSaved": "บันทึกอัตราราคาบังคับขายสำเร็จ",
+      "forceSaleRateFailed": "ไม่สามารถบันทึกอัตราราคาบังคับขายได้ กรุณาลองใหม่",
       "voteNeedsComment": "กรุณาระบุความคิดเห็นก่อนลงคะแนน",
       "commentTooLongForTier": "ความคิดเห็นยาวเกินไปสำหรับระดับที่เลือก กรุณาย่อลง"
     }
@@ -969,7 +977,7 @@
     "commentsLabel": "ความคิดเห็น",
     "noDecision": "ยังไม่มีการตัดสินใจ",
     "assignNextTo": "มอบหมายถัดไปให้",
-    "assigneePlaceholder": "เลือกผู้รับมอบหมาย...",
+    "assigneePlaceholder": "เลือกผู้รับผิดชอบ...",
     "requestDocuments": "ขอเอกสารเพิ่มเติม",
     "loadingActivity": "กำลังโหลดกิจกรรม...",
     "loadingActions": "กำลังโหลดตัวเลือก...",
@@ -986,7 +994,7 @@
     },
     "groups": {
       "forward": "ส่งต่อ",
-      "back": "ส่งกลับ",
+      "back": "ส่งกลับแก้ไข",
       "cancel": "ยกเลิก / ปฏิเสธ"
     },
     "destination": {
@@ -1007,7 +1015,7 @@
       "showLess": "ย่อ",
       "returnsHere": "งานจะกลับมาที่นี่",
       "statusCompleted": "เสร็จสิ้น",
-      "statusRoutedBack": "ส่งกลับ",
+      "statusRoutedBack": "ส่งกลับแก้ไข",
       "previewSr": "ตัวอย่างว่างานจะไปที่ไหนเมื่อกดส่ง:",
       "ghostIdle": "เลือกการตัดสินใจเพื่อดูว่างานจะไปที่ไหน",
       "final": "จบ workflow",
@@ -1037,10 +1045,18 @@
     "approvalTier": {
       "label": "ระดับการอนุมัติ",
       "hint": "{{label}} {{value}} บาท → เกณฑ์ ระดับ {{tier}} · เลือกสูงกว่าเกณฑ์ได้ ต่ำกว่าไม่ได้",
-      "valueLabels": { "appraisalValue": "มูลค่าประเมิน", "facilityLimit": "วงเงินสินเชื่อ", "other": "มูลค่า" },
+      "valueLabels": {
+        "appraisalValue": "มูลค่าประเมิน",
+        "facilityLimit": "วงเงินสินเชื่อ",
+        "other": "มูลค่า"
+      },
       "commentReserved": "ระดับที่สูงกว่าเกณฑ์สงวนพื้นที่ไว้สำหรับเหตุผลการเลือกระดับ ความคิดเห็นยาวได้ไม่เกิน {{max}} ตัวอักษร โปรดย่อลง",
       "hintNoValue": "เกณฑ์ ระดับ {{tier}} · เลือกสูงกว่าเกณฑ์ได้ ต่ำกว่าไม่ได้",
-      "bands": { "1": "มูลค่าไม่ถึง 10 ล้าน", "2": "10 – 30 ล้าน", "3": "เกิน 30 ล้าน · ต้องรอเข้าประชุม" },
+      "bands": {
+        "1": "มูลค่าไม่ถึง 10 ล้าน",
+        "2": "10 – 30 ล้าน",
+        "3": "เกิน 30 ล้าน · ต้องรอเข้าประชุม"
+      },
       "pills": {
         "below": "ต่ำกว่าเกณฑ์",
         "criterion": "ตามเกณฑ์",
@@ -1080,7 +1096,7 @@
       "legalSection": "สิทธิและกฎหมาย",
       "legalSubtitle": "กรรมสิทธิ์ ที่ตั้ง และภาระผูกพัน",
       "save": "บันทึก",
-      "saveDraft": "บันทึกร่าง",
+      "saveDraft": "บันทึกฉบับร่าง",
       "saved": "บันทึกสรุปเครื่องจักรแล้ว",
       "saveFailed": "บันทึกสรุปเครื่องจักรไม่สำเร็จ",
       "resetToTemplate": "ใช้ข้อความตั้งต้น",
@@ -1175,7 +1191,7 @@
         "model": "รุ่น",
         "series": "แบบ",
         "quantity": "จำนวน",
-        "manufacturer": "ผู้ผลิต",
+        "manufacturer": "ประเทศผู้ผลิต",
         "yearOfManufacture": "ปีที่ผลิต",
         "purchaseDate": "วันที่ซื้อ",
         "purchasePrice": "ราคาซื้อ",
@@ -1221,10 +1237,10 @@
     "map": {
       "title": "ตำแหน่งทรัพย์สิน",
       "empty": "ไม่มีข้อมูลให้แสดงบนแผนที่",
-      "emptyHint": "ไม่มีทรัพย์สินหรือข้อมูลเปรียบเทียบตลาดในการประเมินนี้ที่มีพิกัด",
+      "emptyHint": "ไม่มีทรัพย์สินหรือข้อมูลตลาดเปรียบเทียบในการประเมินนี้ที่มีพิกัด",
       "legendSelected": "ทรัพย์สินที่เลือก",
       "legendOthers": "ทรัพย์สินอื่น",
-      "legendComparables": "ข้อมูลเปรียบเทียบตลาด",
+      "legendComparables": "ข้อมูลตลาดเปรียบเทียบ",
       "pinView": "ดูบนแผนที่",
       "pinNoLocation": "ไม่ได้ระบุตำแหน่ง"
     },
@@ -1257,7 +1273,9 @@
     },
     "toolbar": {
       "groups": "กลุ่ม",
-      "properties": "ทรัพย์สิน"
+      "properties": "ทรัพย์สิน",
+      "historySearch": "ค้นหาประวัติ",
+      "historySearchTitle": "ค้นหาประวัติ (งานประเมินและข้อมูลตลาดใกล้เคียง)"
     },
     "picker": {
       "title": "เลือกประเภททรัพย์สิน",
@@ -1306,7 +1324,7 @@
       "location": "ที่ตั้ง",
       "coordinates": "พิกัด",
       "actions": "จัดการ",
-      "buildingType": "ประเภทอาคาร"
+      "buildingType": "ประเภทสิ่งปลูกสร้าง"
     },
     "contextMenu": {
       "view": "ดู",
@@ -1382,8 +1400,8 @@
     "pageTitle": "มุมมอง 360",
     "header": {
       "totalAppraisalPrice": "ราคาประเมินรวม",
-      "forceSellingPrice": "ราคาขายบังคับ",
-      "buildingInsurance": "ประกันสิ่งปลูกสร้าง"
+      "forceSellingPrice": "ราคาบังคับขาย",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง"
     },
     "requestInfo": {
       "sectionTitle": "ข้อมูลคำขอ"
@@ -1402,12 +1420,12 @@
     "decisionSummarySection": {
       "title": "การตัดสินใจและสรุป",
       "appraisalPriceSummary": "สรุปราคาประเมิน",
-      "governmentAppraisalPrice": "ราคาประเมินของทางราชการ",
+      "governmentAppraisalPrice": "ราคาประเมินราชการ",
       "totalAppraisalPrice": "ราคาประเมินรวม",
       "forceSellingPrice": "ราคาบังคับขาย",
-      "buildingInsurance": "ทุนประกันอาคาร",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "noApproachData": "ไม่มีข้อมูลวิธีการประเมิน",
-      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินของทางราชการ"
+      "noGovernmentPrice": "ไม่มีข้อมูลราคาประเมินราชการ"
     },
     "pricingAnalysisSection": {
       "heading": "การวิเคราะห์ราคา",
@@ -1439,8 +1457,8 @@
         "surveyNumber": "หน้าสำรวจ",
         "sheetNumber": "แผ่นที่",
         "area": "เนื้อที่ (ไร่-งาน-ตร.ว.)",
-        "govPricePerSqWa": "ราคาราชการ / ตร.ว.",
-        "govPrice": "ราคาราชการ",
+        "govPricePerSqWa": "ราคาประเมินราชการ / ตร.ว.",
+        "govPrice": "ราคาประเมินราชการ",
         "missedOnSurvey": "ตกสำรวจ"
       }
     },
@@ -1450,7 +1468,7 @@
       "assessment": "การประเมิน",
       "building&Decoration": "อาคารและการตกแต่ง",
       "buildingInformation": "ข้อมูลสิ่งปลูกสร้าง",
-      "buildingType&Decoration": "ประเภทอาคารและการตกแต่ง",
+      "buildingType&Decoration": "ประเภทสิ่งปลูกสร้างและการตกแต่ง",
       "condition&Usage": "สภาพและการใช้งาน",
       "condominiumInformation": "ข้อมูลห้องชุด",
       "encroachment": "การรุกล้ำ",
@@ -1503,7 +1521,7 @@
       "condition": "สภาพ",
       "conditionOfUse": "สภาพการใช้งาน",
       "conditionValue": "มูลค่าตามสภาพ",
-      "condoName": "ชื่อคอนโด",
+      "condoName": "ชื่ออาคารชุด",
       "condoRegistrationNo": "เลขทะเบียนอาคารชุด",
       "constructionCompletionPercent": "ความคืบหน้าการก่อสร้าง %",
       "constructionMaterial": "วัสดุก่อสร้าง",
@@ -1546,7 +1564,7 @@
       "height": "ความสูง",
       "houseNo": "บ้านเลขที่",
       "inExpropriationLine": "อยู่ในแนวเวนคืน",
-      "insurancePrice": "ทุนประกันอาคาร",
+      "insurancePrice": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "interiorWall": "ผนังภายใน",
       "landCondition": "สภาพที่ดิน",
       "landDescription": "รายละเอียดที่ดิน",
@@ -1597,7 +1615,7 @@
       "roof": "หลังคา",
       "roofFrame": "โครงหลังคา",
       "roomLayout": "ผังห้อง",
-      "roomNo": "เลขที่ห้อง",
+      "roomNo": "ห้องชุดเลขที่",
       "royalDecree": "พระราชกฤษฎีกา",
       "series": "ซีรีส์",
       "sidesFacingRoad": "จำนวนด้านที่ติดถนน",
@@ -1677,10 +1695,101 @@
         "value": "มูลค่า",
         "status": "สถานะ"
       },
-      "legacyBook": "หมายเลขประเมินจาก AS400"
+      "legacyBook": "เลขที่ประเมินจาก AS400"
     }
   },
   "activityTracking": {
+    "lineage": {
+      "view": {
+        "label": "มุมมอง",
+        "activity": "ติดตามงาน",
+        "lineage": "สายเล่มประเมิน"
+      },
+      "backTo": "กลับไปที่ {{number}}",
+      "truncated": "สายเล่มประเมินนี้มีจำนวนเล่มมากเกินกว่าจะแสดงได้ทั้งหมด จึงแสดงเพียงบางส่วน",
+      "empty": "ไม่มีเล่มประเมินที่เชื่อมโยง",
+      "legacyBook": "เล่มจากระบบเดิม",
+      "legacyTag": "AS400",
+      "legacyStatus": "จากระบบเดิม",
+      "awaitingApproval": "รออนุมัติ",
+      "openFullPage": "เปิดเต็มหน้า",
+      "tag": {
+        "this": "เล่มนี้",
+        "root": "ต้นสาย",
+        "latest": "ล่าสุด"
+      },
+      "inspection": "ตรวจงวดครั้งที่ {{number}}",
+      "more": "+{{count}} เล่ม ซ่อนอยู่",
+      "moreLabel_one": "แสดงอีก {{count}} เล่มภายใต้ {{number}}",
+      "moreLabel_other": "แสดงอีก {{count}} เล่มภายใต้ {{number}}",
+      "zoom": {
+        "in": "ขยาย",
+        "out": "ย่อ",
+        "fit": "พอดีจอ"
+      },
+      "page": {
+        "title": "สายเล่มประเมิน"
+      },
+      "pathBar": {
+        "label": "เส้นทางของเล่มนี้",
+        "thisOne": "{{number}} · เล่มนี้",
+        "wholeLineage": "ทั้งสาย {{count}} เล่ม",
+        "wholeLineageSpan": "ทั้งสาย {{count}} เล่ม · {{first}} – {{last}}"
+      },
+      "toolbar": {
+        "display": "รูปแบบการแสดง",
+        "tree": "ผังสายเล่ม",
+        "table": "ตาราง",
+        "search": "ค้นหาเลขที่เล่ม",
+        "noMatch": "ไม่พบเล่มที่ตรงกัน",
+        "sortBy": "เรียงตาม",
+        "sort": {
+          "lineage": "ลำดับในสาย",
+          "date": "วันที่ประเมิน ใหม่สุดก่อน"
+        },
+        "showAll": "แสดงทุกเล่ม ({{count}})",
+        "hideOthers": "ซ่อนเล่มนอกเส้นทาง",
+        "confirmFullTree": {
+          "title": "แสดงทุกเล่มหรือไม่",
+          "message": "สายนี้มี {{count}} เล่ม การแสดงทั้งหมดอาจใช้เวลาสักครู่",
+          "confirm": "แสดงทุกเล่ม"
+        }
+      },
+      "table": {
+        "typePurpose": "ประเภท · วัตถุประสงค์",
+        "value": "มูลค่าประเมิน (บาท)",
+        "continues": "ต่อจาก {{number}}"
+      },
+      "detail": {
+        "title": "รายละเอียดเล่มประเมิน",
+        "number": "เลขที่ประเมิน",
+        "status": "สถานะ",
+        "cancelReason": "เหตุผลที่ยกเลิก",
+        "date": "วันที่ประเมิน",
+        "approvalDate": "วันที่อนุมัติ",
+        "value": "มูลค่าประเมิน",
+        "baht": "บาท",
+        "withheld": "แสดงหลังคณะกรรมการอนุมัติ",
+        "purpose": "วัตถุประสงค์",
+        "type": "ประเภท",
+        "openActivity": "เปิดการติดตามงานของเล่มนี้",
+        "goTo": "ไปที่ {{number}}",
+        "path": "เส้นทางจากต้นสาย",
+        "next": "เล่มที่ต่อจากเล่มนี้",
+        "noNext": "ยังไม่มีเล่มที่ต่อจากเล่มนี้",
+        "legacyNote": "บันทึกในระบบ AS400 ไม่สามารถเปิดใน CAS ได้"
+      },
+      "legend": {
+        "title": "คำอธิบายสัญลักษณ์",
+        "selected": "เล่มนี้ (ที่เปิดมาจากหน้า search)",
+        "mainPath": "เส้นทางจากต้นสายมาถึงเล่มนี้",
+        "viewing": "เล่มที่กำลังดูรายละเอียด",
+        "cancelled": "ยกเลิกแล้ว",
+        "legacy": "เล่มจากระบบเดิม (AS400)",
+        "root": "เล่มแรกของสาย",
+        "latest": "วันที่ประเมินใหม่สุด (รวมเล่มที่ยกเลิก)"
+      }
+    },
     "pageTitle": "ติดตามงานประเมิน",
     "tabs": {
       "timeline": "ไทม์ไลน์",
@@ -1782,7 +1891,7 @@
         "kinds": {
           "land": "ที่ดิน",
           "building": "สิ่งปลูกสร้าง",
-          "condo": "คอนโด",
+          "condo": "อาคารชุด",
           "machine": "เครื่องจักร"
         },
         "condoFloors": "ชั้น {{floors}} จาก {{total}}",
@@ -2097,8 +2206,8 @@
       },
       "noAccessTitle": "ไม่มีสิทธิ์ดูรายละเอียดใบนี้",
       "noAccessHint": "บัญชีของคุณไม่มีสิทธิ์เปิดดูข้อมูลงานประเมิน",
-      "notFoundTitle": "ไม่พบใบประเมินนี้",
-      "notFoundHint": "อาจถูกลบไปแล้ว หรือลิงก์ชี้ไปยังใบประเมินที่ไม่มีอยู่",
+      "notFoundTitle": "ไม่พบงานประเมินนี้",
+      "notFoundHint": "อาจถูกลบไปแล้ว หรือลิงก์ชี้ไปยังงานประเมินที่ไม่มีอยู่",
       "loadFailedTitle": "โหลดรายละเอียดไม่สำเร็จ",
       "loadFailedHint": "ลองใหม่อีกครั้ง หากยังไม่ได้กรุณาแจ้งฝ่ายเทคโนโลยีสารสนเทศ"
     }
@@ -2203,8 +2312,7 @@
       "documentChecklist": "รายการตรวจเอกสาร",
       "appraisalBookBuilder": "จัดทำเล่มรายงานการประเมิน",
       "appendix": "ภาคผนวก",
-      "machinerySummary": "สรุปเครื่องจักร",
-      "reportIntro": "วัตถุประสงค์"
+      "machinerySummary": "สรุปเครื่องจักร"
     },
     "appendixChooser": {
       "title": "เลือกประเภทภาคผนวก",
@@ -2230,33 +2338,22 @@
       "confirm": "ลบ"
     }
   },
-  "reportIntro": {
-    "title": "วัตถุประสงค์",
-    "subtitle": "ข้อมูลสำหรับหน้าวัตถุประสงค์ของเล่มรายงานการประเมิน",
-    "save": "บันทึก",
-    "saved": "บันทึกหน้าวัตถุประสงค์แล้ว",
-    "saveFailed": "ไม่สามารถบันทึกหน้าวัตถุประสงค์ได้",
-    "loadFailed": "ไม่สามารถโหลดหน้าวัตถุประสงค์ได้",
-    "resetToTemplate": "ใช้ข้อความตั้งต้น",
-    "fields": {
-      "assignment": "การมอบหมาย",
-      "valuationPurpose": "วัตถุประสงค์ในการประเมินมูลค่าทรัพย์สิน",
-      "propertyCharacteristics": "ลักษณะทรัพย์สินที่ประเมินมูลค่า"
-    }
-  },
   "reportPreview": {
     "title": "ตัวอย่างเล่มรายงานการประเมิน",
     "refresh": "รีเฟรชตัวอย่าง",
     "openInNewTab": "เปิดในแท็บใหม่",
-    "generatePreview": "สร้างตัวอย่าง",
-    "idleHint": "สร้างตัวอย่างรายงานประเมินเพื่อดูที่นี่",
-    "noPreviewYet": "ยังไม่มีตัวอย่างเล่ม",
     "previewUnavailable": "แสดงตัวอย่างเล่มไม่ได้",
-    "generating": "กำลังสร้างตัวอย่าง…",
     "fetchFailed": "ไม่สามารถโหลดตัวอย่างรายงานได้",
     "renderFailed": "ไม่สามารถแสดงตัวอย่างรายงานได้",
     "renderTimedOut": "การแสดงตัวอย่างใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง",
     "machinerySavedPrompt": "บันทึกสรุปเครื่องจักรแล้ว — คลิก \"รีเฟรชตัวอย่าง\" เพื่ออัปเดตรายงาน"
+  },
+  "reportFormat": {
+    "label": "รูปแบบเล่มประเมิน",
+    "full": "ฉบับเต็ม",
+    "short": "ฉบับย่อ",
+    "hint": "ฉบับย่อ แสดงข้อ 2–4 แบบย่อ เฉพาะค่าที่เลือก (ประเภทที่ไม่มีแบบฉบับย่อ จะพิมพ์ฉบับเต็ม)",
+    "saveFailed": "เปลี่ยนรูปแบบเล่มประเมินไม่สำเร็จ"
   },
   "gallery": {
     "sectionTitle": "แกลเลอรี",
@@ -2447,8 +2544,8 @@
     }
   },
   "markets": {
-    "pageTitle": "ข้อมูลตลาด",
-    "addComparable": "เพิ่มข้อมูลเปรียบเทียบ",
+    "pageTitle": "ข้อมูลตลาดเปรียบเทียบ",
+    "addComparable": "เพิ่มข้อมูลตลาดเปรียบเทียบ",
     "noComparables": "ยังไม่มีข้อมูลตลาดเปรียบเทียบ",
     "noComparablesHint": "เพิ่มข้อมูลตลาดเปรียบเทียบเพื่อสนับสนุนการประเมิน",
     "columns": {
@@ -2651,7 +2748,7 @@
       "pending_one": "{{count}} รายการยังไม่ได้กรอกงวดนี้: {{names}} — ถ้าบันทึกเลยจะเป็น 0%",
       "pending_other": "{{count}} รายการยังไม่ได้กรอกงวดนี้: {{names}} — ถ้าบันทึกเลยจะเป็น 0%",
       "summaryPending": "ยังไม่ได้กรอกงวดนี้ — ถ้าบันทึกเลยจะเป็น 0%",
-      "overBlocksSave": "สัดส่วนรวม {{pct}}% — กดบันทึกไม่ได้จนกว่าจะไม่เกิน 100% (บันทึกร่างได้)",
+      "overBlocksSave": "สัดส่วนรวม {{pct}}% — กดบันทึกไม่ได้จนกว่าจะไม่เกิน 100% (บันทึกฉบับร่างได้)",
       "keys": "↑ ↓ / Enter เลื่อนแถว",
       "summaryRegressed": "ต่ำกว่างวดก่อน — ใส่เหตุผลในหมายเหตุ"
     },
@@ -2747,14 +2844,14 @@
       "areaDetailRow": "รายละเอียดพื้นที่ แถวที่ {{n}}",
       "areaRow": "พื้นที่ แถวที่ {{n}}",
       "areaTotal": "รวม",
-      "sectionTitle": "รายละเอียดคอนโด",
+      "sectionTitle": "รายละเอียดอาคารชุด",
       "areaDetail": "รายละเอียดพื้นที่",
       "pma": "ข้อมูล PMA",
       "buildingInsuranceSectionTitle": "ประกันภัยอาคาร",
       "fireInsuranceCode": "เงื่อนไขการประกันอัคคีภัย",
       "buildingInsurancePrice": "ค่าที่คำนวณ",
       "buildingInsurancePriceOverride": "ทุนประกันภัยห้องชุด (กรอกเอง)",
-      "buildingInsurance": "ทุนประกันภัยอาคาร",
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง",
       "buildingInsuranceEdited": "แก้ไขเอง · ค่าที่คำนวณ {{value}}",
       "buildingInsuranceFormula": "{{rate}} × {{area}} ตร.ม.",
       "useCalculatedValue": "ใช้ค่าที่คำนวณ"
@@ -2868,15 +2965,15 @@
     "provinceRequired": "กรุณาระบุจังหวัด",
     "builtOnTitleNumberRequired": "กรุณาระบุเลขที่โฉนดที่ดิน",
     "titleNumberRequired": "กรุณาระบุเลขที่โฉนดที่ดิน",
-    "condoRegistrationNumberRequired": "กรุณาระบุเลขทะเบียนคอนโด",
+    "condoRegistrationNumberRequired": "กรุณาระบุเลขทะเบียนอาคารชุด",
     "roomNumberRequired": "กรุณาระบุหมายเลขห้อง",
     "buildingNumberRequired": "กรุณาระบุหมายเลขตึก",
-    "condoNameRequired": "กรุณาระบุชื่อคอนโด",
+    "condoNameRequired": "กรุณาระบุชื่ออาคารชุด",
     "headerRequired": "กรุณาระบุหัวข้อ",
     "assignmentTypeRequired": "กรุณาเลือกประเภทการมอบหมาย",
     "assignmentMethodRequired": "กรุณาเลือกวิธีการมอบหมาย",
     "remarksMaxLength": "หมายเหตุต้องไม่เกิน {{max}} ตัวอักษร",
-    "selectAssignee": "กรุณาเลือกผู้รับมอบหมาย",
+    "selectAssignee": "กรุณาเลือกผู้รับผิดชอบ",
     "selectCompany": "กรุณาเลือกบริษัทภายนอก",
     "selectFollowupStaff": "กรุณาเลือกเจ้าหน้าที่ติดตามภายใน",
     "contactPersonRequired": "กรุณาระบุชื่อผู้ติดต่อ",
@@ -2966,8 +3063,8 @@
     "galleryPhotoDeletedCount": "ลบ {{count}} รูปภาพแล้ว",
     "galleryPhotoDeletedPartial": "ลบสำเร็จ {{deleted}}, ล้มเหลว {{failed}}",
     "galleryPhotoSelectFirst": "กรุณาเลือกรูปภาพอย่างน้อยหนึ่งรูป",
-    "comparableDeleted": "ลบข้อมูลเปรียบเทียบสำเร็จ",
-    "comparableDeleteFailed": "ลบข้อมูลเปรียบเทียบล้มเหลว",
+    "comparableDeleted": "ลบข้อมูลตลาดเปรียบเทียบสำเร็จ",
+    "comparableDeleteFailed": "ลบข้อมูลตลาดเปรียบเทียบล้มเหลว",
     "lawItemDeleted": "ลบรายการสำเร็จ",
     "lawItemDeleteFailed": "ลบรายการล้มเหลว",
     "lawImageUploaded": "อัปโหลด \"{{name}}\" สำเร็จ",
@@ -2980,12 +3077,12 @@
     "quotationStarted": "เริ่มต้นการประกวดราคาแล้ว — ได้รับเชิญบริษัทต่างๆ แล้ว",
     "quotationAddSelectDraft": "กรุณาเลือกใบเสนอราคาฉบับร่างที่ต้องการเพิ่ม",
     "quotationAddedToDraft": "เพิ่มงานประเมินใน {{quotationNumber}} แล้ว",
-    "propertyCondoUpdated": "อัปเดตทรัพย์สินคอนโดสำเร็จ",
-    "propertyCondoCreated": "สร้างทรัพย์สินคอนโดสำเร็จ",
+    "propertyCondoUpdated": "อัปเดตทรัพย์สินอาคารชุดสำเร็จ",
+    "propertyCondoCreated": "สร้างทรัพย์สินอาคารชุดสำเร็จ",
     "propertyLandUpdated": "อัปเดตทรัพย์สินที่ดินสำเร็จ",
     "propertyLandCreated": "สร้างทรัพย์สินที่ดินสำเร็จ",
-    "propertyLandBuildingUpdated": "อัปเดตทรัพย์สินที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "propertyLandBuildingCreated": "สร้างทรัพย์สินที่ดินและสิ่งปลูกสร้างสำเร็จ",
+    "propertyLandBuildingUpdated": "อัปเดตทรัพย์สินที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "propertyLandBuildingCreated": "สร้างทรัพย์สินที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
     "propertyBuildingUpdated": "อัปเดตทรัพย์สินสิ่งปลูกสร้างสำเร็จ",
     "propertyBuildingCreated": "สร้างทรัพย์สินสิ่งปลูกสร้างสำเร็จ",
     "propertyMachineryUpdated": "อัปเดตทรัพย์สินเครื่องจักรสำเร็จ",
@@ -2994,10 +3091,10 @@
     "leaseAgreementBuildingCreated": "สร้างสัญญาเช่าอาคารสำเร็จ",
     "leaseAgreementLandUpdated": "อัปเดตสัญญาเช่าที่ดินสำเร็จ",
     "leaseAgreementLandCreated": "สร้างสัญญาเช่าที่ดินสำเร็จ",
-    "leaseAgreementLandBuildingUpdated": "อัปเดตสัญญาเช่าที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "leaseAgreementLandBuildingCreated": "สร้างสัญญาเช่าที่ดินและสิ่งปลูกสร้างสำเร็จ",
-    "leaseAgreementCondoUpdated": "อัปเดตสัญญาเช่าคอนโดสำเร็จ",
-    "leaseAgreementCondoCreated": "สร้างสัญญาเช่าคอนโดสำเร็จ",
+    "leaseAgreementLandBuildingUpdated": "อัปเดตสัญญาเช่าที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "leaseAgreementLandBuildingCreated": "สร้างสัญญาเช่าที่ดินพร้อมสิ่งปลูกสร้างสำเร็จ",
+    "leaseAgreementCondoUpdated": "อัปเดตสัญญาเช่าอาคารชุดสำเร็จ",
+    "leaseAgreementCondoCreated": "สร้างสัญญาเช่าอาคารชุดสำเร็จ",
     "draftSaved": "บันทึกฉบับร่างสำเร็จ",
     "marketComparableUpdated": "อัปเดตข้อมูลตลาดเปรียบเทียบสำเร็จ",
     "marketComparableCreated": "สร้างข้อมูลตลาดเปรียบเทียบสำเร็จ",
@@ -3029,7 +3126,7 @@
     "status": "สถานะ"
   },
   "pageHeader": {
-    "appraisalNumber": "เลขประเมิน"
+    "appraisalNumber": "เลขที่ประเมิน"
   },
   "collateralSelectModal": {
     "title": "เลือกหลักประกัน",
@@ -3128,20 +3225,20 @@
     "landSection": "ข้อมูลที่ดิน",
     "leaseAgreementSection": "สัญญาเช่า",
     "rentalInfoSection": "ข้อมูลการเช่า",
-    "condoSection": "ข้อมูลคอนโด",
-    "buildingSection": "ข้อมูลอาคาร",
+    "condoSection": "ข้อมูลอาคารชุด",
+    "buildingSection": "ข้อมูลสิ่งปลูกสร้าง",
     "constructionSection": "รายละเอียดงานก่อสร้าง",
     "machinerySection": "ข้อมูลเครื่องจักร",
     "navPhotos": "รูปภาพ",
     "navLand": "ที่ดิน",
     "navLeaseAgreement": "สัญญาเช่า",
     "navRentalInfo": "ข้อมูลการเช่า",
-    "navCondo": "คอนโด",
-    "navBuilding": "อาคาร",
+    "navCondo": "อาคารชุด",
+    "navBuilding": "สิ่งปลูกสร้าง",
     "navConstructionInspection": "รายละเอียดงานก่อสร้าง",
     "navMachinery": "เครื่องจักร",
     "navPma": "ข้อมูล PMA",
-    "saveDraft": "บันทึกร่าง",
+    "saveDraft": "บันทึกฉบับร่าง",
     "save": "บันทึก"
   },
   "landCharacteristicsForm": {
@@ -3204,7 +3301,7 @@
       "roadFrontage": "หน้าที่ดินติดถนน",
       "numberOrSidesFacingRoad": "จำนวนด้านที่ติดถนน",
       "roadRunningInFrontOfLand": "ถนนหน้าที่ดิน",
-      "areaSqWa": "พื้นที่ (ตร.วา)",
+      "areaSqWa": "พื้นที่ (ตร.ว.)",
       "distance": "ระยะทาง",
       "remarkPlaceholder": "ใส่หมายเหตุ...",
       "isExpropriate": "อยู่ในแนวเวนคืน",
@@ -3289,9 +3386,9 @@
       "group": "กลุ่ม",
       "model": "รูปแบบ",
       "market": "วิธีเปรียบเทียบตลาด",
-      "cost": "วิธีต้นทุน",
-      "income": "วิธีรายได้",
-      "residual": "วิธีส่วนเหลือ",
+      "cost": "วิธีคิดจากต้นทุน",
+      "income": "วิธีพิจารณาจากรายได้",
+      "residual": "วิธีคำนวณมูลค่าคงเหลือสุทธิ",
       "summary": "สรุป"
     },
     "footer": {
@@ -3305,7 +3402,7 @@
       "unitCount": "จำนวนยูนิต",
       "totalAppraisalPrice": "ราคาประเมินรวม",
       "forceSellingPrice": "ราคาบังคับขาย",
-      "buildingInsurance": "ทุนประกันอาคาร"
+      "buildingInsurance": "ทุนประกันภัยสิ่งปลูกสร้าง"
     },
     "footer": {
       "project": "โครงการ"
@@ -3316,8 +3413,8 @@
     "condoSectionTitle": "ห้องชุด",
     "columns": {
       "titleDeedNo": "เลขที่โฉนด",
-      "sqWa": "ตร.วา",
-      "bahtPerSqWa": "บาท / ตร.วา",
+      "sqWa": "ตร.ว.",
+      "bahtPerSqWa": "บาท / ตร.ว.",
       "landPrice": "ราคาที่ดิน"
     },
     "condoColumns": {
@@ -3340,7 +3437,7 @@
     "villageLabel": "ชื่ออาคาร / โครงการ",
     "columns": {
       "milestone": "ช่วงการก่อสร้าง",
-      "totalAppraisalValue": "มูลค่าประเมินรวม",
+      "totalAppraisalValue": "ราคาประเมินรวม",
       "landValue": "มูลค่าที่ดิน",
       "constructionProgress": "ความคืบหน้าการก่อสร้าง (%)",
       "buildingValue": "มูลค่าอาคาร",
@@ -3376,7 +3473,7 @@
       "houseNumber": "บ้านเลขที่",
       "titleNumber": "เลขที่โฉนด",
       "modelName": "แบบบ้าน",
-      "appraisalValue": "มูลค่าประเมิน"
+      "appraisalValue": "ราคาประเมิน"
     },
     "totalRow": "รวม"
   },
@@ -3405,16 +3502,16 @@
       "votesReceived": "จำนวนโหวต",
       "approve": "เห็นด้วย",
       "reject": "ไม่เห็นด้วย",
-      "routeBack": "ส่งกลับ"
+      "routeBack": "ส่งกลับแก้ไข"
     },
     "voteLabels": {
       "approve": "เห็นด้วย",
       "reject": "ไม่เห็นด้วย",
-      "route_back": "ส่งกลับ"
+      "route_back": "ส่งกลับแก้ไข"
     }
   },
   "decisionSummaryPageExtra": {
-    "governmentAppraisalPrice": "ราคาประเมินของทางราชการ",
+    "governmentAppraisalPrice": "ราคาประเมินราชการ",
     "constructionSummaryTitle": "สรุปการก่อสร้าง",
     "constructionDocumentsTitle": "เอกสารประกอบ",
     "constructionDocumentsHint": "เอกสารประกอบที่แสดงในรายงานประเมิน กรุณาติ๊กด้วยตนเองเมื่อเล่มรายงานของบริษัทภายนอกรวมเอกสารเหล่านี้ไว้ในเอกสารเดียว",
@@ -3528,8 +3625,8 @@
   },
   "breadcrumb": {
     "tasks": "งาน",
-    "appraisalSearch": "ค้นหาใบประเมิน",
-    "appraisalList": "รายการใบประเมิน",
+    "appraisalSearch": "ค้นหางานประเมิน",
+    "appraisalList": "รายการงานประเมิน",
     "pricingAnalysis": "วิเคราะห์ราคา",
     "new": "เพิ่ม{{what}}",
     "pages": {
@@ -3550,17 +3647,17 @@
     },
     "types": {
       "land": "ที่ดิน",
-      "building": "อาคาร",
+      "building": "สิ่งปลูกสร้าง",
       "condo": "ห้องชุด",
-      "landBuilding": "ที่ดินและสิ่งปลูกสร้าง",
+      "landBuilding": "ที่ดินพร้อมสิ่งปลูกสร้าง",
       "machinery": "เครื่องจักร",
       "leaseLand": "สิทธิการเช่าที่ดิน",
-      "leaseBuilding": "สิทธิการเช่าอาคาร",
-      "leaseLandBuilding": "สิทธิการเช่าที่ดินและสิ่งปลูกสร้าง",
+      "leaseBuilding": "สิทธิการเช่าสิ่งปลูกสร้าง",
+      "leaseLandBuilding": "สิทธิการเช่าที่ดินพร้อมสิ่งปลูกสร้าง",
       "leaseCondo": "สิทธิการเช่าห้องชุด"
     },
     "things": {
-      "comparable": "ข้อมูลตลาด",
+      "comparable": "ข้อมูลตลาดเปรียบเทียบ",
       "law": "กฎหมายและข้อบังคับ",
       "tower": "อาคาร",
       "model": "แบบ"
@@ -3577,7 +3674,7 @@
     },
     "fields": {
       "template": "แบบสำรวจ",
-      "surveyName": "ชื่อข้อมูลเปรียบเทียบ",
+      "surveyName": "ชื่อข้อมูลตลาดเปรียบเทียบ",
       "infoDateTime": "วันที่ / เวลาที่ได้ข้อมูล",
       "sourceInfo": "แหล่งที่มา",
       "sourcePlaceholder": "เช่น ป้ายประกาศขาย, นายหน้า, เว็บไซต์",
@@ -3981,7 +4078,7 @@
       "floorNumber": "ชั้นที่",
       "modelName": "แบบห้องชุด",
       "buildingNumber": "อาคารเลขที่",
-      "condoRegistrationNumber": "ทะเบียนอาคารชุดเลขที่",
+      "condoRegistrationNumber": "เลขทะเบียนอาคารชุด",
       "titleNumber": "โฉนดที่ดินเลขที่",
       "isOwnerVerified": "ตรวจสอบกรรมสิทธิ์",
       "ownerName": "ผู้ถือกรรมสิทธิ์",
@@ -4114,8 +4211,8 @@
       "surveyNumber": "หน้าสำรวจ",
       "areaRai": "ไร่",
       "areaNgan": "งาน",
-      "areaSquareWa": "ตร.วา",
-      "totalSquareWa": "เนื้อที่รวม (ตร.วา)",
+      "areaSquareWa": "ตร.ว.",
+      "totalSquareWa": "เนื้อที่รวม (ตร.ว.)",
       "subDistrict": "ตำบล/แขวง",
       "districtName": "อำเภอ/เขต",
       "provinceName": "จังหวัด",
@@ -4128,7 +4225,7 @@
       "roomNumber": "ห้องชุดเลขที่",
       "floorNumber": "ชั้นที่",
       "buildingNumber": "อาคารเลขที่",
-      "condoRegistrationNumber": "ทะเบียนอาคารชุดเลขที่",
+      "condoRegistrationNumber": "เลขทะเบียนอาคารชุด",
       "titleNumber": "โฉนดที่ดินเลขที่",
       "subDistrict": "ตำบล/แขวง",
       "districtName": "อำเภอ/เขต",
@@ -4160,5 +4257,288 @@
     "condo": {
       "isRentedOutLocked": "เป็น \"มี\" เพราะเลือก \"ติดสัญญาเช่า\" · แท็บสัญญาเช่าและข้อมูลค่าเช่าเปิดแล้ว"
     }
+  },
+  "zoom": {
+    "label": "ซูม",
+    "in": "ซูมเข้า",
+    "out": "ซูมออก",
+    "fit": "พอดีความกว้าง"
+  },
+  "reportBook": {
+    "loading": "กำลังโหลด…",
+    "loadFailed": "โหลดข้อมูลเล่มรายงานไม่สำเร็จ",
+    "untitled": "(ยังไม่ตั้งชื่อหัวข้อ)",
+    "newSectionTitle": "หัวข้อใหม่",
+    "saved": "บันทึกหัวข้อแล้ว",
+    "saveFailed": "ทำรายการไม่สำเร็จ",
+    "save": "บันทึก",
+    "unsavedTag": "ยังไม่บันทึก",
+    "approvedLocked": "อนุมัติแล้ว · ล็อก",
+    "pagesInPreview": "หน้า {{pages}} ในตัวอย่าง",
+    "approvedBanner": {
+      "title": "อนุมัติแล้ว แก้ผ่าน Appraisal Correction",
+      "body": "เล่มนี้ล็อกแล้ว ดูได้อย่างเดียว ทั้งรูปแบบเล่ม หัวข้อที่จัดทำเอง และข้อความในเล่ม",
+      "link": "ไปที่ Appraisal Correction"
+    },
+    "header": {
+      "staleList": "เนื้อหาเปลี่ยนหลังสร้างตัวอย่าง: {{list}}",
+      "staleGeneric": "ส่วนของเล่มหรือรูปแบบเล่มเปลี่ยนหลังสร้างตัวอย่าง เลขหน้าอาจไม่ตรง",
+      "generating": "กำลังสร้างเล่ม…",
+      "sectionsCount_one": "{{count}} หัวข้อ",
+      "sectionsCount_other": "{{count}} หัวข้อ",
+      "customCount": "จัดทำเอง {{count}}",
+      "blanksCount": "ช่องที่ยังว่าง {{count}}",
+      "shortTitle": "ฉบับย่อ: ข้อ 2–4 แบบย่อ แสดงเฉพาะค่าที่เลือก",
+      "shortHint": "ส่วนอื่นเหมือนฉบับเต็ม ทรัพย์ที่ยังไม่มีแบบฉบับย่อ (โครงการ, งานก่อสร้าง) พิมพ์ฉบับเต็ม · หัวข้อที่จัดทำเอง พิมพ์เหมือนกันทั้งสองฉบับ",
+      "fullTitle": "ฉบับเต็ม: พิมพ์ครบทุกหัวข้อ",
+      "fullHint": "ข้อ 2–4 บรรยายเป็นข้อความ · หัวข้อที่จัดทำเอง พิมพ์เหมือนกันทั้งสองฉบับ",
+      "changeUntilApproved": "เปลี่ยนได้จนกว่าจะอนุมัติ",
+      "approvedNote": "อนุมัติแล้ว เปลี่ยนรูปแบบไม่ได้",
+      "lastPreview": "ตัวอย่างล่าสุด {{time}}",
+      "pages": "{{n}} หน้า",
+      "noPreview": "ยังไม่มีตัวอย่างเล่ม",
+      "openPdf": "เปิดเล่ม PDF",
+      "regenerate": "สร้างตัวอย่างเล่ม"
+    },
+    "appendix": {
+      "groupsCount_one": "{{count}} กลุ่ม",
+      "groupsCount_other": "{{count}} กลุ่ม",
+      "filesCount_one": "{{count}} ไฟล์",
+      "filesCount_other": "{{count}} ไฟล์",
+      "pdfFiles_one": "{{count}} ไฟล์ PDF",
+      "pdfFiles_other": "{{count}} ไฟล์ PDF",
+      "summaryNote": "เรียงตามที่พิมพ์ในเล่ม · ไฟล์ PDF พิมพ์เป็นหน้าแนบในกลุ่มของมัน",
+      "fromPhotosTab": "จากแท็บ Photos",
+      "photosCount_one": "{{count}} รูป",
+      "photosCount_other": "{{count}} รูป",
+      "printedFirst": "พิมพ์ก่อนกลุ่มอื่น",
+      "editInPhotos": "แก้ที่แท็บ Photos",
+      "pdfAfter": "หน้า PDF ต่อท้ายกลุ่มนี้ในกรอบ",
+      "noFiles": "ยังไม่มีไฟล์ในภาคผนวก",
+      "addFile": "+ ไฟล์",
+      "addTo": "เพิ่มไฟล์ให้ {{name}}",
+      "removeFile": "ลบ {{name}}",
+      "emptyTypes": "ประเภทที่ยังไม่มีไฟล์ ({{count}}): กดเพื่อเพิ่ม"
+    },
+    "hide": {
+      "title": "ซ่อนหัวข้อนี้?",
+      "message": "เล่มจะไม่พิมพ์ส่วนนี้ และเลขข้อถัดไปจะเลื่อนขึ้น",
+      "messageUnsaved": "เล่มจะไม่พิมพ์ส่วนนี้ และเลขข้อถัดไปจะเลื่อนขึ้น การแก้ไขที่ยังไม่ได้บันทึกของส่วนนี้จะหายไป",
+      "confirm": "ซ่อน",
+      "banner": "หัวข้อนี้ถูกซ่อน ไม่พิมพ์ในเล่ม",
+      "showSection": "แสดงหัวข้อนี้"
+    },
+    "errors": {
+      "partHasReplacement": "หัวข้อนี้มีฉบับที่จัดทำเอง: ลบก่อน แล้วจึงซ่อนหัวข้อ",
+      "partHidden": "หัวข้อนี้ถูกซ่อนอยู่ กรุณาแสดงก่อนจัดทำเอง",
+      "appraisalClosed": "งานประเมินปิดแล้ว แก้ไขเล่มไม่ได้",
+      "duplicateReplacement": "หัวข้อนี้มีหน้าที่จัดทำเองอยู่แล้ว",
+      "tooManySections": "เล่มหนึ่งมีหน้าที่จัดทำเองได้ไม่เกิน 50 หน้า กรุณาลบหน้าที่ไม่ใช้ก่อนเพิ่มใหม่",
+      "addedNotMoved": "เพิ่มหัวข้อแล้ว แต่ย้ายไปยังตำแหน่งที่เลือกไม่สำเร็จ กรุณาตรวจตำแหน่งในสารบัญ"
+    },
+    "pending": {
+      "adding": "กำลังเพิ่ม…",
+      "newPage": "หน้าใหม่…",
+      "loading": "กำลังโหลดหัวข้อ"
+    },
+    "pdf": {
+      "title": "เล่มรายงานการประเมิน (PDF)",
+      "close": "ปิด",
+      "openNewTab": "เปิดในแท็บใหม่"
+    },
+    "outline": {
+      "appendixEmpty": "ยังไม่มีรูป/เอกสาร",
+      "hide": "ซ่อน (ไม่พิมพ์ในเล่ม)",
+      "hiddenLabel": "ซ่อนอยู่ · ไม่พิมพ์",
+      "show": "แสดง",
+      "hiddenShort": "ซ่อนอยู่",
+      "deleteSection": "ลบหัวข้อนี้",
+      "untitledPage": "หน้าแทรก",
+      "collapse": "ย่อสารบัญเล่ม",
+      "expand": "ขยายสารบัญเล่ม",
+      "jump": "ไปที่หัวข้อ",
+      "title": "สารบัญเล่ม",
+      "orderNote": "เรียงตามที่พิมพ์",
+      "groupFront": "ส่วนหน้า",
+      "groupBody": "เนื้อหา",
+      "groupTail": "ท้ายเล่ม",
+      "pagePrefix": "น.",
+      "typedHere": "กรอกที่นี่",
+      "fromSystem": "จากระบบ",
+      "replacedBy": "ใช้ฉบับจัดทำเอง: {{title}}",
+      "tagCustom": "จัดทำเอง",
+      "replace": "จัดทำเอง",
+      "restore": "กลับไปใช้ข้อมูลจากระบบ",
+      "add": "+ แทรกหน้าใหม่",
+      "addAfter": "เพิ่มหัวข้อหลัง {{title}}",
+      "coverTitle": "ปกและหนังสือนำส่ง",
+      "coverSource": "จากระบบ",
+      "summaryTitle": "ใบสรุปผลการประเมิน",
+      "summarySource": "จากสรุปมูลค่า"
+    },
+    "system": {
+      "pageN": "หน้า {{n}}",
+      "blanksLine": "ช่องที่ยังว่าง {{count}} · ไฮไลต์สีเหลืองในตัวอย่าง",
+      "previewFailed": "โหลดตัวอย่างของหัวข้อนี้ไม่สำเร็จ",
+      "previewLoading": "กำลังโหลดตัวอย่าง",
+      "previewTitle": "หัวข้อนี้ตามที่พิมพ์ในเล่ม",
+      "goProperty": "ไปที่ข้อมูลทรัพย์สิน",
+      "goSummary": "ไปที่ Decision Summary",
+      "replacedBy": "หัวข้อนี้ใช้ฉบับที่จัดทำเอง (<b>{{title}}</b>) ในเล่มจึงไม่พิมพ์ข้อมูลจากระบบ",
+      "notPrintedReplaced": "ไม่พิมพ์ข้อมูลจากระบบ (ใช้ฉบับจัดทำเอง)"
+    },
+    "custom": {
+      "newPage": "ขึ้นหน้าใหม่",
+      "orientation": "แนวกระดาษ",
+      "portrait": "แนวตั้ง",
+      "landscape": "แนวนอน",
+      "delete": "ลบหัวข้อนี้",
+      "deleteRestore": "ลบ และกลับไปใช้ข้อมูลจากระบบ",
+      "deleteConfirm": "ลบหัวข้อนี้และเนื้อหาที่พิมพ์ไว้ใช่ไหม ทำย้อนกลับไม่ได้",
+      "deleteRestoreConfirm": "ลบหัวข้อที่จัดทำเอง แล้วกลับไปใช้ข้อมูลจากระบบใช่ไหม เนื้อหาที่พิมพ์ไว้จะหายและทำย้อนกลับไม่ได้",
+      "replaces": "จัดทำเองสำหรับหัวข้อ:",
+      "replacesNote": "ข้อมูลจากระบบไม่พิมพ์ในเล่ม เลขข้อเหมือนเดิม",
+      "content": "เนื้อหา",
+      "sameBothFormats": "พิมพ์เหมือนกันทั้งฉบับเต็มและฉบับย่อ",
+      "settings": "ตั้งค่า",
+      "settingsAria": "ตั้งค่าหัวข้อ",
+      "samePage": "ต่อหน้าเดิม",
+      "replacesNoteNoNumber": "ข้อมูลจากระบบไม่พิมพ์ในเล่ม",
+      "printTitle": "พิมพ์หัวข้อ",
+      "printTitleNumbered": "ปิดเพื่อไม่พิมพ์หัวข้อในเนื้อหา ส่วนนี้ยังคงเลขข้อเดิมและยังแสดงในสารบัญ",
+      "untitledPage": "หน้าแทรก (ไม่มีหัวข้อ)",
+      "draftHint": "ข้อความตั้งต้นจากระบบ · ยังไม่ได้บันทึกเป็นฉบับจัดทำเอง",
+      "systemMenu": "ข้อความระบบ",
+      "reloadSystem": "โหลดข้อความระบบใหม่",
+      "useSystem": "กลับไปใช้ข้อมูลจากระบบ",
+      "reloadConfirm": "ข้อความที่แก้ไขและยังไม่ได้บันทึกจะถูกแทนที่ด้วยข้อความจากระบบ (กดเลิกทำเพื่อเอากลับมาได้)",
+      "reloadAction": "แทนที่",
+      "reloadFailed": "โหลดข้อความระบบไม่สำเร็จ",
+      "cancelDraft": "ยกเลิก",
+      "discardTitle": "ทิ้งข้อความที่แก้ไข?",
+      "discardMessage": "ข้อความที่แก้ไขจะถูกทิ้ง และกลับไปแสดงหัวข้อจากระบบ",
+      "discardAction": "ทิ้ง",
+      "noHeading": "ไม่มีหัวข้อ"
+    },
+    "editor": {
+      "toolbar": "เครื่องมือแก้ไขเนื้อหา",
+      "undo": "เลิกทำ",
+      "redo": "ทำซ้ำ",
+      "style": "รูปแบบย่อหน้า",
+      "fontSize": "ขนาดตัวอักษร",
+      "textColor": "สีตัวอักษร",
+      "colors": {
+        "automatic": "อัตโนมัติ",
+        "themeTitle": "สีธีม",
+        "standardTitle": "สีมาตรฐาน",
+        "recentTitle": "สีที่ใช้ล่าสุด",
+        "more": "สีอื่น ๆ…",
+        "withShade": "{{name}}, {{shade}}",
+        "lighter": "สว่างขึ้น {{n}}%",
+        "darker": "เข้มขึ้น {{n}}%",
+        "theme": {
+          "white": "ขาว",
+          "black": "ดำ",
+          "lightGray": "เทาอ่อน",
+          "blueGray": "น้ำเงินเทา",
+          "blue": "ฟ้า",
+          "orange": "ส้ม",
+          "gray": "เทา",
+          "gold": "ทอง",
+          "deepBlue": "น้ำเงิน",
+          "green": "เขียว"
+        },
+        "standard": {
+          "darkRed": "แดงเข้ม",
+          "red": "แดง",
+          "orange": "ส้ม",
+          "yellow": "เหลือง",
+          "lightGreen": "เขียวอ่อน",
+          "green": "เขียว",
+          "lightBlue": "ฟ้าอ่อน",
+          "blue": "น้ำเงิน",
+          "darkBlue": "น้ำเงินเข้ม",
+          "purple": "ม่วง"
+        }
+      },
+      "align": {
+        "left": "ชิดซ้าย",
+        "center": "กึ่งกลาง",
+        "right": "ชิดขวา",
+        "justify": "กระจายแบบพอดีขอบ"
+      },
+      "tableTools": "เครื่องมือตาราง",
+      "tableRow": "แถว",
+      "tableColumn": "คอลัมน์",
+      "tableCell": "เซลล์",
+      "rowAbove": "แทรกแถวด้านบน",
+      "rowBelow": "แทรกแถวด้านล่าง",
+      "headerRow": "แถวหัวตาราง",
+      "deleteRow": "ลบแถว",
+      "columnLeft": "แทรกคอลัมน์ด้านซ้าย",
+      "columnRight": "แทรกคอลัมน์ด้านขวา",
+      "deleteColumn": "ลบคอลัมน์",
+      "mergeCells": "รวมเซลล์",
+      "splitCell": "แยกเซลล์",
+      "deleteTable": "ลบตาราง",
+      "tableBorders": "เส้นขอบตาราง",
+      "tableCompact": "ตารางแบบกระชับ",
+      "sheet": "มุมมองหน้ากระดาษ",
+      "notInCell": "ใช้ในตารางหรือรายการไม่ได้",
+      "titleHidden": "ไม่พิมพ์ในเนื้อหา · ยังแสดงในสารบัญ",
+      "noImageInList": "แทรกรูปในรายการไม่ได้",
+      "checkbox": "ช่องติ๊ก ☐",
+      "dotted": "ไข่ปลา",
+      "dottedLine": "เส้นไข่ปลาว่าง",
+      "bar": "หัวข้อแถบเทา",
+      "escHint": "กด Esc แล้ว Tab เพื่อออกจากช่อง",
+      "sizeDefault": "{{size}} (ปกติ)",
+      "titlePlaceholder": "ชื่อหัวข้อ",
+      "titleRequired": "ใส่ชื่อหัวข้อก่อนบันทึก",
+      "pageLabel": "หน้า {{n}}",
+      "image": {
+        "tools": "เครื่องมือรูป",
+        "size": "ขนาดรูป",
+        "sizeN": "กว้าง {{n}}%",
+        "caption": "คำบรรยายภาพ",
+        "editCaption": "แก้คำบรรยายภาพ",
+        "align": "การจัดตำแหน่งรูป",
+        "moveLeft": "เลื่อนซ้าย",
+        "moveRight": "เลื่อนขวา",
+        "delete": "ลบรูป"
+      },
+      "paragraph": "ย่อหน้า",
+      "heading1": "หัวข้อ 1",
+      "heading2": "หัวข้อ 2",
+      "bold": "ตัวหนา",
+      "italic": "ตัวเอียง",
+      "underline": "ขีดเส้นใต้",
+      "bulletList": "รายการแบบจุด",
+      "orderedList": "รายการแบบตัวเลข",
+      "insert": "แทรก",
+      "table": "ตาราง",
+      "gallery": "รูปจากแกลเลอรี",
+      "galleryPicked": "เลือกแล้ว {{n}} รูป",
+      "galleryEmpty": "งานนี้ยังไม่มีรูปในแกลเลอรี",
+      "perRow": "รูปต่อแถว",
+      "perRowN": "{{n}} รูปต่อแถว",
+      "cancel": "ยกเลิก",
+      "insertPhotos": "แทรก {{n}} รูป",
+      "pageBreak": "เส้นตัดหน้า",
+      "pageBreakLabel": "— ตัดหน้า —",
+      "pageBreakLabelLandscape": "— ขึ้นหน้าใหม่ (แนวนอน) —",
+      "pageBreakLabelPortrait": "— ขึ้นหน้าใหม่ (แนวตั้ง) —",
+      "pageBreakNew": "ขึ้นหน้าใหม่",
+      "pageBreakNewLandscape": "ขึ้นหน้าใหม่ · แนวนอน",
+      "pageBreakNewPortrait": "ขึ้นหน้าใหม่ · แนวตั้ง",
+      "values": "{ } ค่าจากระบบ",
+      "valuesTitle": "ค่าจากระบบ",
+      "valuesHint": "กดเพื่อแทรกตรงเคอร์เซอร์",
+      "valuesNote": "แทรกค่าปัจจุบันเป็นข้อความธรรมดาที่แก้ไขได้ ไม่ได้ผูกกับระบบ ถ้าข้อมูลต้นทางเปลี่ยนภายหลัง ต้องแก้ข้อความนี้เอง",
+      "valuesFailed": "โหลดค่าจากระบบไม่สำเร็จ",
+      "placeholder": "พิมพ์เนื้อหาที่นี่ หรือใช้แถบเครื่องมือด้านบนเพื่อแทรกตาราง รูป และค่าจากระบบ"
+    },
+    "unsavedPill": "มีการแก้ไขที่ยังไม่บันทึก",
+    "savedPill": "บันทึกแล้ว"
   }
 }

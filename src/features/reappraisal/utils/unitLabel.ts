@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 interface UnitParts {
   roomNumber?: string;
-  floor?: number;
+  floorNumber?: string | null;
   towerName?: string;
   houseNumber?: string;
   plotNumber?: string;
@@ -12,7 +12,7 @@ interface UnitParts {
 export function unitLabel(u: UnitParts, t: TFunction<'reappraisal'>): string {
   return [
     u.roomNumber && t('unit.room', { value: u.roomNumber }),
-    u.floor != null && t('unit.floor', { value: u.floor }),
+    u.floorNumber && t('unit.floor', { value: u.floorNumber }),
     u.towerName && t('unit.tower', { value: u.towerName }),
     u.houseNumber && t('unit.house', { value: u.houseNumber }),
     u.plotNumber && t('unit.plot', { value: u.plotNumber }),

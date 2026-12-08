@@ -12,6 +12,8 @@ interface SearchTipsProps {
    * where someone goes looking for it — the toolbar's "can't find it?" button.
    */
   showCoverage?: boolean;
+  /** Pinned fields always match anywhere, so the anywhere/`*` tips apply to All fields only. */
+  allFields?: boolean;
   className?: string;
 }
 
@@ -34,13 +36,23 @@ const COVERAGE = [
  * columns across five tables, and someone who does not know a title deed number is in there will
  * never think to type one. The groups mirror AppraisalSearchPredicate's arms — keep them in step.
  */
-function SearchTips({ minLength, showCoverage = false, className = '' }: SearchTipsProps) {
+function SearchTips({
+  minLength,
+  showCoverage = false,
+  allFields = true,
+  className = '',
+}: SearchTipsProps) {
   const { t } = useTranslation('appraisal');
 
   const tips = [
-    t('list.searchTips.prefix'),
-    t('list.searchTips.wildcard'),
-    t('list.searchTips.scoped'),
+    ...(allFields
+      ? [
+          t('list.searchTips.anywhere'),
+          t('list.searchTips.wildcard'),
+          t('list.searchTips.suffix'),
+          t('list.searchTips.scoped'),
+        ]
+      : []),
     t('list.searchTips.minLength', { count: minLength }),
   ];
 

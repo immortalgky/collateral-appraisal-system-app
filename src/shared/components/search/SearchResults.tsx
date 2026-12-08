@@ -23,6 +23,7 @@ interface Props {
   isError: boolean;
   isShowingResults: boolean;
   expandSubstring: boolean;
+  canSearchSubstring: boolean;
   highlightedIndex: number;
   seeAllIndex: number;
   totalMatched: number;
@@ -62,6 +63,7 @@ export default function SearchResults({
   isError,
   isShowingResults,
   expandSubstring,
+  canSearchSubstring,
   highlightedIndex,
   seeAllIndex,
   totalMatched,
@@ -163,7 +165,7 @@ export default function SearchResults({
           keystroke pay for a substring scan, offer it here — once, and only when the fast search
           has already come up empty.
         */}
-        {!expandSubstring && (
+        {canSearchSubstring && (
           <button
             type="button"
             onClick={onSearchSubstring}

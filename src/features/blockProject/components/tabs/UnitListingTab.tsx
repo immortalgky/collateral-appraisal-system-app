@@ -377,10 +377,25 @@ export default function UnitListingTab({ projectType }: UnitListingTabProps) {
         new Set(unitsInTower.map(u => u.modelType).filter((v): v is string => Boolean(v))),
       ).sort()
     : (unitsData?.models ?? []);
+  // Distinct floor names in storey order (11, 12, 12A, 14), not string order: the smallest level
+  // seen for a name sorts it, the name breaks ties. Case is folded ("12a" is "12A", as in the
+  // backend matcher): the folded key is the option value, the first spelling seen its label.
   const floorOptions = condo
     ? Array.from(
-        new Set(unitsInTower.map(u => u.floor).filter((v): v is number => v != null)),
-      ).sort((a, b) => a - b)
+        unitsInTower
+          .reduce((m, u) => {
+            if (!u.floorNumber) return m;
+            const key = u.floorNumber.toLowerCase();
+            const seen = m.get(key);
+            const level = u.floorLevel ?? Infinity;
+            if (!seen) m.set(key, { name: u.floorNumber, level });
+            else seen.level = Math.min(seen.level, level);
+            return m;
+          }, new Map<string, { name: string; level: number }>())
+          .values(),
+      )
+        .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'th', { numeric: true }))
+        .map(f => ({ value: f.name.toLowerCase(), label: f.name }))
     : [];
 
   // Trimmed before the emptiness test: a query of only spaces used to survive it, and matching on
@@ -391,10 +406,10 @@ export default function UnitListingTab({ projectType }: UnitListingTabProps) {
   // Land and Building counts its model chips within everything but the model, so `skipModel`.
   const inScope = (u: ProjectUnit, skipModel = false) => {
     if (!skipModel && modelFilter && u.modelType !== modelFilter) return false;
-    if (floorFilter && String(u.floor) !== floorFilter) return false;
+    if (floorFilter && u.floorNumber?.toLowerCase() !== floorFilter) return false;
     if (!trimmedQuery) return true;
     const fields = condo
-      ? [u.roomNumber, u.towerName, u.condoRegistrationNumber, u.modelType, u.floor?.toString()]
+      ? [u.roomNumber, u.towerName, u.condoRegistrationNumber, u.modelType, u.floorNumber]
       : [u.plotNumber, u.houseNumber];
     return fields.some(v => v?.toLowerCase().includes(trimmedQuery));
   };
