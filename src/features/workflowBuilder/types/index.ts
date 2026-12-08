@@ -15,9 +15,7 @@ export const ActivityType = {
   MEETING: 'MeetingActivity',
   AWAIT_SIGNAL: 'AwaitSignalActivity',
   INTERNAL_FOLLOWUP_SELECTION: 'InternalFollowupSelectionActivity',
-  REQUEST_SUBMISSION_ACTIVITY: 'RequestSubmissionActivity',
-  ADMIN_REVIEW_ACTIVITY: 'AdminReviewActivity',
-  TIMER: 'TimerActivity',
+  FAN_OUT_TASK: 'FanOutTaskActivity',
 } as const;
 
 export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType];
@@ -25,6 +23,8 @@ export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType];
 export const TransitionType = {
   NORMAL: 'Normal',
   CONDITIONAL: 'Conditional',
+  EXCEPTION: 'Exception',
+  TIMEOUT: 'Timeout',
 } as const;
 
 export type TransitionType = (typeof TransitionType)[keyof typeof TransitionType];
@@ -38,9 +38,15 @@ export const AssignmentStrategy = {
   SUPERVISOR: 'supervisor',
   MANUAL: 'manual',
   TEAM_CONSTRAINED: 'team_constrained',
+  POOL: 'pool',
+  VARIABLE_ASSIGNEE: 'variable_assignee',
+  SAME_ASSIGNEE_AS_ACTIVITY: 'same_assignee_as_activity',
 } as const;
 
 export type AssignmentStrategy = (typeof AssignmentStrategy)[keyof typeof AssignmentStrategy];
+
+/** Every name `AssigneeSelectionStrategy.FromString` accepts (snake_case only). */
+export const ASSIGNMENT_STRATEGIES: AssignmentStrategy[] = Object.values(AssignmentStrategy);
 
 export const VersionStatus = {
   DRAFT: 'Draft',
@@ -71,10 +77,14 @@ export interface TaskAction {
 }
 
 export interface TaskProperties {
-  activityName: string;
+  /** `system` skips the assignment pipeline (no group needed); absent = `human`. */
+  taskType?: 'human' | 'system';
+  /** Absent = the engine uses the activity id; when present it must be non-empty text. */
+  activityName?: string;
   assigneeRole?: string;
   assigneeGroup: string;
-  assignmentStrategies: string;
+  /** Legacy single value (`initial[0]`); written only when the definition already carries it. */
+  assignmentStrategies?: string;
   initialAssignmentStrategies: string[];
   revisitAssignmentStrategies: string[];
   timeoutDuration: string;
@@ -83,9 +93,21 @@ export interface TaskProperties {
   canRaiseFollowup?: boolean;
   canRaiseQuotation?: boolean;
   teamIdVariable?: string;
-  assignmentRules?: { teamConstrained: boolean };
+  assignmentRules?: {
+    teamConstrained?: boolean;
+    /** Activity ids, or `activityId:stage` for fan-out stages. */
+    excludeAssigneesFrom?: string[];
+    [key: string]: unknown;
+  };
+  /** `manual`: a fixed user code. */
+  assignee?: string;
+  /** `variable_assignee`: workflow variable that holds the user (or group) code. */
   assigneeVariable?: string;
+  assignedTypeVariable?: string;
+  /** `same_assignee_as_activity`: id of the earlier activity whose assignee is reused. */
+  sameAssigneeAsActivity?: string;
   inputMappings?: Record<string, string>;
+  outputMappings?: Record<string, string>;
 }
 
 export interface RoutingProperties {
@@ -107,18 +129,68 @@ export interface SwitchProperties {
   cases: string[];
 }
 
-export interface ForkProperties {
-  branches: string[];
-  forkType: 'parallel' | 'inclusive';
-  maxConcurrency: number;
+/** One Fork branch. `id` is the source handle id AND the `branchId` on its outgoing transition. */
+export interface ForkBranch {
+  id: string;
+  name: string;
+  condition?: string;
+  priority?: number;
 }
 
+export const FORK_TYPES = ['all', 'any', 'conditional'] as const;
+export type ForkType = (typeof FORK_TYPES)[number];
+
+export interface ForkProperties {
+  branches: ForkBranch[];
+  forkType: ForkType;
+  /** Omitted = unlimited; the engine rejects values <= 0. */
+  maxConcurrency?: number;
+}
+
+export const JOIN_TYPES = ['all', 'any', 'first', 'majority'] as const;
+export const MERGE_STRATEGIES = ['combine', 'override', 'first', 'last'] as const;
+export const JOIN_TIMEOUT_ACTIONS = ['fail', 'proceed'] as const;
+
 export interface JoinProperties {
+  /** Id of the Fork activity this Join waits for (the engine uses the Fork's activity id). */
   forkId: string;
-  joinType: 'all' | 'any' | 'n_of_m';
-  timeoutMinutes: number;
-  mergeStrategy: 'first' | 'last' | 'merge';
-  timeoutAction: 'continue' | 'cancel' | 'error';
+  joinType: (typeof JOIN_TYPES)[number];
+  /** 0 = no timeout. */
+  timeoutMinutes?: number;
+  mergeStrategy: (typeof MERGE_STRATEGIES)[number];
+  timeoutAction: (typeof JOIN_TIMEOUT_ACTIONS)[number];
+}
+
+export interface FanOutStageAction {
+  value: string;
+  label?: string;
+  /** Move the company's task to this stage. */
+  to?: string;
+  /** Finish the company's task with this result. */
+  complete?: string;
+}
+
+export interface FanOutStage {
+  name: string;
+  assigneeGroup: string;
+  initialAssignmentStrategies?: string[];
+  revisitAssignmentStrategies?: string[];
+  assignmentRules?: { teamConstrained?: boolean; excludeAssigneesFrom?: string[] };
+  actions?: FanOutStageAction[];
+}
+
+export interface FanOutTaskProperties {
+  /** Workflow variable holding the company ids (Guid[]) to fan out to. */
+  fanOutVariable: string;
+  activityName?: string;
+  /** Workflow variable holding the due date. */
+  dueAtVariable?: string;
+  /** Must be one of `stages[].name`. */
+  initialStage?: string;
+  /** Legacy single-group path (used only when there are no stages). */
+  assigneeGroup?: string;
+  onTimeout?: { complete?: string };
+  stages?: FanOutStage[];
 }
 
 export interface EndProperties {
@@ -131,16 +203,28 @@ export interface GenericProperties {
 
 // Phase 2 — new activity property interfaces
 
+export const MEMBER_SOURCE_TYPES = ['inline', 'committee', 'threshold'] as const;
+/** `QuorumRule` / `MajorityType` names; the engine rejects anything else. */
+export const QUORUM_TYPES = ['Fixed', 'Percentage'] as const;
+export const MAJORITY_TYPES = ['Simple', 'TwoThirds', 'Unanimous', 'FixedCount'] as const;
+
 export interface ApprovalProperties {
   activityName?: string;
   memberSource: {
     type: string;
+    /** inline: usernames. */
+    members?: string[];
+    /** committee: code (or `committeeId` for a Guid). */
+    committeeCode?: string;
+    committeeId?: string;
+    /** threshold */
     valueExpression?: string;
     thresholds?: Array<{ maxValue: number | null; committeeCode: string }>;
     parameters?: Record<string, unknown>;
   };
-  quorum?: { type: 'count' | 'percent'; value: number };
-  majority?: { type: 'count' | 'percent'; value: number };
+  /** inline only; a committee brings its own. */
+  quorum?: { type: string; value: number };
+  majority?: { type: string; value?: number; targetVote?: string };
   voteOptions: string[];
   voteMovements?: Record<string, string>;
   decisionConditions: Record<string, string>;
@@ -162,26 +246,6 @@ export interface InternalFollowupSelectionProperties {
   [key: string]: unknown;
 }
 
-export interface RequestSubmissionActivityProperties {
-  propertyType: string;
-  propertyAddress: string;
-  estimatedValue: number;
-  purpose: string;
-  requestorId: string;
-}
-
-export interface AdminReviewActivityProperties {
-  reviewDeadline: string;
-  autoApprovalThreshold: number;
-}
-
-export interface TimerProperties {
-  duration: string;
-  scheduledTime: string;
-  timerName: string;
-  allowEarlyCancellation: boolean;
-}
-
 export type ActivityProperties =
   | StartProperties
   | TaskProperties
@@ -196,9 +260,7 @@ export type ActivityProperties =
   | MeetingProperties
   | AwaitSignalProperties
   | InternalFollowupSelectionProperties
-  | RequestSubmissionActivityProperties
-  | AdminReviewActivityProperties
-  | TimerProperties
+  | FanOutTaskProperties
   | GenericProperties;
 
 export interface Activity {
@@ -237,11 +299,36 @@ export interface WorkflowSchema {
   category: string;
   activities: Activity[];
   transitions: Transition[];
-  variables: Record<string, string>;
+  /** Seed values of the workflow variables; the engine accepts any JSON value. */
+  variables: Record<string, unknown>;
   metadata: WorkflowMetadata;
 }
 
 // Backend API response types
+
+/** One graph problem — same shape the backend returns in `validationErrors`. */
+export interface ValidationIssue {
+  code: string;
+  /** English text; the backend sends only this. Client lint also sets `i18n`: see `formatIssue`. */
+  message: string;
+  /** Client-lint issues: key under `problems.issue.*` plus its interpolation params. */
+  i18n?: { key: string; params?: Record<string, string | number> };
+  activityId?: string;
+  transitionId?: string;
+}
+
+export interface SaveDraftSchemaResponse {
+  isSuccess: boolean;
+  errorMessage: string | null;
+  validationErrors?: ValidationIssue[];
+  /** New concurrency token after a successful save; echo it back as `expectedUpdatedOn`. */
+  updatedOn?: string | null;
+}
+
+export interface ValidateWorkflowResponse {
+  isValid: boolean;
+  errors: ValidationIssue[];
+}
 
 export interface WorkflowDefinitionSummary {
   id: string;
@@ -266,7 +353,15 @@ export interface WorkflowDefinitionVersion {
   publishedBy: string | null;
   createdAt: string | null;
   createdBy: string;
+  /** Concurrency token for draft saves (falls back to createdAt on the backend). */
+  updatedOn?: string | null;
+  updatedBy?: string | null;
   jsonSchema?: string;
+  /**
+   * `activityId -> activityName` of every activity in a non-draft version. Those names key running
+   * configuration (pipeline configs, round-robin, task lookup), so they cannot change.
+   */
+  lockedActivityNames?: Record<string, string>;
 }
 
 export interface ActivityTypeDefinition {
@@ -274,7 +369,8 @@ export interface ActivityTypeDefinition {
   name: string;
   description: string;
   category: string;
-  properties: ActivityPropertyDefinition[];
+  /** The list endpoint does not send these; never read `.length` without a guard. */
+  properties?: ActivityPropertyDefinition[];
   icon: string;
   color: string;
 }
@@ -287,15 +383,6 @@ export interface ActivityPropertyDefinition {
   defaultValue: string | null;
   description: string | null;
   options: string[] | null;
-}
-
-// Legacy type kept for backward compatibility
-export interface WorkflowDefinition {
-  name: string;
-  description: string;
-  category: string;
-  createdBy: string;
-  workflowSchema: WorkflowSchema;
 }
 
 // === Versioning & Migration types ===
@@ -327,6 +414,8 @@ export interface PublishImpactReport {
   safeCount: number;
   unsafeCount: number;
   sample: InstanceClassification[];
+  /** Version that was Published before this publish (now Deprecated); null on a first publish. */
+  previousPublishedVersionId?: string | null;
 }
 
 export interface PublishVersionResponse {
@@ -335,6 +424,7 @@ export interface PublishVersionResponse {
   versionId: string;
   errorMessage: string | null;
   impactReport: PublishImpactReport;
+  previousPublishedVersionId?: string | null;
 }
 
 export interface RunningInstanceSummary {
@@ -344,39 +434,70 @@ export interface RunningInstanceSummary {
   startedOn: string;
   workflowDefinitionVersionId: string;
   status: string;
+  /** Present only when the list was requested with `targetVersionId`; null otherwise. */
+  impact?: InstanceImpact | null;
+}
+
+/** `GET …/instances?versionId=&take=` — a page of in-flight instances plus the exact count. */
+export interface RunningInstancesPage {
+  items: RunningInstanceSummary[];
+  totalCount: number;
+  take: number;
 }
 
 export interface MigrateInstancesRequest {
   targetVersionId: string;
   safeInstanceIds: string[];
-  manualRemaps: Record<string, string>; // instanceId → new currentActivityId
-  migratedBy: string;
+  /** Cross-id remap is gone (activity ids never change); always sent empty. */
+  manualRemaps: Record<string, string>;
+}
+
+export interface MigrateInstanceResult {
+  instanceId: string;
+  success: boolean;
+  error: string | null;
+  newCurrentActivityId: string | null;
+  /** Already on the target version: counted in skippedCount, not failedCount. */
+  skipped: boolean;
 }
 
 export interface MigrateInstancesResult {
   migratedCount: number;
   failedCount: number;
   skippedCount: number;
-  errors: Array<{ instanceId: string; message: string }>;
+  results: MigrateInstanceResult[];
+  migratedBy?: string | null;
 }
 
-export type MigrationAction =
-  | { kind: 'skip' }
-  | { kind: 'bump' }
-  | { kind: 'remap'; newActivityId: string };
+export type MigrationAction = { kind: 'skip' } | { kind: 'bump' };
 
 // === Default properties factories ===
 
-export function createDefaultTaskProperties(): TaskProperties {
+/** `task-1` -> `Task1`: a readable, non-empty `activityName` (an empty one blocks the engine's fallback to the id). */
+export function activityNameFromId(id: string): string {
+  return id
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+    .join('');
+}
+
+/**
+ * A fresh Task already has one action and one outcome port. The decision variable is
+ * `<id with '-' as '_'>_decisionTaken` (the engine's `NormalizeActivityId`), compared with
+ * single quotes so the task UI can map the button to the port.
+ */
+export function createDefaultTaskProperties(id = 'task'): TaskProperties {
   return {
-    activityName: '',
-    assigneeRole: '',
+    activityName: activityNameFromId(id) || 'Task',
     assigneeGroup: '',
-    assignmentStrategies: 'round_robin',
     initialAssignmentStrategies: ['round_robin'],
     revisitAssignmentStrategies: ['previous_owner'],
     timeoutDuration: 'PT72H',
-    decisionConditions: {},
+    decisionConditions: {
+      proceed: `${id.replace(/-/g, '_')}_decisionTaken == 'P'`,
+    },
+    actions: [{ value: 'P', label: 'Proceed', assignmentMode: 'system', movement: 'F' }],
   };
 }
 
@@ -409,9 +530,11 @@ export function createDefaultSwitchProperties(): SwitchProperties {
 
 export function createDefaultForkProperties(): ForkProperties {
   return {
-    branches: [],
-    forkType: 'parallel',
-    maxConcurrency: 0,
+    branches: [
+      { id: 'branch-1', name: 'Branch 1' },
+      { id: 'branch-2', name: 'Branch 2' },
+    ],
+    forkType: 'all',
   };
 }
 
@@ -420,9 +543,13 @@ export function createDefaultJoinProperties(): JoinProperties {
     forkId: '',
     joinType: 'all',
     timeoutMinutes: 0,
-    mergeStrategy: 'merge',
-    timeoutAction: 'continue',
+    mergeStrategy: 'combine',
+    timeoutAction: 'fail',
   };
+}
+
+export function createDefaultFanOutTaskProperties(): FanOutTaskProperties {
+  return { fanOutVariable: '' };
 }
 
 export function createDefaultEndProperties(): EndProperties {
@@ -433,9 +560,9 @@ export function createDefaultEndProperties(): EndProperties {
 
 export function createDefaultApprovalProperties(): ApprovalProperties {
   return {
-    memberSource: { type: 'inline', parameters: {} },
-    quorum: { type: 'count', value: 1 },
-    majority: { type: 'count', value: 1 },
+    memberSource: { type: 'inline', members: [] },
+    quorum: { type: 'Fixed', value: 1 },
+    majority: { type: 'Simple' },
     voteOptions: ['approve', 'reject', 'route_back'],
     voteMovements: {},
     decisionConditions: {},
@@ -458,38 +585,15 @@ export function createDefaultAwaitSignalProperties(): AwaitSignalProperties {
   };
 }
 
-export function createDefaultRequestSubmissionActivityProperties(): RequestSubmissionActivityProperties {
-  return {
-    propertyType: '',
-    propertyAddress: '',
-    estimatedValue: 0,
-    purpose: '',
-    requestorId: '',
-  };
-}
-
-export function createDefaultAdminReviewActivityProperties(): AdminReviewActivityProperties {
-  return {
-    reviewDeadline: '',
-    autoApprovalThreshold: 0,
-  };
-}
-
-export function createDefaultTimerProperties(): TimerProperties {
-  return {
-    duration: 'PT24H',
-    scheduledTime: '',
-    timerName: '',
-    allowEarlyCancellation: false,
-  };
-}
-
-export function createDefaultPropertiesForType(type: ActivityType | string): ActivityProperties {
+export function createDefaultPropertiesForType(
+  type: ActivityType | string,
+  id?: string,
+): ActivityProperties {
   switch (type) {
     case ActivityType.START:
       return {};
     case ActivityType.TASK:
-      return createDefaultTaskProperties();
+      return createDefaultTaskProperties(id);
     case ActivityType.ROUTING:
       return createDefaultRoutingProperties();
     case ActivityType.COMPANY_SELECTION:
@@ -512,12 +616,8 @@ export function createDefaultPropertiesForType(type: ActivityType | string): Act
       return createDefaultAwaitSignalProperties();
     case ActivityType.INTERNAL_FOLLOWUP_SELECTION:
       return {};
-    case ActivityType.REQUEST_SUBMISSION_ACTIVITY:
-      return createDefaultRequestSubmissionActivityProperties();
-    case ActivityType.ADMIN_REVIEW_ACTIVITY:
-      return createDefaultAdminReviewActivityProperties();
-    case ActivityType.TIMER:
-      return createDefaultTimerProperties();
+    case ActivityType.FAN_OUT_TASK:
+      return createDefaultFanOutTaskProperties();
     default:
       return {};
   }

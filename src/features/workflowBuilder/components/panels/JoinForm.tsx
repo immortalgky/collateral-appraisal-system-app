@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { ValidationText } from '@/shared/components/form/ValidationText';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
+import { Field } from './Field';
 import { joinFormSchema, type JoinFormValues } from '../../schemas';
+import { joinToForm, formToJoin } from '../../mappers/join';
 import type { ActivityNodeData } from '../../adapters/toReactFlow';
 import type { JoinProperties } from '../../types';
+import { JOIN_TIMEOUT_ACTIONS, MERGE_STRATEGIES } from '../../types';
 
 interface Props {
   nodeId: string;
@@ -21,145 +23,125 @@ export function JoinForm({ nodeId }: Props) {
   const data = node?.data as ActivityNodeData | undefined;
   const props = data?.properties as JoinProperties | undefined;
 
-  // Get available fork nodes to populate forkId dropdown
+  // The Join waits for one Fork; the engine keys it by that Fork's activity id.
   const forkNodes = nodes.filter(n => (n.data as ActivityNodeData).type === 'ForkActivity');
 
   const {
     register,
-    handleSubmit,
+    getValues,
     reset,
+    trigger,
+    control,
     formState: { errors },
   } = useForm<JoinFormValues>({
     resolver: zodResolver(joinFormSchema),
-    defaultValues: {
-      name: data?.name ?? '',
-      description: data?.description ?? '',
-      forkId: props?.forkId ?? '',
-      joinType: props?.joinType ?? 'all',
-      timeoutMinutes: props?.timeoutMinutes ?? 0,
-      mergeStrategy: props?.mergeStrategy ?? 'merge',
-      timeoutAction: props?.timeoutAction ?? 'continue',
-    },
+    mode: 'onChange',
+    defaultValues: joinToForm(data, props),
   });
 
-  useEffect(() => {
-    if (data) {
-      reset({
-        name: data.name,
-        description: data.description,
-        forkId: props?.forkId ?? '',
-        joinType: props?.joinType ?? 'all',
-        timeoutMinutes: props?.timeoutMinutes ?? 0,
-        mergeStrategy: props?.mergeStrategy ?? 'merge',
-        timeoutAction: props?.timeoutAction ?? 'continue',
-      });
-    }
-  }, [nodeId, data, reset]);
+  // Only 'all' is supported: every branch opens its human task at once, so a Join that continues
+  // after fewer branches would leave the others' tasks orphaned. A stored any/first/majority is
+  // still shown (and lints as an error) so it is not silently rewritten.
+  const joinType = useWatch({ control, name: 'joinType' });
+  const joinTypeOptions: JoinFormValues['joinType'][] =
+    joinType === 'all' ? ['all'] : ['all', joinType];
 
-  const onSubmit = (values: JoinFormValues) => {
-    updateActivityData(nodeId, {
-      name: values.name,
-      description: values.description,
-      properties: {
-        ...props,
-        forkId: values.forkId,
-        joinType: values.joinType,
-        timeoutMinutes: values.timeoutMinutes,
-        mergeStrategy: values.mergeStrategy,
-        timeoutAction: values.timeoutAction,
-      },
-    });
-  };
+  // `revision` = the document changed outside this form (undo/redo/reconnect/load)
+  const revision = useWorkflowStore(s => s.revision);
+  useEffect(() => {
+    if (data) reset(joinToForm(data, props));
+    // Surface required-field errors immediately for the freshly selected node.
+    // trigger() only validates — no commit, so the document is not marked dirty.
+    void trigger();
+  }, [nodeId, revision]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Commit every change regardless of validity; required-ness is enforced by the
+  // graph lint at publish, not by blocking typing.
+  const commit = () => updateActivityData(nodeId, formToJoin(getValues(), props));
 
   if (!data) return null;
 
+  const currentForkId = props?.forkId ?? '';
+  const forkMissing = currentForkId !== '' && !forkNodes.some(n => n.id === currentForkId);
+
   return (
-    <form onChange={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form onChange={commit} className="flex flex-col gap-4">
       <div className="badge badge-success gap-1 text-xs">{t('forms.badges.join')}</div>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.name')}</span>
-        </label>
+      <Field label={t('forms.fields.name')} error={errors.name?.message}>
         <input {...register('name')} className="input input-bordered input-sm w-full" />
-        {errors.name && (
-          <div className="label">
-            <span className="label-text-alt text-error">
-              <ValidationText message={errors.name.message} />
-            </span>
-          </div>
-        )}
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.description')}</span>
-        </label>
+      <Field label={t('forms.fields.description')}>
         <textarea
           {...register('description')}
           className="textarea textarea-bordered textarea-sm w-full"
           rows={2}
         />
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.forkNode')}</span>
-        </label>
+      <Field
+        label={t('forms.fields.forkNode')}
+        hint={t('forms.hints.joinFork')}
+        error={errors.forkId?.message}
+      >
         <select {...register('forkId')} className="select select-bordered select-sm w-full">
           <option value="">{t('forms.placeholders.selectForkNode')}</option>
+          {forkMissing && (
+            <option value={currentForkId}>
+              {t('forms.placeholders.missingFork', { id: currentForkId })}
+            </option>
+          )}
           {forkNodes.map(fn => (
             <option key={fn.id} value={fn.id}>
-              {(fn.data as ActivityNodeData).name || fn.id}
+              {(fn.data as ActivityNodeData).name || fn.id} ({fn.id})
             </option>
           ))}
         </select>
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.joinType')}</span>
-        </label>
+      <Field label={t('forms.fields.joinType')} hint={t('forms.hints.joinType')}>
         <select {...register('joinType')} className="select select-bordered select-sm w-full">
-          <option value="all">{t('forms.joinTypes.all')}</option>
-          <option value="any">{t('forms.joinTypes.any')}</option>
-          <option value="n_of_m">{t('forms.joinTypes.nOfM')}</option>
+          {joinTypeOptions.map(type => (
+            <option key={type} value={type}>
+              {t(`forms.joinTypes.${type}`)}
+            </option>
+          ))}
         </select>
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.timeoutMinutes')}</span>
-        </label>
+      <Field
+        label={t('forms.fields.timeoutMinutes')}
+        hint={t('forms.hints.timeoutMinutes')}
+        error={errors.timeoutMinutes?.message}
+      >
         <input
           {...register('timeoutMinutes')}
           type="number"
           min={0}
           className="input input-bordered input-sm w-full"
         />
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.mergeStrategy')}</span>
-        </label>
+      <Field label={t('forms.fields.mergeStrategy')}>
         <select {...register('mergeStrategy')} className="select select-bordered select-sm w-full">
-          <option value="merge">{t('forms.mergeStrategies.merge')}</option>
-          <option value="first">{t('forms.mergeStrategies.first')}</option>
-          <option value="last">{t('forms.mergeStrategies.last')}</option>
+          {MERGE_STRATEGIES.map(type => (
+            <option key={type} value={type}>
+              {t(`forms.mergeStrategies.${type}`)}
+            </option>
+          ))}
         </select>
-      </div>
+      </Field>
 
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text text-xs font-medium">{t('forms.fields.timeoutAction')}</span>
-        </label>
+      <Field label={t('forms.fields.timeoutAction')}>
         <select {...register('timeoutAction')} className="select select-bordered select-sm w-full">
-          <option value="continue">{t('forms.timeoutActions.continue')}</option>
-          <option value="cancel">{t('forms.timeoutActions.cancel')}</option>
-          <option value="error">{t('forms.timeoutActions.error')}</option>
+          {JOIN_TIMEOUT_ACTIONS.map(type => (
+            <option key={type} value={type}>
+              {t(`forms.timeoutActions.${type}`)}
+            </option>
+          ))}
         </select>
-      </div>
+      </Field>
     </form>
   );
 }

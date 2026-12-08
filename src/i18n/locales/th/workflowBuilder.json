@@ -2,7 +2,8 @@
   "page": {
     "listTitle": "คำนิยามเวิร์กโฟลว์",
     "createNew": "สร้างเวิร์กโฟลว์ใหม่",
-    "empty": "ยังไม่มีคำนิยามเวิร์กโฟลว์ สร้างอันแรกของคุณเลย!"
+    "empty": "ยังไม่มีคำนิยามเวิร์กโฟลว์ สร้างอันแรกของคุณเลย!",
+    "untitled": "เวิร์กโฟลว์ไม่มีชื่อ"
   },
   "list": {
     "columns": {
@@ -36,14 +37,20 @@
     "migrationFailed": "การโยกย้ายล้มเหลว",
     "failedToLoadPreview": "โหลดตัวอย่างไม่สำเร็จ คุณยังสามารถเผยแพร่ได้โดยไม่มีการวิเคราะห์ผลกระทบ",
     "publishFailed": "การเผยแพร่ล้มเหลว",
-    "failedToCreateDraft": "สร้างเวอร์ชันฉบับร่างใหม่ไม่สำเร็จ"
+    "failedToCreateDraft": "สร้างเวอร์ชันฉบับร่างใหม่ไม่สำเร็จ",
+    "validationIssues": "พบปัญหาการตรวจสอบ {{count}} รายการ"
   },
   "toasts": {
     "workflowCreated": "สร้างเวิร์กโฟลว์แล้ว",
     "draftSaved": "บันทึกฉบับร่างแล้ว",
     "workflowPublished": "เผยแพร่เวิร์กโฟลว์แล้ว (v{{version}})",
     "noInstancesSelected": "ไม่มีอินสแตนซ์ที่เลือกสำหรับการโยกย้าย",
-    "draftVersionCreated": "สร้างเวอร์ชันฉบับร่างใหม่แล้ว — ตอนนี้คุณสามารถแก้ไขได้"
+    "draftVersionCreated": "สร้างเวอร์ชันฉบับร่างใหม่แล้ว — ตอนนี้คุณสามารถแก้ไขได้",
+    "lintWarnings": "พบปัญหาการตรวจสอบ {{count}} รายการ — ไฮไลต์ไว้บนผืนผ้าใบ",
+    "arrangedReadOnly": "จัดเรียงเพื่อให้อ่านง่าย — ไม่ได้บันทึกตำแหน่ง",
+    "overlapDraft": "กิจกรรมซ้อนทับกัน — คงตำแหน่งตามที่บันทึกไว้",
+    "saveInProgress": "กำลังบันทึก… โปรดลองอีกครั้งในอีกสักครู่",
+    "publishedNoMigrate": "เผยแพร่แล้ว — ไม่มีเวอร์ชันก่อนหน้าให้ย้ายงานมา"
   },
   "toolbar": {
     "backToList": "กลับสู่รายการ",
@@ -55,7 +62,9 @@
     "publish": "เผยแพร่",
     "editNewVersion": "แก้ไข (เวอร์ชันใหม่)",
     "autoLayoutTitle": "จัดเรียงโหนดอัตโนมัติ",
-    "settingsTitle": "การตั้งค่าเวิร์กโฟลว์"
+    "settingsTitle": "การตั้งค่าเวิร์กโฟลว์",
+    "publishedBanner": "v{{version}} เผยแพร่แล้วและอ่านได้อย่างเดียว — สร้างฉบับร่างเพื่อแก้ไข",
+    "autoLayoutViewOnlyTitle": "จัดเรียงเพื่อให้อ่านง่าย (ดูอย่างเดียว — ไม่บันทึกตำแหน่ง)"
   },
   "settings": {
     "title": "การตั้งค่าเวิร์กโฟลว์",
@@ -87,8 +96,8 @@
       "activityName": "ชื่อกิจกรรม",
       "assigneeRole": "บทบาทผู้รับผิดชอบ",
       "assigneeGroup": "กลุ่มผู้รับผิดชอบ",
-      "initialAssignmentStrategy": "กลยุทธ์การมอบหมายเริ่มต้น",
-      "revisitAssignmentStrategy": "กลยุทธ์การมอบหมายเมื่อกลับมาทบทวน",
+      "initialAssignmentStrategy": "การมอบหมายครั้งแรก",
+      "revisitAssignmentStrategy": "เมื่อถูกส่งกลับ",
       "timeoutDuration": "ระยะเวลาหมดอายุ (ISO 8601)",
       "requiredRoles": "บทบาทที่จำเป็น (คั่นด้วยจุลภาค)",
       "assigneeVariable": "ตัวแปรผู้รับผิดชอบ",
@@ -100,7 +109,7 @@
       "conditionExpression": "นิพจน์เงื่อนไข",
       "expression": "นิพจน์",
       "forkType": "ประเภทการแยก",
-      "maxConcurrency": "การทำงานพร้อมกันสูงสุด (0 = ไม่จำกัด)",
+      "maxConcurrency": "การทำงานพร้อมกันสูงสุด (เว้นว่าง = ไม่จำกัด)",
       "forkNode": "โหนดแยก",
       "joinType": "ประเภทการรวม",
       "timeoutMinutes": "หมดอายุ (นาที, 0 = ไม่มี)",
@@ -108,6 +117,7 @@
       "timeoutAction": "การดำเนินการเมื่อหมดอายุ",
       "transitionType": "ประเภทการเปลี่ยนผ่าน",
       "condition": "เงื่อนไข",
+      "conditionValueAsText": "ค่าเป็นข้อความ (ใส่เครื่องหมายคำพูด)",
       "memberSourceType": "ประเภทแหล่งที่มาสมาชิก",
       "valueExpression": "นิพจน์ค่า",
       "quorumType": "ประเภทองค์ประชุม",
@@ -121,7 +131,7 @@
       "correlationKey": "คีย์สหสัมพันธ์",
       "completionVariable": "ตัวแปรการเสร็จสิ้น (ไม่บังคับ)",
       "propertyType": "ประเภททรัพย์สิน",
-      "propertyAddress": "ที่อยู่อสังหาริมทรัพย์",
+      "propertyAddress": "ที่อยู่ทรัพย์สิน",
       "estimatedValue": "ราคาประเมิน",
       "purpose": "วัตถุประสงค์",
       "requestorId": "รหัสผู้ขอ (ไม่บังคับ)",
@@ -130,7 +140,24 @@
       "timerName": "ชื่อตัวจับเวลา",
       "duration": "ระยะเวลา (ISO 8601)",
       "scheduledTime": "เวลาที่กำหนด (ไม่บังคับ)",
-      "allowEarlyCancellation": "อนุญาตให้ยกเลิกก่อนกำหนด"
+      "allowEarlyCancellation": "อนุญาตให้ยกเลิกก่อนกำหนด",
+      "taskType": "ประเภทงาน",
+      "assignee": "ผู้รับผิดชอบ (รหัสผู้ใช้)",
+      "assignedTypeVariable": "ตัวแปรประเภทการมอบหมาย",
+      "sameAssigneeAsActivity": "ผู้รับผิดชอบเดียวกับกิจกรรม",
+      "excludeAssigneesFrom": "ยกเว้นผู้รับผิดชอบของ (คั่นด้วยจุลภาค)",
+      "members": "สมาชิก (ชื่อผู้ใช้ คั่นด้วยจุลภาค)",
+      "committeeCode": "รหัสคณะกรรมการ",
+      "targetVote": "เสียงที่ถือว่าอนุมัติ",
+      "priority": "ลำดับความสำคัญ",
+      "fanOutVariable": "ตัวแปร Fan-out",
+      "dueAtVariable": "ตัวแปรวันครบกำหนด",
+      "onTimeoutComplete": "เมื่อหมดเวลา ให้จบเป็น",
+      "initialStage": "ขั้นเริ่มต้น",
+      "actionTo": "ย้ายไปขั้น",
+      "actionToStage": "ย้ายไปขั้น \"{{stage}}\"",
+      "decisionClicked": "เมื่อผู้ใช้กด",
+      "decisionWriteMyself": "เขียนนิพจน์เอง"
     },
     "placeholders": {
       "workflowStart": "จุดเริ่มต้นเวิร์กโฟลว์",
@@ -169,14 +196,24 @@
       "routingConditionNameHint": "ชื่อเงื่อนไข",
       "routingExpressionHint": "นิพจน์",
       "selectForkNode": "เลือกโหนดแยก...",
-      "selectTargetActivity": "เลือกกิจกรรมเป้าหมาย…",
       "actionValueHint": "เช่น approve",
       "actionLabelHint": "เช่น อนุมัติ",
       "actionConditionHint": "เช่น status == 'pending'",
       "inputMappingKeyHint": "คีย์",
       "inputMappingValueHint": "ค่า / ตัวแปร",
       "selectType": "เลือกประเภท",
-      "selectPurpose": "เลือกวัตถุประสงค์"
+      "selectPurpose": "เลือกวัตถุประสงค์",
+      "selectActivity": "เลือกกิจกรรม...",
+      "missingFork": "{{id}} (ไม่มีในเวิร์กโฟลว์นี้)",
+      "outputMappingKeyHint": "ข้อมูลส่งออก",
+      "outputMappingValueHint": "ตัวแปร",
+      "branchConditionHint": "เงื่อนไข เช่น amount > 1000",
+      "firstStage": "ขั้นแรก",
+      "stageNameHint": "ชื่อขั้น",
+      "noNextStage": "ไม่มีขั้นถัดไป",
+      "completeResultHint": "หรือจบเป็น...",
+      "missingStage": "{{name}} (ไม่มีขั้นนี้)",
+      "unnamedStage": "(ขั้นที่ยังไม่มีชื่อ)"
     },
     "hints": {
       "conditionRouting": "กำหนดเส้นทางไปยังเอาต์พุต \"true\" หรือ \"false\" ตามนิพจน์นี้",
@@ -186,7 +223,39 @@
       "autoApprovalHint": "คำขอที่ต่ำกว่าค่านี้จะได้รับการอนุมัติอัตโนมัติ 0 = ปิดใช้งาน",
       "scheduledTimeHint": "ปล่อยว่างเพื่อใช้ระยะเวลาจากเวลาที่ทริกเกอร์",
       "internalFollowupRouting": "กำหนดเส้นทางไปยัง <1>staff_selected</1> เมื่อพบพนักงานติดตามภายใน หรือ <1>no_match</1> มิฉะนั้น",
-      "dynamicPropertiesCount": "ประเภทกิจกรรมนี้มี {{count}} คุณสมบัติที่กำหนดค่าได้ แก้ไขผ่านสคีมา JSON ดิบในตอนนี้"
+      "dynamicPropertiesCount": "ประเภทกิจกรรมนี้มี {{count}} คุณสมบัติที่กำหนดค่าได้ แก้ไขผ่านสคีมา JSON ดิบในตอนนี้",
+      "compoundCondition": "เงื่อนไขซ้อน (&& / ||) — แก้ไขเป็นข้อความดิบ ตัวช่วยสร้างรองรับเพียงเงื่อนไขเดียว",
+      "systemTask": "งานระบบเอ็นจินทำให้เสร็จเอง ไม่ต้องระบุกลุ่มหรือกลยุทธ์มอบหมาย",
+      "assignee": "ใช้กับกลยุทธ์ Manual: ผู้ใช้ที่ได้รับงานนี้เสมอ",
+      "assignedTypeVariable": "ตัวแปรเสริมที่เก็บ 1 (รายบุคคล) หรือ 2 (กลุ่ม) สำหรับผู้รับผิดชอบตามตัวแปร",
+      "sameAssigneeAsActivity": "งานจะไปที่ผู้ที่ทำกิจกรรมก่อนหน้านั้นเสร็จใน instance นี้",
+      "commaSeparated": "คั่นค่าด้วยจุลภาค",
+      "excludeAssigneesFrom": "รหัสกิจกรรม หรือ รหัสกิจกรรม:ขั้น สำหรับขั้นของ fan-out",
+      "members": "สมาชิกทุกคนโหวต หากไม่ตั้งองค์ประชุม ต้องโหวตครบทุกคน",
+      "committeeCode": "สมาชิก องค์ประชุม และเสียงข้างมากมาจากคณะกรรมการนี้",
+      "targetVote": "เสียงที่ทำให้รอบนี้อนุมัติ (และเป็นผลลัพธ์ที่ส่งออก) ค่าเริ่มต้น approve",
+      "committeeOwnsQuorum": "องค์ประชุมและเสียงข้างมากมาจากคณะกรรมการ ไม่ใช่จากกิจกรรมนี้",
+      "forkType": {
+        "all": "ทุกสาขาเริ่มทำงาน",
+        "any": "ทุกสาขาเริ่มทำงาน และ Join ไปต่อได้หลังสาขาแรกเสร็จ",
+        "conditional": "เฉพาะสาขาที่เงื่อนไขเป็นจริงเท่านั้นที่เริ่ม"
+      },
+      "maxConcurrency": "เว้นว่างหากไม่จำกัด",
+      "branches": "แต่ละสาขาคือพอร์ตขาออกหนึ่งพอร์ต ลากเส้นเชื่อมจากพอร์ตนั้น",
+      "joinFork": "กิจกรรม Fork ที่ Join นี้รอสาขาของมัน",
+      "joinType": "รองรับเฉพาะ 'all': Join จะรอทุกสาขา",
+      "timeoutMinutes": "0 หมายถึงไม่มีการหมดเวลา",
+      "fanOutActivityName": "ชื่องานที่แสดงให้แต่ละบริษัท ค่าเริ่มต้นคือรหัสกิจกรรม",
+      "fanOutVariable": "ตัวแปรเวิร์กโฟลว์ที่เก็บรายการรหัสบริษัท (Guid[])",
+      "dueAtVariable": "ตัวแปรเวิร์กโฟลว์ที่เก็บวันครบกำหนด (ไม่บังคับ)",
+      "onTimeoutComplete": "ผลที่บันทึกให้บริษัทที่เลยกำหนด เช่น Declined",
+      "fanOutLegacyGroup": "ใช้เมื่อไม่มีขั้นเท่านั้น ค่าเริ่มต้น ExtAdmin",
+      "stages": "แต่ละบริษัทผ่านขั้นตามลำดับ (เช่น maker แล้วจึง checker)",
+      "initialStage": "ต้องเป็นหนึ่งในชื่อขั้น เว้นว่าง = ขั้นแรก",
+      "stageReferenced": "ถูกอ้างอิงโดย {{refs}} กรุณาเปลี่ยนรายการเหล่านั้นก่อนจึงจะลบขั้นนี้ได้",
+      "activityNameLocked": "ใช้โดยการตั้งค่าที่ทำงานอยู่ (การมอบหมาย, pipeline) จึงเปลี่ยนไม่ได้หลังเผยแพร่แล้ว",
+      "activityNameMustBe": "ต้องเป็น '{{name}}' เพราะการตั้งค่าที่ทำงานอยู่ใช้ชื่อนี้",
+      "strategyOrder": "ลองตามลำดับ: กลยุทธ์แรกที่หาผู้รับผิดชอบได้จะถูกใช้ ถ้าไม่มีกลยุทธ์ใดหาได้ งานจะไปที่กลุ่มผู้ดูแลระบบเฉพาะเมื่อเปิดไว้ในหน้า override การมอบหมาย มิฉะนั้นงานจะเกิดข้อผิดพลาด"
     },
     "sections": {
       "assignment": "การมอบหมาย",
@@ -201,7 +270,10 @@
       "memberSource": "แหล่งที่มาสมาชิก",
       "quorumMajority": "องค์ประชุมและเสียงข้างมาก",
       "voteMovements": "การเคลื่อนไหวของการโหวต",
-      "properties": "คุณสมบัติ"
+      "properties": "คุณสมบัติ",
+      "outputMappings": "การแมปข้อมูลส่งออก",
+      "stages": "ขั้นตอน",
+      "stageAssignment": "การมอบหมาย"
     },
     "checkboxes": {
       "canRaiseFollowup": "สามารถยกประเด็นติดตามได้",
@@ -223,7 +295,8 @@
       "internalFollowupSelection": "การเลือกติดตามภายใน",
       "requestSubmission": "การยื่นคำขอ",
       "adminReviewActivity": "กิจกรรมการตรวจสอบของผู้ดูแล",
-      "timerActivity": "กิจกรรมตัวจับเวลา"
+      "timerActivity": "กิจกรรมตัวจับเวลา",
+      "fanOutTask": "งาน Fan-out"
     },
     "buttons": {
       "addDecision": "+ เพิ่มการตัดสินใจ",
@@ -235,7 +308,16 @@
       "addThreshold": "+ เพิ่มเกณฑ์",
       "addVoteMovement": "+ เพิ่มการเคลื่อนไหวการโหวต",
       "rawMode": "ดิบ",
-      "builderMode": "ตัวสร้าง"
+      "builderMode": "ตัวสร้าง",
+      "addOutputMapping": "+ เพิ่มการแมป",
+      "removeBranch": "ลบสาขา",
+      "addStage": "+ เพิ่มขั้น",
+      "removeStage": "ลบขั้น",
+      "restoreActivityName": "คืนค่า '{{name}}'",
+      "strategyUp": "เลื่อน {{strategy}} ขึ้น",
+      "strategyDown": "เลื่อน {{strategy}} ลง",
+      "strategyRemove": "ลบ {{strategy}}",
+      "addStrategy": "+ เพิ่มกลยุทธ์"
     },
     "actionFields": {
       "value": "ค่า",
@@ -258,7 +340,13 @@
       "roundRobin": "จ่ายงานตามคิว (Round-robin)",
       "previousOwner": "เจ้าของก่อนหน้า",
       "pool": "กลุ่ม",
-      "variableAssignee": "ผู้รับผิดชอบตัวแปร"
+      "variableAssignee": "ผู้รับผิดชอบตัวแปร",
+      "manual": "กำหนดเอง (ผู้รับผิดชอบคงที่)",
+      "random": "สุ่ม",
+      "workloadBased": "ตามภาระงาน",
+      "supervisor": "หัวหน้างาน",
+      "teamConstrained": "จำกัดตามทีม",
+      "sameAssigneeAsActivity": "ผู้รับผิดชอบเดียวกับกิจกรรม"
     },
     "selectionMethods": {
       "roundrobin": "จ่ายงานตามคิว (Round-robin)",
@@ -266,26 +354,37 @@
     },
     "forkTypes": {
       "parallel": "คู่ขนาน",
-      "inclusive": "รวมทั้งหมด"
+      "inclusive": "รวมทั้งหมด",
+      "all": "ทุกสาขา",
+      "any": "ใดก็ได้ (เสร็จก่อน)",
+      "conditional": "ตามเงื่อนไข"
     },
     "joinTypes": {
       "all": "ทั้งหมด (รอทุกสาขา)",
       "any": "ใดก็ได้ (สาขาแรกที่เสร็จ)",
-      "nOfM": "N จาก M"
+      "nOfM": "N จาก M",
+      "first": "สาขาแรกที่เสร็จ",
+      "majority": "เสียงข้างมาก"
     },
     "mergeStrategies": {
       "merge": "รวมเอาต์พุตทั้งหมด",
       "first": "ใช้ที่เสร็จก่อน",
-      "last": "ใช้ที่เสร็จล่าสุด"
+      "last": "ใช้ที่เสร็จล่าสุด",
+      "combine": "รวมเอาต์พุตทั้งหมด",
+      "override": "ค่าหลังทับค่าก่อน"
     },
     "timeoutActions": {
       "continue": "ดำเนินต่อ",
       "cancel": "ยกเลิก",
-      "error": "ข้อผิดพลาด"
+      "error": "ข้อผิดพลาด",
+      "fail": "ให้เวิร์กโฟลว์ล้มเหลว",
+      "proceed": "ไปต่อด้วยสาขาที่เสร็จแล้ว"
     },
     "transitionTypes": {
       "normal": "ปกติ (ไม่มีเงื่อนไข)",
-      "conditional": "มีเงื่อนไข"
+      "conditional": "มีเงื่อนไข",
+      "exception": "ข้อยกเว้น (Exception)",
+      "timeout": "หมดเวลา (Timeout)"
     },
     "memberSourceTypes": {
       "inline": "กำหนดเอง",
@@ -294,7 +393,10 @@
     },
     "quorumTypes": {
       "count": "จำนวน",
-      "percent": "เปอร์เซ็นต์"
+      "percent": "เปอร์เซ็นต์",
+      "all": "สมาชิกทุกคน",
+      "Fixed": "จำนวนคงที่",
+      "Percentage": "เปอร์เซ็นต์"
     },
     "thresholds": {
       "title": "เกณฑ์"
@@ -317,6 +419,23 @@
     },
     "defaultDecision": {
       "none": "ไม่มี"
+    },
+    "taskTypes": {
+      "human": "งานโดยคน",
+      "system": "งานระบบ"
+    },
+    "majorityTypes": {
+      "Simple": "ธรรมดา (เกินครึ่ง)",
+      "TwoThirds": "สองในสาม",
+      "Unanimous": "เอกฉันท์",
+      "FixedCount": "จำนวนคงที่"
+    },
+    "variables": {
+      "insert": "แทรกตัวแปร",
+      "sourceVariable": "ตัวแปรของเวิร์กโฟลว์",
+      "sourceTask": "ปุ่มที่กดใน {{name}}",
+      "sourceApproval": "ผลการอนุมัติของ {{name}}",
+      "sourceEngine": "ระบบกำหนดให้"
     }
   },
   "validation": {
@@ -336,10 +455,21 @@
     "signalNameRequired": "กรุณาระบุชื่อสัญญาณ",
     "correlationKeyRequired": "กรุณาระบุคีย์สหสัมพันธ์",
     "propertyTypeRequired": "กรุณาระบุประเภททรัพย์สิน",
-    "propertyAddressRequired": "กรุณาระบุที่อยู่อสังหาริมทรัพย์",
+    "propertyAddressRequired": "กรุณาระบุที่อยู่ทรัพย์สิน",
     "purposeRequired": "กรุณาระบุวัตถุประสงค์",
     "durationRequired": "กรุณาระบุระยะเวลา",
-    "workflowNameRequired": "กรุณาระบุชื่อเวิร์กโฟลว์"
+    "workflowNameRequired": "กรุณาระบุชื่อเวิร์กโฟลว์",
+    "numberMin": "ระบุตัวเลขตั้งแต่ {{min}} ขึ้นไป",
+    "durationFormat": "ใช้รูปแบบระยะเวลา ISO-8601 เช่น PT72H หรือ P2D",
+    "forkRequired": "เลือก Fork ที่ Join นี้รอ",
+    "fanOutVariableRequired": "กรุณาระบุตัวแปร Fan-out",
+    "stageNameRequired": "กรุณาระบุชื่อขั้น",
+    "actionValueRequired": "กรุณาระบุค่าการดำเนินการ",
+    "membersRequired": "เพิ่มสมาชิกอย่างน้อยหนึ่งคน",
+    "committeeCodeRequired": "กรุณาระบุรหัสคณะกรรมการ",
+    "switchCaseOperator": "'=' ตัวเดียวจะถูกอ่านเป็นข้อความและไม่มีวันตรงเงื่อนไข ให้ใช้ '{{suggestion}}'",
+    "duplicateOutcomeKey": "มีผลลัพธ์อื่นใช้ชื่อนี้แล้ว",
+    "duplicateKey": "มีแถวอื่นใช้ชื่อนี้แล้ว"
   },
   "publish": {
     "title": "เผยแพร่เวิร์กโฟลว์",
@@ -359,23 +489,21 @@
     },
     "publishAndMigrate": "เผยแพร่และโยกย้าย",
     "publishButton": "เผยแพร่",
-    "cancel": "ยกเลิก"
+    "cancel": "ยกเลิก",
+    "validationBlocked": "แก้ไขปัญหา {{count}} รายการนี้ก่อนเผยแพร่"
   },
   "migrate": {
     "title": "โยกย้ายอินสแตนซ์ที่กำลังทำงาน",
     "bulkSafeLabel": "ทั้งหมดที่ปลอดภัย → โยกย้าย",
     "bulkUnsafeLabel": "ทั้งหมดที่ไม่ปลอดภัย → ปักหมุด",
     "clearAll": "ล้างทั้งหมด",
-    "footer": "{{bump}} กำลังโยกย้าย · {{remap}} กำลังจัดแมปใหม่ · {{skip}} ปักหมุด",
+    "footer": "{{bump}} กำลังโยกย้าย · {{skip}} ปักหมุด",
     "applyMigration": "ใช้การโยกย้าย",
     "selectInstancePrompt": "เลือกอินสแตนซ์เพื่อกำหนดค่าการดำเนินการโยกย้าย",
     "breakingChangesTitle": "การเปลี่ยนแปลงที่กระทบ",
     "actions": {
       "migrateLabel": "โยกย้ายไปยังเวอร์ชันใหม่",
       "pinLabel": "ปล่อยให้ปักหมุดอยู่ในเวอร์ชันเก่า",
-      "manualRemap": "จัดแมปใหม่ด้วยตนเอง",
-      "cancelInstance": "ยกเลิกอินสแตนซ์",
-      "cancelInstanceHint": "— ใช้ endpoint ยกเลิกแยกต่างหาก",
       "recommended": "แนะนำ"
     },
     "resultModal": {
@@ -383,8 +511,9 @@
       "migrated": "โยกย้ายแล้ว",
       "failed": "ล้มเหลว",
       "skipped": "ข้าม",
-      "errorsTitle": "ข้อผิดพลาด",
-      "done": "เสร็จสิ้น"
+      "done": "เสร็จสิ้น",
+      "resultsTitle": "รายอินสแตนซ์",
+      "by": "โดย {{user}}"
     },
     "table": {
       "noInstances": "ไม่มีอินสแตนซ์ที่กำลังทำงานในเวอร์ชันก่อนหน้า — ไม่มีอะไรต้องโยกย้าย",
@@ -399,13 +528,18 @@
       "actionLabels": {
         "none": "—",
         "migrate": "โยกย้าย",
-        "pinned": "ปักหมุด",
-        "remap": "จัดแมปใหม่: {{activityId}}"
+        "pinned": "ปักหมุด"
       },
       "classification": {
         "unknown": "ไม่ทราบ"
       }
-    }
+    },
+    "currentlyAt": "อยู่ที่ขั้นตอน:",
+    "breakingChangesAll": "ไม่มีการเปลี่ยนแปลงใดระบุถึงขั้นตอนนี้โดยตรง — แสดงทั้งหมด",
+    "capped": "แสดง {{shown}} จาก {{total}} อินสแตนซ์",
+    "cappedTitle": "รายการถูกจำกัดจำนวน ย้ายชุดนี้ก่อนแล้วเปิดหน้านี้ใหม่สำหรับส่วนที่เหลือ",
+    "refreshFailed": "รีเฟรชรายการไม่สำเร็จ แถวที่แสดงอาจไม่ล่าสุด",
+    "retry": "ลองอีกครั้ง"
   },
   "versionHistory": {
     "title": "ประวัติเวอร์ชัน",
@@ -423,6 +557,268 @@
   "canvas": {
     "toolbar": {
       "autoLayout": "จัดเรียงอัตโนมัติ"
+    }
+  },
+  "node": {
+    "next": "ถัดไป",
+    "start": "เริ่ม",
+    "onCompletion": "เมื่อเสร็จสิ้น",
+    "branches": "สาขา",
+    "allJoined": "รวมครบทุกสาขา",
+    "signalReceived": "ได้รับสัญญาณ",
+    "noTransition": "ไม่มีเส้นทาง",
+    "backHidden": "มีเส้นทางส่งกลับออกจากจุดนี้ (ซ่อนอยู่)",
+    "decisions_one": "{{count}} การตัดสินใจ",
+    "decisions_other": "{{count}} การตัดสินใจ",
+    "open_one": "ค้าง {{count}}",
+    "open_other": "ค้าง {{count}}",
+    "strategies_one": "{{count}} กลยุทธ์",
+    "strategies_other": "{{count}} กลยุทธ์",
+    "committee": "คณะกรรมการแบบ {{type}}",
+    "rules_one": "{{count}} กฎ",
+    "rules_other": "{{count}} กฎ"
+  },
+  "edge": {
+    "noCondition": "(ไม่มีเงื่อนไข)",
+    "waypointHint": "ดับเบิลคลิกเพื่อเพิ่มจุดหัก · shift+ลากเพื่อล็อกแนว · shift+ดับเบิลคลิกเพื่อทำให้ตรง",
+    "delete": "ลบเส้นทาง"
+  },
+  "toolbarV2": {
+    "undo": "เลิกทำ",
+    "redo": "ทำซ้ำ",
+    "routeBacks": "เส้นส่งกลับ",
+    "routeBacksTitle": "แสดงหรือซ่อนเส้นทางส่งกลับ",
+    "problems": "ปัญหา",
+    "versions": "เวอร์ชัน",
+    "save": "บันทึก",
+    "saveTitle": "บันทึกฉบับร่าง (Ctrl+S)",
+    "saved": "บันทึกแล้ว {{time}}",
+    "unsaved": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก",
+    "publishBlocked": "แก้ไขปัญหา {{count}} รายการก่อนเผยแพร่",
+    "noVersion": "ยังไม่มีเวอร์ชันให้เผยแพร่ — บันทึกก่อน",
+    "settings": "ตั้งค่า",
+    "fitView": "แสดงกิจกรรมทั้งหมด"
+  },
+  "problems": {
+    "title": "ปัญหา",
+    "none": "ไม่พบปัญหา",
+    "summary": "ข้อผิดพลาด {{errors}} · คำเตือน {{warnings}}",
+    "summaryErrors_one": "ข้อผิดพลาด {{count}}",
+    "summaryErrors_other": "ข้อผิดพลาด {{count}}",
+    "summaryWarnings_one": "คำเตือน {{count}}",
+    "summaryWarnings_other": "คำเตือน {{count}}",
+    "collapse": "ย่อรายการปัญหา",
+    "expand": "ขยายรายการปัญหา",
+    "go": "ไป",
+    "error": "ข้อผิดพลาด",
+    "warning": "คำเตือน",
+    "issue": {
+      "startCount": "ต้องมีกิจกรรมเริ่มต้นเพียงหนึ่งรายการ แต่พบ {{count}}",
+      "noEnd": "เวิร์กโฟลว์ไม่มีกิจกรรมสิ้นสุด",
+      "danglingTransition": "เส้นเชื่อม {{id}} อ้างอิงกิจกรรมที่ไม่มีอยู่",
+      "conditionRequired": "เส้นเชื่อมแบบมีเงื่อนไข {{id}} ยังไม่มีเงื่อนไข",
+      "unknownHandle": "เส้นเชื่อม {{id}} ออกจากผลลัพธ์ '{{handle}}' ซึ่ง {{name}} ไม่มี",
+      "noOutgoing": "{{name}} ไม่มีเส้นเชื่อมขาออก",
+      "outcomeUnrouted": "{{name}}: ผลลัพธ์ '{{outcome}}' ไม่มีเส้นเชื่อม",
+      "duplicateCondition": "{{name}}: เส้นเชื่อม {{first}} และ {{second}} มีเงื่อนไขเหมือนกัน",
+      "unreachable": "ไม่สามารถไปถึง {{name}} ได้จากจุดเริ่มต้น",
+      "forkNoBranches": "Fork '{{name}}' ต้องมีอย่างน้อยหนึ่งสาขา",
+      "forkBranchIdMissing": "{{name}}: ทุกสาขาต้องมีรหัส",
+      "forkBranchIdDuplicate": "{{name}}: รหัสสาขา '{{branch}}' ซ้ำ",
+      "forkBranchName": "{{name}}: สาขา '{{branch}}' ต้องมีชื่อ",
+      "forkBranchUnrouted": "{{name}}: สาขา '{{branch}}' ไม่มีเส้นเชื่อมขาออก",
+      "forkEdgeBranch": "{{name}}: เส้นเชื่อม {{id}} ไม่ได้เริ่มสาขาที่รู้จัก (branchId '{{branch}}')",
+      "forkType": "{{name}}: ประเภท Fork ต้องเป็น {{allowed}}",
+      "forkMaxConcurrency": "{{name}}: การทำงานพร้อมกันสูงสุดต้องเป็นตัวเลขที่มากกว่า 0",
+      "joinForkRequired": "{{name}}: เลือก Fork ที่ Join นี้รอ",
+      "joinForkMissing": "{{name}}: '{{forkId}}' ไม่ใช่กิจกรรม Fork ในเวิร์กโฟลว์นี้",
+      "joinMerge": "{{name}}: กลยุทธ์การรวมต้องเป็น {{allowed}}",
+      "joinTimeoutAction": "{{name}}: การดำเนินการเมื่อหมดเวลาต้องเป็น {{allowed}}",
+      "joinTimeoutMinutes": "{{name}}: นาทีหมดเวลาต้องเป็นตัวเลข 0 ขึ้นไป",
+      "fanOutInitialStage": "{{name}}: ขั้นเริ่มต้น '{{stage}}' ไม่ใช่หนึ่งในขั้นของกิจกรรม",
+      "fanOutActionStage": "{{name}}: การดำเนินการ '{{action}}' ของขั้น '{{from}}' ย้ายไปขั้น '{{stage}}' ซึ่งไม่มีอยู่",
+      "joinTypeOnlyAll": "{{name}}: ไม่รองรับประเภทการรวม '{{value}}' รองรับเฉพาะ 'all'",
+      "outcomeKeyChars": "{{name}}: ผลลัพธ์ '{{key}}' ต้องไม่มีเครื่องหมายคำพูดหรือเครื่องหมายแบ็กสแลช",
+      "activityNameLocked": "{{name}}: ชื่อกิจกรรมคือ '{{current}}' แต่ต้องคงเป็น '{{locked}}' เพราะการตั้งค่าที่ทำงานอยู่ใช้ชื่อนี้",
+      "activityNameInvalid": "{{name}}: ชื่อกิจกรรมต้องเป็นข้อความที่ไม่ว่าง หรือไม่ต้องระบุ (ระบบจะใช้รหัสกิจกรรมแทน)",
+      "activityNameDuplicate": "{{name}}: ชื่อกิจกรรม '{{effective}}' ถูกใช้โดย '{{other}}' แล้ว",
+      "forkBranchActivity": "กิจกรรม '{{name}}' ({{type}}) ไม่สามารถอยู่ในสาขาของ Fork '{{fork}}' (ก่อนถึง Join ของมัน) ได้",
+      "forkJoinMismatch": "{{name}}: Join นี้รอ '{{forkId}}' แต่มีสาขาของ Fork '{{fork}}' มาถึง",
+      "unknownDecisionVariable": "{{name}}: '{{variable}}' ไม่ตรงกับกิจกรรมใดในเวิร์กโฟลว์นี้ (ชื่อตัวแปรสร้างจากรหัสกิจกรรม โดยเขียน '-' เป็น '_')",
+      "unknownDecisionVariableOwn": "{{name}}: '{{variable}}' ไม่ตรงกับกิจกรรมใดในเวิร์กโฟลว์นี้ ตัวแปรของกิจกรรมนี้เองคือ '{{suggestion}}'",
+      "unknownDecisionVariableTransition": "เส้นเชื่อม {{id}}: '{{variable}}' ไม่ตรงกับกิจกรรมใดในเวิร์กโฟลว์นี้ (ชื่อตัวแปรสร้างจากรหัสกิจกรรม โดยเขียน '-' เป็น '_')",
+      "invalidSwitchCaseOperator": "{{name}}: กรณี '{{case}}' ขึ้นต้นด้วย '=' ตัวเดียว ระบบจะอ่านเป็นข้อความธรรมดาและไม่มีวันตรงเงื่อนไข ให้ใช้ '{{suggestion}}'",
+      "forkBranchNeverJoins": "ขั้นตอนนี้อยู่ในสาขาขนานแต่ไม่มีทางออกไปยัง Join (Join จะรอตลอดไป)",
+      "forkWithoutJoin": "ไม่มี Join ที่รอ Fork นี้ ให้เพิ่ม Join แล้วเลือก Fork นี้ในนั้น",
+      "duplicateJoinForFork": "มี Join อื่นรอ Fork นี้อยู่แล้ว: Fork หนึ่งมี Join ได้เพียงหนึ่งตัว",
+      "variablesInvalid": "ตัวแปรของเวิร์กโฟลว์บางแถวยังไม่ถูกต้องและยังไม่ถูกบันทึก ให้แก้หรือลบในรายการตัวแปร"
+    }
+  },
+  "panelV2": {
+    "empty": "เลือกกิจกรรมหรือเส้นทาง",
+    "properties": "คุณสมบัติ",
+    "transitions": "เส้นทาง",
+    "outgoing": "ขาออก ({{count}})",
+    "incoming": "ขาเข้า ({{count}})",
+    "noOutgoing": "ไม่มีเส้นทางขาออก",
+    "noIncoming": "ไม่มีเส้นทางขาเข้า",
+    "noCondition": "(ไม่มีเงื่อนไข)",
+    "portless": "·",
+    "id": "รหัส",
+    "decisionVariable": "ตัวแปรการตัดสินใจ",
+    "copy": "คัดลอก {{value}}",
+    "copied": "คัดลอก {{value}} แล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ"
+  },
+  "paletteV2": {
+    "search": "ค้นหากิจกรรม",
+    "noMatch": "ไม่พบกิจกรรมที่ตรงกัน",
+    "readOnly": "อ่านอย่างเดียว สร้างฉบับร่างเพื่อเพิ่มกิจกรรม",
+    "groups": {
+      "controlFlow": "ควบคุมลำดับงาน",
+      "humanTask": "งานของผู้ใช้",
+      "routing": "การจัดเส้นทาง",
+      "integration": "การเชื่อมต่อ"
+    }
+  },
+  "versionsV2": {
+    "openReadOnly": "เปิดแบบอ่านอย่างเดียว",
+    "openDraft": "เปิดฉบับร่าง",
+    "viewingBanner": "กำลังดู v{{version}} ({{status}}) แบบอ่านอย่างเดียว",
+    "backToLatest": "กลับไปเวอร์ชันล่าสุด",
+    "note": "งานที่รออยู่จะทำงานด้วยเวอร์ชันเดิมจนกว่าจะถูกย้าย",
+    "discardConfirm": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก ทิ้งแล้วเปิดเวอร์ชันอื่นหรือไม่?",
+    "running": "กำลังทำงาน",
+    "delete": "ลบ",
+    "deleteConfirm": "ลบฉบับร่าง v{{version}}? การกระทำนี้ย้อนกลับไม่ได้",
+    "deleted": "ลบฉบับร่างแล้ว",
+    "deleteNotDraft": "ลบได้เฉพาะเวอร์ชันฉบับร่างเท่านั้น",
+    "deleteFailed": "ลบเวอร์ชันไม่สำเร็จ"
+  },
+  "crossLinks": {
+    "title": "การมอบหมายงานกำหนดไว้ที่ไหน",
+    "thisPanel": "แผงนี้",
+    "database": "ฐานข้อมูล",
+    "overrideBadge": "มีค่า override ในฐานข้อมูล",
+    "overrideHint": "แถวในตาราง override การมอบหมายจะมีผลเหนือ JSON ด้านบน",
+    "noOverride": "ไม่มี override — ใช้ค่าจาก JSON ด้านบน",
+    "openOverrides": "เปิดหน้า override การมอบหมาย",
+    "pipeline": "ไปป์ไลน์",
+    "openPipeline": "ขั้นตอนไปป์ไลน์",
+    "firstAssignment": "การมอบหมายครั้งแรก",
+    "routedBack": "เมื่อถูกส่งกลับ"
+  },
+  "concurrency": {
+    "title": "ฉบับร่างถูกแก้ไขจากที่อื่น",
+    "message": "ฉบับร่างนี้ถูกแก้ไขโดย {{user}} เมื่อ {{time}} โหลดใหม่เพื่อรับเวอร์ชันล่าสุด — การเปลี่ยนแปลงที่ยังไม่บันทึกของคุณจะหายไป",
+    "reload": "โหลดใหม่",
+    "keepEditing": "แก้ไขต่อ",
+    "saveBlocked": "บันทึกไม่ได้จนกว่าจะโหลดฉบับร่างใหม่",
+    "unknownUser": "ผู้ใช้อื่น",
+    "unknownTime": "เวลาที่ไม่ทราบ",
+    "reloaded": "โหลดฉบับร่างใหม่แล้ว",
+    "reloadFailed": "โหลดฉบับร่างใหม่ไม่สำเร็จ"
+  },
+  "activityTypes": {
+    "StartActivity": {
+      "name": "เริ่มต้น",
+      "description": "จุดเริ่มต้นของเวิร์กโฟลว์"
+    },
+    "EndActivity": {
+      "name": "สิ้นสุด",
+      "description": "จบเวิร์กโฟลว์"
+    },
+    "TaskActivity": {
+      "name": "งาน",
+      "description": "งานที่มอบหมายให้บทบาทหรือกลุ่ม"
+    },
+    "RoutingActivity": {
+      "name": "กำหนดเส้นทาง",
+      "description": "เลือกเส้นทางตามเงื่อนไข"
+    },
+    "CompanySelectionActivity": {
+      "name": "เลือกบริษัทประเมิน",
+      "description": "เลือกบริษัทประเมินภายนอก"
+    },
+    "IfElseActivity": {
+      "name": "ถ้า / ไม่เช่นนั้น",
+      "description": "แยกสองทางตามเงื่อนไข"
+    },
+    "SwitchActivity": {
+      "name": "สวิตช์",
+      "description": "แยกหลายทางตามนิพจน์"
+    },
+    "ForkActivity": {
+      "name": "แยกขนาน",
+      "description": "รันสาขาแบบขนาน"
+    },
+    "JoinActivity": {
+      "name": "รวมสาขา",
+      "description": "รอสาขาขนานทั้งหมด"
+    },
+    "ApprovalActivity": {
+      "name": "อนุมัติ",
+      "description": "การตัดสินใจของคณะกรรมการหรือผู้อนุมัติ"
+    },
+    "MeetingActivity": {
+      "name": "ประชุม",
+      "description": "วาระการประชุมคณะกรรมการ"
+    },
+    "AwaitSignalActivity": {
+      "name": "รอสัญญาณ",
+      "description": "รอสัญญาณจากภายนอก"
+    },
+    "InternalFollowupSelectionActivity": {
+      "name": "ติดตามภายใน",
+      "description": "เลือกเส้นทางติดตามงานภายใน"
+    },
+    "FanOutTaskActivity": {
+      "name": "งานแบบกระจาย",
+      "description": "หนึ่งงานต่อหนึ่งรายการ เป็นขั้น"
+    }
+  },
+  "variables": {
+    "title": "ตัวแปรเวิร์กโฟลว์",
+    "hint": "ค่าเริ่มต้นที่ทุก instance เริ่มด้วย นิพจน์และการแมปอ้างอิงชื่อเหล่านี้",
+    "name": "ชื่อตัวแปร",
+    "type": "ชนิด",
+    "value": "ค่า",
+    "namePlaceholder": "ชื่อ",
+    "add": "+ เพิ่มตัวแปร",
+    "remove": "ลบตัวแปร",
+    "types": {
+      "string": "ข้อความ",
+      "number": "ตัวเลข",
+      "boolean": "ใช่/ไม่",
+      "json": "json"
+    },
+    "valuePlaceholder": {
+      "string": "ค่า",
+      "number": "0",
+      "boolean": "",
+      "json": "null, [], {}"
+    },
+    "errors": {
+      "duplicate": "มีตัวแปรอื่นใช้ชื่อนี้แล้ว",
+      "invalid": "ค่าไม่ถูกต้องสำหรับชนิดนี้ ยังไม่ได้บันทึก",
+      "name": "ตั้งชื่อให้ตัวแปร (หรือลบแถวนี้)"
+    },
+    "saveBlocked": "แก้ตัวแปรของเวิร์กโฟลว์ก่อนบันทึก: บางแถวยังไม่ถูกต้อง"
+  },
+  "newActivity": {
+    "title": "{{type}} ใหม่",
+    "name": "ชื่อ",
+    "id": "รหัส",
+    "idHint": "ใช้ตัวพิมพ์เล็ก ตัวเลข และ '-' โดยขึ้นต้นด้วยตัวอักษร (ไม่เกิน {{max}} ตัวอักษร)",
+    "idPermanent": "เปลี่ยนรหัสไม่ได้หลังสร้างกิจกรรมแล้ว",
+    "decisionVariable": "ตัวแปรการตัดสินใจ:",
+    "cancel": "ยกเลิก",
+    "create": "สร้าง",
+    "errors": {
+      "nameTaken": "มีกิจกรรมอื่นใช้ชื่อนี้อยู่แล้ว (หรือเวอร์ชันที่เผยแพร่เคยใช้)",
+      "idFormat": "ใช้ตัวพิมพ์เล็ก ตัวเลข และ '-' โดยขึ้นต้นด้วยตัวอักษร",
+      "idTooLong": "รหัสยาวได้ไม่เกิน {{max}} ตัวอักษร",
+      "idTaken": "รหัสนี้ถูกใช้โดยกิจกรรมอื่นแล้ว (หรือเวอร์ชันที่เผยแพร่เคยใช้)"
     }
   }
 }

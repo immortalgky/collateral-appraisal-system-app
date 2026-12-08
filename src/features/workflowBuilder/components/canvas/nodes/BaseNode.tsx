@@ -1,334 +1,337 @@
-import type { ReactNode } from 'react';
-import { Handle, Position, useStore } from '@xyflow/react';
+import { useLayoutEffect } from 'react';
+import { Handle, Position, useStore, useStoreApi } from '@xyflow/react';
+import { useTranslation } from 'react-i18next';
 import Icon from '@shared/components/Icon';
-import { type AccentColor, type IconStyle } from '../../../utils/activityIcons';
+import { ACCENT_CLASSES, type AccentColor, type IconStyle } from '../../../utils/activityIcons';
+import { getHandleIds, portLabel, portMovement } from '../../../utils/activityHandles';
+import { isBackEdge } from '../../../utils/autoLayout';
+import { useWorkflowStore } from '../../../hooks/useWorkflowStore';
+import type { ActivityNodeData } from '../../../adapters/toReactFlow';
+import type { ValidationIssue } from '../../../types';
+import { formatIssue } from '../../../utils/issues';
 
-export interface OutputHandle {
-  id: string;
-  label: string;
-}
+/** Below this zoom every card collapses to icon + name + decision count. */
+export const COMPACT_ZOOM = 0.55;
 
 export interface BaseNodeProps {
   nodeId: string;
+  data: ActivityNodeData;
   iconName: string;
   iconStyle?: IconStyle;
   accentColor: AccentColor;
-  title: string;
+  /** Second line (activityName, expression…). */
   subtitle?: string;
+  /** Small facts: assigneeGroup, "2 strategies", "72h". First chip is tinted. */
+  chips?: string[];
   selected?: boolean;
-  children?: ReactNode;
-  outputs?: OutputHandle[];
   hasInput?: boolean;
   hasOutput?: boolean;
+  /** Start / End render as a pill, not a card. */
+  variant?: 'card' | 'pill';
+  /** Pill colour (End: success = completed, error = rejected). */
+  tone?: 'success' | 'error';
+  /** Row label for a node with a single unnamed output. */
+  outputLabel?: string;
 }
 
-const TILE_SIZE = 72;
+type PortState = 'none' | 'forward' | 'backHidden' | 'back';
 
-const TILE_BG = '#3a3e45';
-const TILE_BG_HOVER = '#44484f';
-const TILE_BORDER = '#4a4e57';
-const CHECK_GREEN = '#22c55e';
-const HANDLE_COLOR = '#8b8f97';
-const STUB_COLOR = '#5a5f68';
-const SELECT_RING = '#10b981';
+interface EdgeState {
+  input: boolean;
+  ports: [string, PortState][];
+  orphans: string[];
+}
 
-const DOT_SIZE = 6;
-const PLUS_SIZE = 14;
-const STUB_LEN = 22; // stub line between dot and + box
-const KNOB_START = DOT_SIZE + 4; // where the stub/plus starts (just past the dot)
-
-const ICON_COLOR: Record<AccentColor, string> = {
-  primary: '#818cf8',
-  secondary: '#c084fc',
-  success: '#34d399',
-  warning: '#fbbf24',
-  error: '#f87171',
-  info: '#60a5fa',
-};
-
-function PlusIcon() {
+function sameEdgeState(a: EdgeState, b: EdgeState): boolean {
   return (
-    <svg width="8" height="8" viewBox="0 0 10 10" style={{ pointerEvents: 'none' }}>
-      <path d="M5 1 V9 M1 5 H9" stroke="#9ca3af" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    a.input === b.input &&
+    a.ports.length === b.ports.length &&
+    a.ports.every(([k, v], i) => b.ports[i][0] === k && b.ports[i][1] === v) &&
+    a.orphans.length === b.orphans.length &&
+    a.orphans.every((k, i) => b.orphans[i] === k)
   );
 }
 
-/** Stub + "+" rendered when the output is unconnected. The "+" itself is a
- *  real ReactFlow Handle with id `${realId}__plus`. WorkflowCanvas.onConnect
- *  strips the `__plus` suffix so the saved edge's sourceHandle is the real id. */
-function PlusAffordance({ handleId, topPct }: { handleId: string | undefined; topPct: number }) {
-  const plusHandleId = handleId !== undefined ? `${handleId}__plus` : '__plus';
-  return (
-    <>
-      {/* stub line — purely decorative */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute"
-        style={{
-          top: `${topPct}%`,
-          left: '100%',
-          marginLeft: KNOB_START,
-          width: STUB_LEN,
-          height: 1,
-          background: STUB_COLOR,
-          transform: 'translateY(-50%)',
-        }}
-      />
-      {/* + box is a real Handle — ReactFlow listens to its pointer events */}
-      <Handle
-        type="source"
-        position={Position.Right}
-        id={plusHandleId}
-        style={{
-          top: `${topPct}%`,
-          left: '100%',
-          right: 'auto',
-          marginLeft: KNOB_START + STUB_LEN,
-          width: PLUS_SIZE,
-          height: PLUS_SIZE,
-          borderRadius: 3,
-          background: '#2a2d33',
-          border: `1px solid ${STUB_COLOR}`,
-          minWidth: 0,
-          minHeight: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'crosshair',
-          transform: 'translateY(-50%)',
-        }}
-      >
-        <PlusIcon />
-      </Handle>
-    </>
-  );
-}
-
+/**
+ * Shared card shell. The node's hit box IS this element: handles sit on its
+ * right edge, one per outcome row, so every edge leaves from the row that names
+ * its decision. Compact mode keeps every labelled handle mounted (invisible, at
+ * the right centre) so `sourceHandle` ids keep resolving at any zoom.
+ */
 export function BaseNode({
   nodeId,
+  data,
   iconName,
   iconStyle = 'solid',
   accentColor,
-  title,
   subtitle,
+  chips = [],
   selected = false,
-  children,
-  outputs,
   hasInput = true,
   hasOutput = true,
+  variant = 'card',
+  tone,
+  outputLabel,
 }: BaseNodeProps) {
-  const iconColor = ICON_COLOR[accentColor];
-  const hasLabeledOutputs = outputs !== undefined && outputs.length > 0;
-  const outputCount = hasLabeledOutputs ? outputs.length : 1;
+  const { t } = useTranslation('workflowBuilder');
+  const accent = ACCENT_CLASSES[accentColor];
+  const handleIds = hasOutput ? getHandleIds(data) : [];
+  const labelled = handleIds.length > 0;
+  const hideBackEdges = useWorkflowStore(s => s.hideBackEdges);
+  // Problems "Go" and the Transitions tab select through the store, not through React Flow
+  const storeSelected = useWorkflowStore(s => s.selectedNodeId === nodeId);
+  const isSelected = selected || storeSelected;
 
-  const { inputConnected, connectedOutputs } = useStore(s => {
+  const compact = useStore(s => s.transform[2] < COMPACT_ZOOM);
+
+  const issues = (data as { _issues?: ValidationIssue[] })._issues?.map(i => formatIssue(t, i));
+
+  // The node's edge state, compared by value so the selector stays referentially stable. (It used to
+  // be one string packed with '|' ',' '=' separators, which a key like '1,000' silently broke.)
+  const {
+    input: inputConnected,
+    ports: portPairs,
+    orphans: orphanHandles,
+  } = useStore(s => {
+    const me = s.nodeLookup.get(nodeId)?.internals.positionAbsolute;
     let input = false;
-    const outs = new Set<string | undefined>();
+    const ports = new Map<string, PortState>();
+    const orphans = new Set<string>();
     for (const e of s.edges) {
       if (e.target === nodeId) input = true;
-      if (e.source === nodeId) outs.add(e.sourceHandle ?? undefined);
+      if (e.source !== nodeId) continue;
+      const key = e.sourceHandle ?? '';
+      if (key && !handleIds.includes(key)) orphans.add(key);
+      const target = s.nodeLookup.get(e.target)?.internals.positionAbsolute;
+      const back = isBackEdge(me, target);
+      const next: PortState = back ? (e.hidden ? 'backHidden' : 'back') : 'forward';
+      const prev = ports.get(key);
+      // a forward edge wins over a back edge for the row's state
+      ports.set(key, prev === 'forward' ? prev : next);
     }
-    return { inputConnected: input, connectedOutputs: outs };
-  });
+    return { input, ports: [...ports], orphans: [...orphans] } satisfies EdgeState;
+  }, sameEdgeState);
+  // Edges whose sourceHandle is not (or no longer) in the vocabulary — a decision mid-rename
+  // or just deleted. Keep an invisible handle for each so React Flow never drops the edge.
+  const portState = new Map<string, PortState>(portPairs);
+  const stateOf = (id: string | undefined) => portState.get(id ?? '') ?? 'none';
 
-  const tileHeight = outputCount > 1 ? Math.max(TILE_SIZE, outputCount * 24 + 24) : TILE_SIZE;
+  // React Flow re-measures handles only when the node resizes. Renaming a decision or
+  // swapping the unnamed row for a named one keeps the height, so measure explicitly —
+  // otherwise a drag from the new handle finds no bounds and silently does nothing.
+  // Measured synchronously (the `useUpdateNodeInternals` hook defers to the next frame,
+  // during which an edge already pointing at the new id logs error008).
+  const storeApi = useStoreApi();
+  const handleSignature = `${handleIds.join('\u0000')}|${orphanHandles.join('\u0000')}|${compact ? 'c' : 'f'}`;
+  useLayoutEffect(() => {
+    const { domNode, updateNodeInternals } = storeApi.getState();
+    const nodeElement = domNode?.querySelector<HTMLDivElement>(
+      `.react-flow__node[data-id="${CSS.escape(nodeId)}"]`,
+    );
+    if (!nodeElement) return;
+    updateNodeInternals(new Map([[nodeId, { id: nodeId, nodeElement, force: true }]]), {
+      triggerFitView: false,
+    });
+  }, [nodeId, handleSignature, storeApi]);
 
-  // Reserve horizontal space outside the tile for dot + stub + plus.
-  const wrapperPadRight = KNOB_START + STUB_LEN + PLUS_SIZE + 8;
+  const orphanHandleEls = orphanHandles.map(id => (
+    <Handle
+      key={`orphan-${id}`}
+      id={id}
+      type="source"
+      position={Position.Right}
+      className="!h-2.5 !w-2.5"
+      style={{ right: -5, opacity: 0, pointerEvents: 'none' }}
+    />
+  ));
+
+  const ring = issues?.length
+    ? 'ring-2 ring-error'
+    : isSelected
+      ? 'ring-2 ring-primary'
+      : 'ring-1 ring-base-300';
+
+  const inputHandle = hasInput && (
+    <Handle
+      type="target"
+      position={Position.Left}
+      className={`!h-2.5 !w-2.5 !border-2 !border-base-100 ${inputConnected ? '!bg-base-content/50' : '!bg-base-300'}`}
+      style={{ left: -5 }}
+    />
+  );
+
+  if (variant === 'pill') {
+    const toneClass =
+      tone === 'error'
+        ? 'border-error/40 bg-error/10 text-error'
+        : 'border-success/40 bg-success/10 text-success';
+    return (
+      <div
+        className={`relative flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-semibold shadow-sm ${toneClass} ${
+          issues?.length ? 'ring-2 ring-error' : isSelected ? 'ring-2 ring-primary' : ''
+        }`}
+        title={issues?.join('\n')}
+      >
+        {inputHandle}
+        <Icon name={iconName} style={iconStyle} className="h-3 w-3 fill-current" />
+        <span className="max-w-[180px] truncate">{data.name}</span>
+        {hasOutput && (
+          <Handle
+            type="source"
+            position={Position.Right}
+            className={`!h-2.5 !w-2.5 !border-2 !border-base-100 ${stateOf(undefined) === 'none' ? '!bg-error' : '!bg-primary'}`}
+            style={{ right: -5 }}
+          />
+        )}
+        {orphanHandleEls}
+      </div>
+    );
+  }
+
+  const openCount = handleIds.filter(id => stateOf(id) === 'none').length;
+  const iconChip = (
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${accent.tint} ${accent.text}`}
+    >
+      <Icon name={iconName} style={iconStyle} className="h-3.5 w-3.5 fill-current" />
+    </span>
+  );
+
+  if (compact) {
+    return (
+      <div
+        className={`relative w-[180px] rounded-lg bg-base-100 px-2.5 py-2 shadow-sm ${ring}`}
+        title={issues?.join('\n')}
+      >
+        {inputHandle}
+        <div className="flex items-center gap-2">
+          {iconChip}
+          <span className="truncate text-[12px] font-semibold text-base-content">{data.name}</span>
+        </div>
+        {labelled && (
+          <div className={`mt-1 text-[10px] ${openCount ? 'text-error' : 'text-base-content/60'}`}>
+            {t('node.decisions', { count: handleIds.length })}
+            {openCount > 0 && ` · ${t('node.open', { count: openCount })}`}
+          </div>
+        )}
+        {hasOutput &&
+          (labelled ? (
+            handleIds.map(id => (
+              <Handle
+                key={id}
+                id={id}
+                type="source"
+                position={Position.Right}
+                className="!h-2.5 !w-2.5 !border-2 !border-base-100 !bg-primary"
+                style={{ right: -5, opacity: 0 }}
+              />
+            ))
+          ) : (
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="!h-2.5 !w-2.5 !border-2 !border-base-100 !bg-primary"
+              style={{ right: -5 }}
+            />
+          ))}
+        {orphanHandleEls}
+        {hasOutput && labelled && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-base-100 bg-primary"
+            style={{ right: -5 }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  const rows: { id: string | undefined; label: string; movement?: string }[] = labelled
+    ? handleIds.map(id => ({ id, label: portLabel(data, id), movement: portMovement(data, id) }))
+    : hasOutput
+      ? [{ id: undefined, label: outputLabel ?? t('node.next') }]
+      : [];
 
   return (
     <div
-      className="group/node relative flex flex-col items-center"
-      style={{
-        width: TILE_SIZE + 24 + wrapperPadRight,
-        paddingLeft: 12,
-        paddingRight: wrapperPadRight,
-      }}
+      className={`relative w-[240px] rounded-lg bg-base-100 text-base-content shadow-sm ${ring}`}
+      title={issues?.join('\n')}
     >
-      {selected && (
+      {inputHandle}
+      <div className="flex items-center gap-2 px-2.5 pt-2">
+        {iconChip}
+        <span className="min-w-0 flex-1 truncate text-[12px] font-semibold" title={data.name}>
+          {data.name}
+        </span>
+        {issues?.length ? (
+          <span className="badge badge-error badge-xs font-bold" title={issues.join('\n')}>
+            !
+          </span>
+        ) : null}
+      </div>
+      {subtitle && (
         <div
-          aria-hidden
-          className="pointer-events-none absolute rounded-[14px]"
-          style={{
-            width: TILE_SIZE + 12,
-            height: tileHeight + 12,
-            top: -6,
-            left: 6,
-            boxShadow: `0 0 0 2px ${SELECT_RING}, 0 0 24px 4px ${SELECT_RING}40`,
-          }}
-        />
-      )}
-
-      {/* Ghost arrow for unconnected input */}
-      {hasInput && !inputConnected && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute"
-          style={{
-            top: tileHeight / 2,
-            left: -2,
-            transform: 'translateY(-50%)',
-          }}
+          className="truncate px-2.5 pt-0.5 font-mono text-[10px] text-base-content/60"
+          title={subtitle}
         >
-          <svg width="10" height="12" viewBox="0 0 10 12">
-            <path
-              d="M1 1 L9 6 L1 11 Z"
-              fill="none"
-              stroke={STUB_COLOR}
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          </svg>
+          {subtitle}
         </div>
       )}
-
-      {/* Icon tile */}
-      <div
-        className="relative flex items-center justify-center rounded-[10px] transition-colors duration-150"
-        style={{
-          width: TILE_SIZE,
-          height: tileHeight,
-          background: TILE_BG,
-          border: `1px solid ${TILE_BORDER}`,
-          boxShadow: '0 1px 2px rgba(0,0,0,0.3)',
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = TILE_BG_HOVER;
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = TILE_BG;
-        }}
-      >
-        {/* Input handle */}
-        {hasInput && (
-          <Handle
-            type="target"
-            position={Position.Left}
-            style={{
-              width: DOT_SIZE,
-              height: DOT_SIZE,
-              borderRadius: '50%',
-              background: HANDLE_COLOR,
-              border: 'none',
-              minWidth: 0,
-              minHeight: 0,
-              left: -3,
-            }}
-          />
-        )}
-
-        {/* Icon */}
-        <div
-          className="flex h-7 w-7 items-center justify-center [&_svg]:h-full [&_svg]:w-full [&_svg]:fill-current"
-          style={{ color: iconColor }}
-        >
-          <Icon name={iconName} style={iconStyle} />
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1 px-2.5 pt-1.5">
+          {chips.map((c, i) => (
+            <span
+              key={`${c}-${i}`}
+              className={`rounded px-1.5 py-0.5 text-[10px] leading-none ${
+                i === 0
+                  ? `${accent.tint} ${accent.text} font-medium`
+                  : 'bg-base-200 text-base-content/70'
+              }`}
+            >
+              {c}
+            </span>
+          ))}
         </div>
-
-        {/* Bottom check */}
-        <div
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2"
-          style={{ bottom: 4 }}
-        >
-          <div
-            className="flex h-3 w-3 items-center justify-center rounded-full"
-            style={{ background: CHECK_GREEN }}
-          >
-            <svg viewBox="0 0 16 16" className="h-2 w-2" fill="none" stroke="white" strokeWidth="3">
-              <path d="M3 8.5 L6.5 12 L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Output handles — real drag source, always small dot at tile edge.
-            Keeping position constant ensures connected edges route cleanly. */}
-        {hasOutput && hasLabeledOutputs && outputs
-          ? outputs.map((out, i) => {
-              const topPct = ((i + 1) / (outputs.length + 1)) * 100;
-              const connected = connectedOutputs.has(out.id);
-              return (
-                <div key={out.id}>
-                  <Handle
-                    type="source"
-                    position={Position.Right}
-                    id={out.id}
-                    style={{
-                      top: `${topPct}%`,
-                      right: -3,
-                      width: DOT_SIZE,
-                      height: DOT_SIZE,
-                      borderRadius: '50%',
-                      background: HANDLE_COLOR,
-                      border: 'none',
-                      minWidth: 0,
-                      minHeight: 0,
-                    }}
-                  />
-                  {/* Port label — floats over the stub/plus area, no layout cost.
-                      Pointer-events off so it never intercepts the drag. */}
-                  <span
-                    className="pointer-events-none absolute whitespace-nowrap text-[10px] font-semibold leading-none"
-                    style={{
-                      top: `${topPct}%`,
-                      left: '100%',
-                      marginLeft: KNOB_START,
-                      transform: 'translateY(-50%)',
-                      color: '#e5e7eb',
-                      textShadow: '0 0 3px #1e1f24, 0 0 3px #1e1f24, 0 0 3px #1e1f24',
-                      zIndex: 5,
-                    }}
-                  >
-                    {out.label}
+      )}
+      {orphanHandleEls}
+      {rows.length > 0 && (
+        <div className="mt-2 border-t border-base-200 py-1">
+          {rows.map(row => {
+            const state = stateOf(row.id);
+            return (
+              <div
+                key={row.id ?? '__default'}
+                className="relative flex h-[22px] items-center gap-1.5 pl-2.5 pr-3 text-[11px]"
+                title={row.id}
+              >
+                <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                {row.movement && (
+                  <span className="rounded bg-base-200 px-1 font-mono text-[9px] text-base-content/60">
+                    {row.movement}
                   </span>
-                  {/* When unconnected: stub + plus to the right of the label */}
-                  {!connected && <PlusAffordance handleId={out.id} topPct={topPct} />}
-                </div>
-              );
-            })
-          : hasOutput &&
-            (() => {
-              const connected = connectedOutputs.size > 0;
-              return (
-                <>
-                  <Handle
-                    type="source"
-                    position={Position.Right}
-                    style={{
-                      top: '50%',
-                      right: -3,
-                      width: DOT_SIZE,
-                      height: DOT_SIZE,
-                      borderRadius: '50%',
-                      background: HANDLE_COLOR,
-                      border: 'none',
-                      minWidth: 0,
-                      minHeight: 0,
-                    }}
-                  />
-                  {!connected && <PlusAffordance handleId={undefined} topPct={50} />}
-                </>
-              );
-            })()}
-      </div>
-
-      {/* Label below */}
-      <div className="mt-2 flex max-w-[160px] flex-col items-center text-center">
-        <div
-          className="truncate text-[11px] font-medium leading-tight tracking-tight"
-          style={{ color: '#e5e7eb' }}
-        >
-          {title}
+                )}
+                {state === 'none' && row.id !== undefined && (
+                  <span className="text-[10px] text-error">{t('node.noTransition')}</span>
+                )}
+                {state === 'backHidden' && hideBackEdges && (
+                  <span className="text-[11px] text-base-content/50" title={t('node.backHidden')}>
+                    ↩
+                  </span>
+                )}
+                <Handle
+                  id={row.id}
+                  type="source"
+                  position={Position.Right}
+                  className={`!h-2.5 !w-2.5 !border-2 !border-base-100 ${
+                    state === 'none' && row.id !== undefined ? '!bg-error' : '!bg-primary'
+                  }`}
+                  style={{ right: -5 }}
+                />
+              </div>
+            );
+          })}
         </div>
-        {subtitle && (
-          <div className="mt-0.5 truncate text-[10px] leading-tight" style={{ color: '#9ca3af' }}>
-            {subtitle}
-          </div>
-        )}
-        {children && (
-          <div className="mt-1 flex max-w-[160px] flex-wrap justify-center gap-1">{children}</div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

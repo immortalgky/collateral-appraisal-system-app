@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { usePreviewPublish, usePublishVersion } from '../../api';
-import type { PublishImpactReport, PublishVersionResponse } from '../../types';
+import { usePreviewPublish, usePublishVersion, type PublishError } from '../../api';
+import { bodyErrorMessage } from '../../utils/saveFailure';
+import type { PublishImpactReport, PublishVersionResponse, ValidationIssue } from '../../types';
+import { formatIssue } from '../../utils/issues';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   definitionId: string;
   versionId: string;
-  publishedBy: string;
+  /** Problems that block publishing (client lint or backend). Non-empty = no preview, no publish. */
+  validationErrors?: ValidationIssue[];
+  /** Backend rejected the publish with 422 — let the page highlight the issues. */
+  onValidationErrors?: (issues: ValidationIssue[]) => void;
   onPublished: (result: PublishVersionResponse) => void;
 }
 
@@ -25,7 +30,8 @@ export function PublishPreviewModal({
   onClose,
   definitionId,
   versionId,
-  publishedBy,
+  validationErrors = [],
+  onValidationErrors,
   onPublished,
 }: Props) {
   const { t } = useTranslation('workflowBuilder');
@@ -34,12 +40,14 @@ export function PublishPreviewModal({
   const previewMutation = usePreviewPublish();
   const publishMutation = usePublishVersion();
 
-  // Fetch preview whenever modal opens
+  const blocked = validationErrors.length > 0;
+
+  // Fetch preview whenever modal opens (not when validation already blocks publishing)
   useEffect(() => {
-    if (!open) return;
+    if (!open || blocked) return;
     setReport(null);
     previewMutation.mutate({ definitionId, versionId }, { onSuccess: setReport });
-  }, [open, definitionId, versionId]);
+  }, [open, blocked, definitionId, versionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!open) return null;
 
@@ -49,8 +57,7 @@ export function PublishPreviewModal({
       {
         definitionId,
         versionId,
-        publishedBy,
-        confirmedBreakingChangeHash: report.breakingChangeHash || null,
+        confirmedBreakingChangeHash: report.breakingChangeHash,
       },
       {
         onSuccess: result => {
@@ -62,14 +69,26 @@ export function PublishPreviewModal({
           onPublished(result);
         },
         onError: (err: unknown) => {
-          // 409 — breaking changes changed since preview; refresh report
-          const conflict = err as { impactReport?: PublishImpactReport };
-          if (conflict?.impactReport) {
-            setReport(conflict.impactReport);
-            toast.error(t('errors.breakingChangesUpdated'));
+          const e = err as PublishError;
+          // 409 with a fresh report — only claim "breaking changes changed" when the hash really
+          // moved; otherwise the server refused for another reason and its message is the truth.
+          if (e?.impactReport) {
+            const moved = e.impactReport.breakingChangeHash !== report.breakingChangeHash;
+            setReport(e.impactReport);
+            toast.error(
+              moved
+                ? t('errors.breakingChangesUpdated')
+                : (e.serverMessage ?? t('errors.failedToPublish')),
+            );
             return;
           }
-          toast.error(t('errors.failedToPublish'));
+          // 422 — schema failed backend validation; list the problems
+          if (e?.validationErrors) {
+            onValidationErrors?.(e.validationErrors);
+            toast.error(t('errors.validationIssues', { count: e.validationErrors.length }));
+            return;
+          }
+          toast.error(bodyErrorMessage(err) ?? t('errors.failedToPublish'));
         },
       },
     );
@@ -84,7 +103,21 @@ export function PublishPreviewModal({
       <div className="modal-box max-w-2xl">
         <h3 className="text-lg font-bold">{t('publish.title')}</h3>
 
-        {isLoading ? (
+        {blocked ? (
+          <div className="mt-4">
+            <p className="mb-2 text-sm font-semibold text-error">
+              {t('publish.validationBlocked', { count: validationErrors.length })}
+            </p>
+            <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto text-sm">
+              {validationErrors.map((issue, i) => (
+                <li key={`${issue.code}-${i}`} className="rounded border border-error/30 px-2 py-1">
+                  <span className="font-mono text-[10px] text-base-content/50">{issue.code}</span>{' '}
+                  {formatIssue(t, issue)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : isLoading ? (
           <div className="flex justify-center p-8">
             <span className="loading loading-spinner" />
           </div>
@@ -186,7 +219,7 @@ export function PublishPreviewModal({
           </button>
           <button
             onClick={handlePublish}
-            disabled={isLoading || isPublishing}
+            disabled={blocked || isLoading || isPublishing}
             className="btn btn-primary btn-sm"
           >
             {isPublishing ? <span className="loading loading-spinner loading-xs" /> : null}
@@ -196,7 +229,12 @@ export function PublishPreviewModal({
           </button>
         </div>
       </div>
-      <div className="modal-backdrop" onClick={onClose} />
+      <button
+        type="button"
+        aria-label={t('publish.cancel')}
+        className="modal-backdrop"
+        onClick={onClose}
+      />
     </dialog>
   );
 }

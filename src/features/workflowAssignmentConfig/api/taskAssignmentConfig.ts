@@ -89,7 +89,8 @@ const BASE = '/api/workflow/task-assignment-configs';
 
 export const taskAssignmentConfigKeys = {
   all: ['task-assignment-configs'] as const,
-  list: (params: Record<string, unknown>) => [...taskAssignmentConfigKeys.all, 'list', params] as const,
+  list: (params: Record<string, unknown>) =>
+    [...taskAssignmentConfigKeys.all, 'list', params] as const,
   activities: (workflowDefinitionId?: string) =>
     [...taskAssignmentConfigKeys.all, 'activities', workflowDefinitionId ?? 'default'] as const,
 };
@@ -98,12 +99,16 @@ export const taskAssignmentConfigKeys = {
 // Hooks
 // ──────────────────────────────────────────────────────────────────────────────
 
-export const useListTaskAssignmentConfigs = (params?: {
-  activityId?: string;
-  bankingSegment?: BankingSegment;
-}) => {
+export const useListTaskAssignmentConfigs = (
+  params?: {
+    activityId?: string;
+    bankingSegment?: BankingSegment;
+  },
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: taskAssignmentConfigKeys.list(params ?? {}),
+    enabled: options?.enabled ?? true,
     queryFn: async (): Promise<TaskAssignmentConfigDto[]> => {
       const { data } = await axios.get<TaskAssignmentConfigDto[]>(BASE, {
         params: {

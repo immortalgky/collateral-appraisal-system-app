@@ -29,8 +29,12 @@ export function edgeToTransition(edge: Edge): Transition {
   // Persist the resolved handle so manual connections round-trip correctly.
   // Namespaced with `_ui` prefix to signal it is UI-only metadata, not part of
   // the authoritative backend schema.
+  // Written explicitly both ways: a reconnect onto an unlabelled port must not leave the
+  // previous handle behind (the lint would flag UNKNOWN_HANDLE on a valid Normal edge).
   if (edge.sourceHandle) {
     props._uiSourceHandle = edge.sourceHandle;
+  } else {
+    delete props._uiSourceHandle;
   }
   // Strip any legacy unnamespaced key from prior saves to keep the JSON clean.
   delete props.sourceHandle;
@@ -53,7 +57,7 @@ export function toWorkflowSchema(
     description: string;
     category: string;
   },
-  variables: Record<string, string>,
+  variables: Record<string, unknown>,
   metadata: WorkflowMetadata,
 ): WorkflowSchema {
   return {

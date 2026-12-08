@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { useListRunningInstances, useMigrateInstances, useGetVersion } from '../api';
+import { useGetVersions, useListRunningInstances, useMigrateInstances } from '../api';
+import DataErrorState from '@shared/components/DataErrorState';
+import { bodyErrorMessage } from '../utils/saveFailure';
+import { classifyRows, effectiveAction, summarizeActions } from '../utils/migrationActions';
 import { useMigrationStore } from '../hooks/useMigrationStore';
 import { InstanceTable } from '../components/migrate/InstanceTable';
 import { InstanceActionPanel } from '../components/migrate/InstanceActionPanel';
-import type {
-  InstanceImpact,
-  PublishImpactReport,
-  WorkflowSchema,
-  MigrateInstancesResult,
-} from '../types';
+import type { PublishImpactReport, MigrateInstancesResult } from '../types';
 
 export default function MigrateInstancesPage() {
   const { t } = useTranslation('workflowBuilder');
@@ -22,6 +20,7 @@ export default function MigrateInstancesPage() {
   const [searchParams] = useSearchParams();
   const fromVersionId = searchParams.get('fromVersionId') ?? undefined;
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [impactReport, setImpactReport] = useState<PublishImpactReport | null>(null);
@@ -29,68 +28,74 @@ export default function MigrateInstancesPage() {
 
   const { actions, setAction, bulkSet, reset } = useMigrationStore();
 
-  // Fetch running instances on the prior version
-  const { data: instances = [], isLoading: loadingInstances } = useListRunningInstances(
-    workflowId,
-    fromVersionId ? { onVersionId: fromVersionId } : undefined,
-  );
-
-  // Fetch target schema for remap dropdown
-  const { data: targetVersion } = useGetVersion(workflowId, targetVersionId);
-  const targetSchema: WorkflowSchema | null = targetVersion?.jsonSchema
-    ? (() => {
-        try {
-          return JSON.parse(targetVersion.jsonSchema) as WorkflowSchema;
-        } catch {
-          return null;
-        }
-      })()
-    : null;
+  // The instances endpoint needs a version. Opened from the Versions popover the URL carries
+  // ?fromVersionId; opened right after publish it does not, so take the version the publish just
+  // deprecated: the newest non-target version that is Deprecated.
+  const { data: versions } = useGetVersions(workflowId);
+  const sourceVersionId =
+    fromVersionId ??
+    versions
+      ?.filter(v => v.id !== targetVersionId && v.status === 'Deprecated')
+      .sort((a, b) => b.version - a.version)[0]?.id;
+  const {
+    data: instancePage,
+    isLoading: loadingInstances,
+    isError: instancesFailed,
+    refetch: refetchInstances,
+  } = useListRunningInstances(workflowId, sourceVersionId, { take: 1000, targetVersionId });
+  const instances = instancePage?.items ?? [];
+  const totalCount = instancePage?.totalCount ?? instances.length;
+  const capped = instances.length < totalCount;
 
   const migrateMutation = useMigrateInstances(workflowId, targetVersionId);
 
-  // Try to recover impact report from navigation state (set by WorkflowBuilderPage on publish success)
+  // The store is global: choices from an earlier visit or another version pair must not carry
+  // over (a stale 'bump' could migrate a row that is Unsafe for this pair).
   useEffect(() => {
-    const state = window.history.state as { impactReport?: PublishImpactReport } | null;
-    if (state?.impactReport) {
-      setImpactReport(state.impactReport);
-    }
-  }, []);
+    reset();
+  }, [reset, sourceVersionId, targetVersionId]);
 
-  // Build classifications from impact report sample + default
-  const classifications: Record<string, InstanceImpact> = {};
-  if (impactReport) {
-    for (const c of impactReport.sample) {
-      classifications[c.instanceId] = c.classification;
+  // Impact report comes from navigation state (set by WorkflowBuilderPage on publish success).
+  // Router state does not survive a refresh, so mirror it in sessionStorage per target version;
+  // without it every instance would default to Safe.
+  useEffect(() => {
+    const storageKey = `workflowBuilder.impactReport.${targetVersionId}`;
+    const fromNav = (location.state as { impactReport?: PublishImpactReport } | null)?.impactReport;
+    if (fromNav) {
+      setImpactReport(fromNav);
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify(fromNav));
+      } catch {
+        /* storage full or blocked — the nav state still served this visit */
+      }
+      return;
     }
-  }
-  // Instances not in the sample default to Safe
-  for (const inst of instances) {
-    if (!(inst.id in classifications)) {
-      classifications[inst.id] = 'Safe';
+    try {
+      const cached = sessionStorage.getItem(storageKey);
+      if (cached) setImpactReport(JSON.parse(cached) as PublishImpactReport);
+    } catch {
+      /* malformed or blocked — fall back to Safe defaults */
     }
-  }
+  }, [location.state, targetVersionId]);
+
+  // Per-row `impact` from the instances list; the publish-preview sample only fills in rows the
+  // list left null. Rows with neither stay unclassified: shown as Unknown and pinned by default.
+  const classifications = classifyRows(instances, impactReport?.sample ?? []);
 
   const selectedInstance = instances.find(i => i.id === selectedId) ?? null;
 
+  const allIds = instances.map(i => i.id);
   const safeIds = instances.filter(i => classifications[i.id] === 'Safe').map(i => i.id);
   const unsafeIds = instances.filter(i => classifications[i.id] === 'Unsafe').map(i => i.id);
 
-  const bumpCount = Object.values(actions).filter(a => a.kind === 'bump').length;
-  const remapCount = Object.values(actions).filter(a => a.kind === 'remap').length;
-  const skipCount = Object.values(actions).filter(a => a.kind === 'skip').length;
+  // Untouched rows carry their default (Safe → migrate), so the footer and the request agree.
+  const summary = summarizeActions(allIds, classifications, actions);
+  const { bump: bumpCount, skip: skipCount } = summary;
 
   const handleApply = () => {
-    const safeInstanceIds: string[] = [];
-    const manualRemaps: Record<string, string> = {};
+    const { safeInstanceIds } = summary;
 
-    for (const [id, action] of Object.entries(actions)) {
-      if (action.kind === 'bump') safeInstanceIds.push(id);
-      else if (action.kind === 'remap' && action.newActivityId)
-        manualRemaps[id] = action.newActivityId;
-    }
-
-    if (safeInstanceIds.length === 0 && Object.keys(manualRemaps).length === 0) {
+    if (safeInstanceIds.length === 0) {
       toast(t('toasts.noInstancesSelected'));
       return;
     }
@@ -99,23 +104,23 @@ export default function MigrateInstancesPage() {
       {
         targetVersionId,
         safeInstanceIds,
-        manualRemaps,
-        migratedBy: 'current-user',
+        manualRemaps: {},
       },
       {
         onSuccess: result => {
           setResultModal(result);
           reset();
         },
-        onError: () => {
-          toast.error(t('errors.migrationFailed'));
+        onError: err => {
+          // 404 unknown target / 409 target not Published arrive as ProblemDetails
+          toast.error(bodyErrorMessage(err) ?? t('errors.migrationFailed'));
         },
       },
     );
   };
 
   return (
-    <div className="flex h-[calc(100vh-64px)] flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-base-300 bg-base-100 px-4 py-2">
         <div className="flex items-center gap-3">
@@ -127,6 +132,11 @@ export default function MigrateInstancesPage() {
             ←
           </button>
           <h1 className="text-base font-semibold">{t('migrate.title')}</h1>
+          {capped && (
+            <span className="badge badge-warning badge-sm" title={t('migrate.cappedTitle')}>
+              {t('migrate.capped', { shown: instances.length, total: totalCount })}
+            </span>
+          )}
         </div>
 
         {/* Bulk actions */}
@@ -145,7 +155,11 @@ export default function MigrateInstancesPage() {
           >
             {t('migrate.bulkUnsafeLabel')}
           </button>
-          <button className="btn btn-ghost btn-xs" onClick={reset}>
+          <button
+            className="btn btn-ghost btn-xs"
+            onClick={() => bulkSet(allIds, { kind: 'skip' })}
+            disabled={allIds.length === 0}
+          >
             {t('migrate.clearAll')}
           </button>
         </div>
@@ -159,6 +173,9 @@ export default function MigrateInstancesPage() {
             <div className="flex justify-center p-8">
               <span className="loading loading-spinner" />
             </div>
+          ) : instancesFailed && !instancePage ? (
+            // an empty table would read as "nothing is running"
+            <DataErrorState variant="inline" onRetry={() => void refetchInstances()} />
           ) : (
             <InstanceTable
               instances={instances}
@@ -174,9 +191,12 @@ export default function MigrateInstancesPage() {
           <InstanceActionPanel
             instance={selectedInstance}
             classification={selectedId ? classifications[selectedId] : undefined}
-            targetSchema={targetSchema}
             breakingChanges={impactReport?.breakingChanges ?? []}
-            currentAction={selectedId ? actions[selectedId] : undefined}
+            currentAction={
+              selectedId
+                ? effectiveAction(actions[selectedId], classifications[selectedId])
+                : undefined
+            }
             onActionChange={action => {
               if (selectedId) setAction(selectedId, action);
             }}
@@ -187,11 +207,20 @@ export default function MigrateInstancesPage() {
       {/* Footer */}
       <div className="flex items-center justify-between border-t border-base-300 bg-base-100 px-4 py-2">
         <p className="text-sm text-base-content/60">
-          {t('migrate.footer', { bump: bumpCount, remap: remapCount, skip: skipCount })}
+          {t('migrate.footer', { bump: bumpCount, skip: skipCount })}
         </p>
+        {instancesFailed && instancePage && (
+          <div role="alert" className="flex items-center gap-2 text-xs text-error">
+            {t('migrate.refreshFailed')}
+            <button className="btn btn-outline btn-xs" onClick={() => void refetchInstances()}>
+              {t('migrate.retry')}
+            </button>
+          </div>
+        )}
         <button
           className="btn btn-primary btn-sm"
-          disabled={migrateMutation.isPending || (bumpCount === 0 && remapCount === 0)}
+          // the rows on screen are from before the failed refresh: do not act on them
+          disabled={migrateMutation.isPending || bumpCount === 0 || instancesFailed}
           onClick={handleApply}
         >
           {migrateMutation.isPending ? (
@@ -217,19 +246,30 @@ export default function MigrateInstancesPage() {
                   {t('migrate.resultModal.failed')}
                 </p>
               )}
-              {resultModal.skippedCount > 0 && (
-                <p>
-                  {resultModal.skippedCount} {t('migrate.resultModal.skipped')}
+              <p>
+                {resultModal.skippedCount} {t('migrate.resultModal.skipped')}
+              </p>
+              {resultModal.migratedBy && (
+                <p className="text-xs text-base-content/60">
+                  {t('migrate.resultModal.by', { user: resultModal.migratedBy })}
                 </p>
               )}
-              {resultModal.errors.length > 0 && (
-                <div className="mt-2">
-                  <p className="text-xs font-semibold text-error">
-                    {t('migrate.resultModal.errorsTitle')}
-                  </p>
-                  {resultModal.errors.map((e, i) => (
-                    <p key={i} className="text-xs text-error">
-                      {e.instanceId.slice(0, 8)}… — {e.message}
+              {resultModal.results.length > 0 && (
+                <div className="mt-2 max-h-64 overflow-y-auto">
+                  <p className="text-xs font-semibold">{t('migrate.resultModal.resultsTitle')}</p>
+                  {resultModal.results.map(r => (
+                    <p
+                      key={r.instanceId}
+                      className={`font-mono text-xs ${
+                        r.success || r.skipped ? 'text-base-content/70' : 'text-error'
+                      }`}
+                    >
+                      {r.success ? '✓' : r.skipped ? '–' : '✗'} {r.instanceId.slice(0, 8)}…{' '}
+                      {r.success
+                        ? r.newCurrentActivityId
+                          ? `→ ${r.newCurrentActivityId}`
+                          : ''
+                        : r.error}
                     </p>
                   ))}
                 </div>
@@ -247,7 +287,12 @@ export default function MigrateInstancesPage() {
               </button>
             </div>
           </div>
-          <div className="modal-backdrop" onClick={() => setResultModal(null)} />
+          <button
+            type="button"
+            aria-label={t('migrate.resultModal.done')}
+            className="modal-backdrop"
+            onClick={() => setResultModal(null)}
+          />
         </dialog>
       )}
     </div>

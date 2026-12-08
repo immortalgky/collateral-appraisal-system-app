@@ -25,22 +25,29 @@ export function DynamicPropertyForm({ nodeId }: Props) {
 
   const {
     register,
-    handleSubmit,
+    getValues,
     reset,
+    trigger,
     formState: { errors },
   } = useForm<DynamicPropertyFormValues>({
     resolver: zodResolver(dynamicPropertyFormSchema),
+    mode: 'onChange',
     defaultValues: {
       name: data?.name ?? '',
       description: data?.description ?? '',
     },
   });
 
+  // `revision` = the document changed outside this form (undo/redo/reconnect/load)
+  const revision = useWorkflowStore(s => s.revision);
   useEffect(() => {
     if (data) {
       reset({ name: data.name, description: data.description });
     }
-  }, [nodeId, data, reset]);
+    // Surface required-field errors immediately for the freshly selected node.
+    // trigger() only validates — no commit, so the document is not marked dirty.
+    void trigger();
+  }, [nodeId, revision]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSubmit = (values: DynamicPropertyFormValues) => {
     updateActivityData(nodeId, {
@@ -49,10 +56,14 @@ export function DynamicPropertyForm({ nodeId }: Props) {
     });
   };
 
+  // Commit every change regardless of validity; required-ness is enforced by the
+  // graph lint at publish, not by blocking typing.
+  const commit = () => onSubmit(getValues());
+
   if (!data) return null;
 
   return (
-    <form onChange={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form onChange={commit} className="flex flex-col gap-4">
       <div className="badge badge-neutral gap-1 text-xs">{typeDef?.name || data.type}</div>
 
       <div className="form-control">
@@ -80,7 +91,7 @@ export function DynamicPropertyForm({ nodeId }: Props) {
         />
       </div>
 
-      {typeDef && typeDef.properties.length > 0 && (
+      {typeDef?.properties && typeDef.properties.length > 0 && (
         <>
           <div className="divider text-xs">{t('forms.sections.properties')}</div>
           <p className="text-[10px] text-base-content/50">

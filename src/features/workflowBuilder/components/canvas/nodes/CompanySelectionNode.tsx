@@ -8,20 +8,17 @@ const visual = getActivityVisual('CompanySelectionActivity');
 
 export function CompanySelectionNode({ id, data, selected }: NodeProps) {
   const nodeData = data as unknown as ActivityNodeData;
-  const props = nodeData.properties as CompanySelectionProperties;
-
+  const props = nodeData.properties as Partial<CompanySelectionProperties> | undefined;
   return (
     <BaseNode
       nodeId={id}
+      data={nodeData}
       iconName={visual.iconName}
       iconStyle={visual.iconStyle}
       accentColor={visual.accentColor}
-      title={nodeData.name || 'Company Selection'}
-      selected={selected}
-    >
-      <span className="badge badge-info badge-sm badge-outline">
-        {props?.selectionMethod || 'roundrobin'}
-      </span>
-    </BaseNode>
+      selected={!!selected}
+      subtitle={visual.label}
+      chips={props?.selectionMethod ? [props.selectionMethod] : []}
+    />
   );
 }
