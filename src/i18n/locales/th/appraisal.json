@@ -1177,7 +1177,8 @@
     "machineryInfo": {
       "groups": {
         "identification": "ข้อมูลเครื่องจักร",
-        "ownership": "กรรมสิทธิ์และการซื้อ",
+        "ownership": "กรรมสิทธิ์และทะเบียน",
+        "purchase": "การซื้อและการติดตั้ง",
         "condition": "สภาพและประสิทธิภาพ",
         "dimensions": "ขนาด",
         "notes": "ชิ้นส่วนและหมายเหตุ",

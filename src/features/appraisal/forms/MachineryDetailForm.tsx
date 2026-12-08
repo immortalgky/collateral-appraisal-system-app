@@ -138,19 +138,26 @@ const GROUPS = [
   {
     titleKey: 'propertyInfo.machineryInfo.groups.ownership',
     icon: 'scale-balanced',
-    // Each check sits beside the text it governs (a toggle + field row); the purchase is a row of four; price
-    // certification is a decision, not a detail of the purchase, so it ends the group.
+    // Each check sits beside the text it governs (a toggle + field row); price certification is a decision,
+    // so it ends the group on its own row.
     fields: [
       ['isOwnerVerified', 'col-span-3'],
       ['ownerName', 'col-span-9'],
       ['registrationStatus', 'col-span-3'],
       ['registrationNumber', 'col-span-9'],
+      ['isPriceCertified', 'col-span-3'],
+    ],
+  },
+  {
+    titleKey: 'propertyInfo.machineryInfo.groups.purchase',
+    icon: 'file-invoice',
+    // The purchase is a row of four, then where the machine is installed.
+    fields: [
       ['purchaseDate', 'col-span-3'],
       ['purchasePrice', 'col-span-3'],
       ['installationStatus', 'col-span-3'],
       ['invoiceNumber', 'col-span-3'],
-      ['location', 'col-span-9'],
-      ['isPriceCertified', 'col-span-3'],
+      ['location', 'col-span-12'],
     ],
   },
   {

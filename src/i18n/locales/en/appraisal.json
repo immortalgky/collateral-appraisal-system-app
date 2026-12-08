@@ -1177,7 +1177,8 @@
     "machineryInfo": {
       "groups": {
         "identification": "Identification",
-        "ownership": "Ownership & Purchase",
+        "ownership": "Ownership & Registration",
+        "purchase": "Purchase & Installation",
         "condition": "Condition & Performance",
         "dimensions": "Dimensions",
         "notes": "Parts & Notes",
