@@ -19,7 +19,24 @@
       "inactive": "Inactive"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Edit",
+      "delete": "删除"
+    },
+    "manage": {
+      "showInactive": "显示已停用",
+      "toggleLabel": "启用/停用 {{name}}",
+      "systemLocked": "系统工作流,无法停用或删除",
+      "deactivateTitle": "停用 {{name}}?",
+      "deactivateMessage": "将不再接收新任务。正在处理的 {{inFlight}} 项会继续完成。",
+      "deactivateConfirm": "停用",
+      "activateTitle": "启用 {{name}}?",
+      "activateMessage": "将重新接收新任务。",
+      "activateConfirm": "启用",
+      "deleteTitle": "删除 {{name}}?",
+      "deleteMessage": "永久删除,无法恢复。只有从未发布的工作流才能删除。",
+      "deleteConfirm": "删除",
+      "deactivateMessageIdle": "将不再接收新任务。",
+      "allHidden": "全部已隐藏。勾选“显示已停用”可查看已停用的工作流。"
     }
   },
   "errors": {
@@ -38,7 +55,9 @@
     "failedToLoadPreview": "Failed to load preview. You can still publish without impact analysis.",
     "publishFailed": "Publish failed",
     "failedToCreateDraft": "Failed to create a new draft version",
-    "validationIssues": "发现 {{count}} 个校验问题"
+    "validationIssues": "发现 {{count}} 个校验问题",
+    "failedToUpdateDefinition": "更新工作流失败",
+    "failedToDeleteDefinition": "删除工作流失败"
   },
   "toasts": {
     "workflowCreated": "Workflow created",

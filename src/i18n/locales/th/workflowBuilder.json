@@ -19,7 +19,24 @@
       "inactive": "ไม่ได้ใช้งาน"
     },
     "actions": {
-      "edit": "แก้ไข"
+      "edit": "แก้ไข",
+      "delete": "ลบ"
+    },
+    "manage": {
+      "showInactive": "แสดงที่ปิดใช้งาน",
+      "toggleLabel": "เปิด/ปิดใช้งาน {{name}}",
+      "systemLocked": "เวิร์กโฟลว์ระบบ ปิดใช้งานหรือลบไม่ได้",
+      "deactivateTitle": "ปิดใช้งาน {{name}}?",
+      "deactivateMessage": "จะไม่รับงานใหม่ งานที่กำลังทำอยู่ {{inFlight}} รายการจะทำต่อจนจบ",
+      "deactivateConfirm": "ปิดใช้งาน",
+      "activateTitle": "เปิดใช้งาน {{name}}?",
+      "activateMessage": "จะกลับมารับงานใหม่ได้ตามปกติ",
+      "activateConfirm": "เปิดใช้งาน",
+      "deleteTitle": "ลบ {{name}}?",
+      "deleteMessage": "ลบถาวร ย้อนกลับไม่ได้ (ลบได้เฉพาะเวิร์กโฟลว์ที่ยังไม่เคยเผยแพร่)",
+      "deleteConfirm": "ลบ",
+      "deactivateMessageIdle": "จะไม่รับงานใหม่",
+      "allHidden": "ซ่อนอยู่ทั้งหมด — ติ๊ก \"แสดงที่ปิดใช้งาน\" เพื่อดูเวิร์กโฟลว์ที่ปิดใช้งาน"
     }
   },
   "errors": {
@@ -38,7 +55,9 @@
     "failedToLoadPreview": "โหลดตัวอย่างไม่สำเร็จ คุณยังสามารถเผยแพร่ได้โดยไม่มีการวิเคราะห์ผลกระทบ",
     "publishFailed": "การเผยแพร่ล้มเหลว",
     "failedToCreateDraft": "สร้างเวอร์ชันฉบับร่างใหม่ไม่สำเร็จ",
-    "validationIssues": "พบปัญหาการตรวจสอบ {{count}} รายการ"
+    "validationIssues": "พบปัญหาการตรวจสอบ {{count}} รายการ",
+    "failedToUpdateDefinition": "อัปเดตเวิร์กโฟลว์ไม่สำเร็จ",
+    "failedToDeleteDefinition": "ลบเวิร์กโฟลว์ไม่สำเร็จ"
   },
   "toasts": {
     "workflowCreated": "สร้างเวิร์กโฟลว์แล้ว",

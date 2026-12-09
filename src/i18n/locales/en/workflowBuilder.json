@@ -19,7 +19,24 @@
       "inactive": "Inactive"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "manage": {
+      "showInactive": "Show inactive",
+      "toggleLabel": "Toggle {{name}} active",
+      "systemLocked": "System workflow: it cannot be deactivated or deleted",
+      "deactivateTitle": "Deactivate {{name}}?",
+      "deactivateMessage": "It will take no new work. The {{inFlight}} item(s) already in progress will continue to the end.",
+      "deactivateConfirm": "Deactivate",
+      "activateTitle": "Activate {{name}}?",
+      "activateMessage": "It will accept new work again.",
+      "activateConfirm": "Activate",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMessage": "This is permanent. Only workflows that were never published can be deleted.",
+      "deleteConfirm": "Delete",
+      "deactivateMessageIdle": "It will take no new work.",
+      "allHidden": "All workflows are hidden. Tick \"Show inactive\" to see deactivated ones."
     }
   },
   "errors": {
@@ -38,7 +55,9 @@
     "failedToLoadPreview": "Failed to load preview. You can still publish without impact analysis.",
     "publishFailed": "Publish failed",
     "failedToCreateDraft": "Failed to create a new draft version",
-    "validationIssues": "{{count}} validation problem(s)"
+    "validationIssues": "{{count}} validation problem(s)",
+    "failedToUpdateDefinition": "Failed to update the workflow",
+    "failedToDeleteDefinition": "Failed to delete the workflow"
   },
   "toasts": {
     "workflowCreated": "Workflow created",
