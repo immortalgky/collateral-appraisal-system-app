@@ -109,7 +109,6 @@ export function useUpdateDefinition() {
       ...payload
     }: {
       definitionId: string;
-      name: string;
       description: string;
       category: string;
       isActive: boolean;
@@ -119,6 +118,19 @@ export function useUpdateDefinition() {
         payload,
       );
       return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: workflowKeys.definitions() });
+    },
+  });
+}
+
+export function useDeleteDefinition() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (definitionId: string) => {
+      await axiosInstance.delete(`/api/workflows/definitions/${definitionId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: workflowKeys.definitions() });

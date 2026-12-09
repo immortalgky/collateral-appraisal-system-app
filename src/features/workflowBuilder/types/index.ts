@@ -339,6 +339,11 @@ export interface WorkflowDefinitionSummary {
   category: string;
   createdOn: string;
   createdBy: string;
+  /** The engine starts these by name, so they cannot be deactivated or deleted. */
+  isSystem: boolean;
+  hasPublishedVersion: boolean;
+  /** Instances still in progress. */
+  inFlightCount: number;
 }
 
 export interface WorkflowDefinitionVersion {
