@@ -219,6 +219,9 @@
      one step darker so the cards read as layers. */
   --app-canvas: var(--color-base-100);
 
+  /* Height of the signed-in footer (AppFooter). The layouts are `h-app-shell`: the viewport minus this. */
+  --app-footer-h: 1.75rem;
+
   /* The lift of the Data Correction editor's outer frame (the property editor's frame has no shadow). */
   --palette-shadow-lift: 0 1px 2px rgba(16, 24, 32, 0.06), 0 4px 12px rgba(16, 24, 32, 0.08);
 

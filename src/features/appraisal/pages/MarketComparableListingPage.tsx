@@ -106,7 +106,7 @@ const MarketComparableListingPage = () => {
           </p>
         </div>
 
-        <div className="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-15rem)] scroll-smooth">
+        <div className="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-15rem-var(--app-footer-h))] scroll-smooth">
           <ResizableSidebar
             isOpen={isOpen}
             onToggle={onToggle}

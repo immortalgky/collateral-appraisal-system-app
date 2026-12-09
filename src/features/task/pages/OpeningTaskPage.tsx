@@ -56,7 +56,7 @@ function OpeningTaskPage() {
 
   if (errorMessage !== null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-base-200">
+      <div className="h-app-shell flex items-center justify-center bg-base-200">
         <div className="text-center">
           <div className="flex justify-center mb-6">
             <Icon name="circle-exclamation" style="solid" className="size-16 text-error" />
@@ -73,7 +73,7 @@ function OpeningTaskPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base-200">
+    <div className="h-app-shell flex items-center justify-center bg-base-200">
       <LoadingSpinner size="lg" variant="default" text="Opening task..." />
     </div>
   );

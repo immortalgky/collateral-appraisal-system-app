@@ -20,6 +20,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@shared/components/LanguageSwitcher', () => ({ default: () => null }));
+const apiVersion = vi.hoisted(() => vi.fn());
+vi.mock('@shared/api/version', () => ({ useApiVersion: apiVersion }));
 
 const APP = 'https://app.example.com';
 const API = 'https://api.example.com';
@@ -56,6 +58,14 @@ const renderAt = (url: string, state?: unknown) =>
   );
 
 const signIn = () => screen.getByRole('button', { name: 'interstitial.methods.password' });
+
+describe('LoginPage footer', () => {
+  it('shows the copyright and never runs the /version query for an anonymous visitor', () => {
+    renderAt('');
+    expect(screen.getByText('footer.copyright')).toBeInTheDocument();
+    expect(apiVersion).not.toHaveBeenCalled();
+  });
+});
 
 describe('LoginPage', () => {
   beforeEach(() => {

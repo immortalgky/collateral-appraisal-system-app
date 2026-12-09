@@ -749,7 +749,7 @@ const StripPeek = ({ label, title, onOpen, icon, chat, children }: StripPeekProp
         {icon}
       </button>
       {show && (
-        <div className="absolute right-full top-0 mr-1 z-40 w-72 max-h-[calc(100vh-12rem)] flex flex-col overflow-hidden rounded-xl border border-(--palette-line) bg-(--palette-surface) shadow-xl">
+        <div className="absolute right-full top-0 mr-1 z-40 w-72 max-h-[calc(100vh-12rem-var(--app-footer-h))] flex flex-col overflow-hidden rounded-xl border border-(--palette-line) bg-(--palette-surface) shadow-xl">
           <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-(--palette-line-soft)">
             <h3 className="text-sm font-semibold text-(--palette-ink)">{title}</h3>
             <button

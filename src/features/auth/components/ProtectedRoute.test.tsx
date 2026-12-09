@@ -17,6 +17,7 @@ vi.mock('@features/reportGeneration/hooks/useReportJobReconciler', () => ({
 }));
 vi.mock('./ForcedPasswordChange', () => ({ default: () => <div>forced change</div> }));
 vi.mock('./AccessWindowNotice', () => ({ AccessWindowNotice: () => null }));
+vi.mock('@shared/components/AppFooter', () => ({ default: () => null }));
 
 const user = (extra: Partial<User> = {}) => ({ id: '1', ...extra }) as User;
 

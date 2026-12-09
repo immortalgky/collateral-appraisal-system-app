@@ -357,5 +357,8 @@
     "start": "Start number",
     "end": "End number",
     "count": "Registered: {{n}} machine(s)"
+  },
+  "footer": {
+    "copyright": "© {{year}} Land and Houses Bank Public Company Limited"
   }
 }

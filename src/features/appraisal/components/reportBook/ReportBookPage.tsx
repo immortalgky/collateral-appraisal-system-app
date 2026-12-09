@@ -510,7 +510,7 @@ const ReportBookPage = ({
       <div
         className={clsx(
           'grid items-stretch gap-4',
-          stacked ? 'grid-cols-1' : 'h-[max(36rem,calc(100vh-18rem))]',
+          stacked ? 'grid-cols-1' : 'h-[max(36rem,calc(100vh-18rem-var(--app-footer-h)))]',
         )}
         style={
           stacked

@@ -357,5 +357,8 @@
     "start": "起始号",
     "end": "结束号",
     "count": "登记数量 {{n}} 台"
+  },
+  "footer": {
+    "copyright": "© {{year}} Land and Houses Bank Public Company Limited"
   }
 }

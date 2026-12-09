@@ -48,7 +48,7 @@ const Sidebar = ({ children }: { children: ReactNode }) => {
   return (
     <div
       className={clsx(
-        'flex flex-col flex-none border-l border-(--palette-line-soft) transition-all duration-200 sticky top-0 self-start max-h-[calc(100vh-12rem)] overflow-y-auto',
+        'flex flex-col flex-none border-l border-(--palette-line-soft) transition-all duration-200 sticky top-0 self-start max-h-[calc(100vh-12rem-var(--app-footer-h))] overflow-y-auto',
         openedWidth,
         'p-4',
       )}

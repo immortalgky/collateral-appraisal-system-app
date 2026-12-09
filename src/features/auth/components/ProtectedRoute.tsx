@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { startKeepAlive } from '@shared/api/userActivity';
+import AppFooter from '@shared/components/AppFooter';
 import * as appHub from '@shared/realtime/appHub';
 import { useAuthStore } from '../store.ts';
 import { refreshCurrentUser, useCurrentUser } from '../api.ts';
@@ -66,12 +67,14 @@ export function ProtectedRoute({ component }: { component: JSX.Element }) {
   }
 
   // The notice sits above every layout for the same reason the hubs do: a temporary account's
-  // window can close on any screen, and the countdown must not restart on navigation.
+  // window can close on any screen, and the countdown must not restart on navigation. The footer
+  // is here for the same reason: one per signed-in screen, whichever layout renders it.
   return (
     <>
       <SessionServices />
       <AccessWindowNotice />
       {component}
+      <AppFooter />
     </>
   );
 }

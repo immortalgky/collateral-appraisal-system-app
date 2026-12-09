@@ -59,7 +59,7 @@ const BulkActionToolbar = ({
   const action =
     'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/10';
   return (
-    <div className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2">
+    <div className="fixed bottom-[calc(var(--app-footer-h)+1.5rem)] left-1/2 z-40 -translate-x-1/2">
       <div className="flex items-center gap-1 rounded-xl bg-gray-900 py-1.5 pl-4 pr-1.5 text-white shadow-xl">
         <span className="mr-2 text-sm font-medium tabular-nums">
           {t('gallery.bulk.selected', { n: selectedCount })}

@@ -5,6 +5,7 @@ import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { leaveWithoutPrompt } from '@shared/api/forcedNavigation';
 import Icon from '@shared/components/Icon';
 import LanguageSwitcher from '@shared/components/LanguageSwitcher';
+import AppFooter from '@shared/components/AppFooter';
 import logo from '@assets/logo-lh-bank-white.svg';
 import skyline from '@assets/login-skyline.jpg';
 import { useAuthStore } from '../store';
@@ -256,12 +257,12 @@ function LoginPage() {
     // at the same top offset) so moving between the two does not shift the logo or the image. On
     // desktop the page never scrolls, the panel does; at 600px and below the page scrolls. max-[601px]
     // is "up to 600px": Tailwind's max-[N] is width < N.
-    <div className="flex h-screen bg-[#0a1428] supports-[height:100dvh]:h-dvh max-[601px]:h-auto max-[601px]:min-h-screen max-[601px]:supports-[height:100dvh]:min-h-dvh max-[601px]:flex-col">
+    <div className="relative flex h-screen bg-[#0a1428] supports-[height:100dvh]:h-dvh max-[601px]:h-auto max-[601px]:min-h-screen max-[601px]:supports-[height:100dvh]:min-h-dvh max-[601px]:flex-col">
       <div className="h-full flex-1 overflow-hidden max-[601px]:h-[160px] max-[601px]:flex-none">
         <img src={skyline} alt="" className="block h-full w-full object-cover" />
       </div>
 
-      <div className="flex h-full w-[40%] min-w-[380px] items-start overflow-y-auto pt-[max(0px,calc((100dvh-520px)/2))] max-[601px]:h-auto max-[601px]:w-auto max-[601px]:min-w-0 max-[601px]:flex-1 max-[601px]:items-stretch max-[601px]:overflow-visible max-[601px]:pt-0">
+      <div className="flex h-full w-[40%] min-w-[380px] items-start overflow-y-auto pt-[max(0px,calc((100dvh-520px)/2))] pb-(--app-footer-h) max-[601px]:pb-0 max-[601px]:h-auto max-[601px]:w-auto max-[601px]:min-w-0 max-[601px]:flex-1 max-[601px]:items-stretch max-[601px]:overflow-visible max-[601px]:pt-0">
         <div className="mx-auto flex w-full max-w-[380px] flex-col gap-[20px] p-[32px] max-[601px]:max-w-full max-[601px]:p-[24px]">
           <div className="flex items-center justify-between">
             <img src={logo} alt="LH Bank" className="w-[160px]" />
@@ -425,6 +426,13 @@ function LoginPage() {
           )}
         </div>
       </div>
+
+      {/* Pinned under the panel on desktop (the panel's bottom padding keeps the form clear of it);
+          the last row of the scrolling page at 600px and below. Copyright only: no /version call. */}
+      <AppFooter
+        anonymous
+        className="absolute right-0 bottom-0 w-[40%] min-w-[380px] bg-[#0a1428] text-white/55 max-[601px]:static max-[601px]:w-auto max-[601px]:min-w-0"
+      />
     </div>
   );
 }

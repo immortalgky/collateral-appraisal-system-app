@@ -15,7 +15,7 @@ const DeliveryBulkBar = ({ count, onRetry, onClear, disabled }: DeliveryBulkBarP
   if (count === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl bg-gray-800 py-2 pr-2 pl-4 text-sm text-gray-50 shadow-lg">
+    <div className="fixed bottom-[calc(var(--app-footer-h)+1.5rem)] left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl bg-gray-800 py-2 pr-2 pl-4 text-sm text-gray-50 shadow-lg">
       <span>{t('bulk.selected', { count })}</span>
       <Button
         size="sm"

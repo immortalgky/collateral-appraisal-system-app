@@ -69,7 +69,7 @@ function UploadProgressPanel() {
     // Above every dialog layer in the app (Modal is z-50, the follow-up dialogs go to z-[70]):
     // four of the five uploads that feed this panel are started from inside a modal, and at z-40
     // it spent the whole transfer behind the dimmed backdrop.
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[80] flex w-72 flex-col gap-2">
+    <div className="pointer-events-none fixed right-4 bottom-[calc(var(--app-footer-h)+1rem)] z-[80] flex w-72 flex-col gap-2">
       <span className="sr-only" role="status" aria-live="polite">
         {summary}
       </span>
