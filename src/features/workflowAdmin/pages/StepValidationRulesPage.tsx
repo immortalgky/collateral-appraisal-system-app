@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Button from '@shared/components/Button';
 import Icon from '@shared/components/Icon';
@@ -556,7 +557,9 @@ function StepModal({
 // ──────────────────────────────────────────────────────────────────────────────
 
 const StepValidationRulesPage = () => {
-  const [activityName, setActivityName] = useState('');
+  // Deep link from the workflow builder's Task panel: /admin/workflow-step-validation?activityId=<id>
+  const [searchParams] = useSearchParams();
+  const [activityName, setActivityName] = useState(searchParams.get('activityId') ?? '');
   const [rows, setRows] = useState<ProcessConfigRow[]>([]);
   const [editingRow, setEditingRow] = useState<{ row: ProcessConfigRow; idx: number } | null>(null);
   const [validationErrors, setValidationErrors] = useState<

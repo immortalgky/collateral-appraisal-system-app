@@ -13,4 +13,15 @@ export const workflowKeys = {
     versionId
       ? (['workflows', definitionId, 'instances', versionId] as const)
       : (['workflows', definitionId, 'instances'] as const),
+  runningInstancesPage: (
+    definitionId: string,
+    versionId: string | undefined,
+    take: number,
+    targetVersionId?: string,
+  ) =>
+    [
+      ...workflowKeys.runningInstances(definitionId, versionId),
+      take,
+      targetVersionId ?? null,
+    ] as const,
 };

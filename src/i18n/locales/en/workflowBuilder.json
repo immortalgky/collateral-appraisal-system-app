@@ -2,7 +2,8 @@
   "page": {
     "listTitle": "Workflow Definitions",
     "createNew": "Create New Workflow",
-    "empty": "No workflow definitions yet. Create your first one!"
+    "empty": "No workflow definitions yet. Create your first one!",
+    "untitled": "Untitled Workflow"
   },
   "list": {
     "columns": {
@@ -36,14 +37,20 @@
     "migrationFailed": "Migration failed",
     "failedToLoadPreview": "Failed to load preview. You can still publish without impact analysis.",
     "publishFailed": "Publish failed",
-    "failedToCreateDraft": "Failed to create a new draft version"
+    "failedToCreateDraft": "Failed to create a new draft version",
+    "validationIssues": "{{count}} validation problem(s)"
   },
   "toasts": {
     "workflowCreated": "Workflow created",
     "draftSaved": "Draft saved",
     "workflowPublished": "Workflow published (v{{version}})",
     "noInstancesSelected": "No instances selected for migration.",
-    "draftVersionCreated": "New draft version created — you can now edit"
+    "draftVersionCreated": "New draft version created — you can now edit",
+    "lintWarnings": "{{count}} validation problem(s) — highlighted on the canvas",
+    "arrangedReadOnly": "Arranged for readability — positions are not saved",
+    "overlapDraft": "Activities overlap — positions were left as saved",
+    "saveInProgress": "Saving… please try again in a moment",
+    "publishedNoMigrate": "Published — no earlier version to migrate from."
   },
   "toolbar": {
     "backToList": "Back to list",
@@ -55,7 +62,9 @@
     "publish": "Publish",
     "editNewVersion": "Edit (new version)",
     "autoLayoutTitle": "Auto-arrange nodes",
-    "settingsTitle": "Workflow Settings"
+    "settingsTitle": "Workflow Settings",
+    "publishedBanner": "v{{version}} is published and read-only — create a draft to edit",
+    "autoLayoutViewOnlyTitle": "Arrange for readability (view only — positions are not saved)"
   },
   "settings": {
     "title": "Workflow Settings",
@@ -87,8 +96,8 @@
       "activityName": "Activity Name",
       "assigneeRole": "Assignee Role",
       "assigneeGroup": "Assignee Group",
-      "initialAssignmentStrategy": "Initial Assignment Strategy",
-      "revisitAssignmentStrategy": "Revisit Assignment Strategy",
+      "initialAssignmentStrategy": "First assignment",
+      "revisitAssignmentStrategy": "When routed back",
       "timeoutDuration": "Timeout Duration (ISO 8601)",
       "requiredRoles": "Required Roles (comma-separated)",
       "assigneeVariable": "Assignee Variable",
@@ -100,7 +109,7 @@
       "conditionExpression": "Condition Expression",
       "expression": "Expression",
       "forkType": "Fork Type",
-      "maxConcurrency": "Max Concurrency (0 = unlimited)",
+      "maxConcurrency": "Max concurrency (blank = unlimited)",
       "forkNode": "Fork Node",
       "joinType": "Join Type",
       "timeoutMinutes": "Timeout (minutes, 0 = none)",
@@ -108,6 +117,7 @@
       "timeoutAction": "Timeout Action",
       "transitionType": "Transition Type",
       "condition": "Condition",
+      "conditionValueAsText": "Value is text (quoted)",
       "memberSourceType": "Source Type",
       "valueExpression": "Value Expression",
       "quorumType": "Quorum Type",
@@ -130,7 +140,24 @@
       "timerName": "Timer Name",
       "duration": "Duration (ISO 8601)",
       "scheduledTime": "Scheduled Time (optional)",
-      "allowEarlyCancellation": "Allow Early Cancellation"
+      "allowEarlyCancellation": "Allow Early Cancellation",
+      "taskType": "Task type",
+      "assignee": "Assignee (user code)",
+      "assignedTypeVariable": "Assigned-type variable",
+      "sameAssigneeAsActivity": "Same assignee as activity",
+      "excludeAssigneesFrom": "Exclude assignees of (comma-separated)",
+      "members": "Members (comma-separated usernames)",
+      "committeeCode": "Committee code",
+      "targetVote": "Approving vote",
+      "priority": "Priority",
+      "fanOutVariable": "Fan-out variable",
+      "dueAtVariable": "Due-date variable",
+      "onTimeoutComplete": "On timeout, complete as",
+      "initialStage": "Initial stage",
+      "actionTo": "Move to stage",
+      "actionToStage": "Move to \"{{stage}}\"",
+      "decisionClicked": "When the user clicks",
+      "decisionWriteMyself": "Write expression myself"
     },
     "placeholders": {
       "workflowStart": "Workflow Start",
@@ -169,14 +196,24 @@
       "routingConditionNameHint": "Condition name",
       "routingExpressionHint": "Expression",
       "selectForkNode": "Select fork node...",
-      "selectTargetActivity": "Select target activity…",
       "actionValueHint": "e.g. approve",
       "actionLabelHint": "e.g. Approve",
       "actionConditionHint": "e.g. status == 'pending'",
       "inputMappingKeyHint": "Key",
       "inputMappingValueHint": "Value / variable",
       "selectType": "Select type",
-      "selectPurpose": "Select purpose"
+      "selectPurpose": "Select purpose",
+      "selectActivity": "Select activity...",
+      "missingFork": "{{id}} (not in this workflow)",
+      "outputMappingKeyHint": "Output",
+      "outputMappingValueHint": "Variable",
+      "branchConditionHint": "Condition, e.g. amount > 1000",
+      "firstStage": "First stage",
+      "stageNameHint": "Stage name",
+      "noNextStage": "No next stage",
+      "completeResultHint": "or complete as...",
+      "missingStage": "{{name}} (missing stage)",
+      "unnamedStage": "(unnamed stage)"
     },
     "hints": {
       "conditionRouting": "Routes to \"true\" or \"false\" output based on this expression",
@@ -186,7 +223,39 @@
       "autoApprovalHint": "Requests below this value are auto-approved. 0 = disabled.",
       "scheduledTimeHint": "Leave blank to use duration from trigger time",
       "internalFollowupRouting": "Routes to <1>staff_selected</1> when internal followup staff is found, or <1>no_match</1> otherwise.",
-      "dynamicPropertiesCount": "This activity type has {{count}} configurable properties. Edit them via the raw JSON schema for now."
+      "dynamicPropertiesCount": "This activity type has {{count}} configurable properties. Edit them via the raw JSON schema for now.",
+      "compoundCondition": "Compound condition (&& / ||) — edit as raw text; the builder handles a single clause only",
+      "systemTask": "A system task is completed by the engine: no assignee group or strategy is needed.",
+      "assignee": "Used by the Manual strategy: the user who always gets this task.",
+      "assignedTypeVariable": "Optional variable holding 1 (a person) or 2 (a group) for the variable assignee.",
+      "sameAssigneeAsActivity": "The task goes to whoever completed that earlier activity in this instance.",
+      "commaSeparated": "Separate values with commas.",
+      "excludeAssigneesFrom": "Activity ids, or activityId:stage for a fan-out stage.",
+      "members": "Every member votes; with no quorum set, all of them must vote.",
+      "committeeCode": "Members, quorum and majority come from this committee.",
+      "targetVote": "The vote that approves the round (also the outcome it emits). Default approve.",
+      "committeeOwnsQuorum": "Quorum and majority come from the committee, not from this activity.",
+      "forkType": {
+        "all": "All branches start.",
+        "any": "All branches start; the Join may continue after the first finishes.",
+        "conditional": "Only branches whose condition is true start."
+      },
+      "maxConcurrency": "Leave blank for no limit.",
+      "branches": "Each branch is one output port. Draw its transition from that port.",
+      "joinFork": "The Fork activity whose branches this Join waits for.",
+      "joinType": "Only 'all' is supported: the Join waits for every branch.",
+      "timeoutMinutes": "0 means no timeout.",
+      "fanOutActivityName": "Task name shown to each company. Defaults to the activity id.",
+      "fanOutVariable": "Workflow variable holding the list of company ids (Guid[]).",
+      "dueAtVariable": "Optional workflow variable holding the due date.",
+      "onTimeoutComplete": "Result recorded for a company that misses the due date, for example Declined.",
+      "fanOutLegacyGroup": "Used only when there are no stages. Defaults to ExtAdmin.",
+      "stages": "Each company moves through the stages in order (for example maker, then checker).",
+      "initialStage": "Must be one of the stage names. Blank = the first stage.",
+      "stageReferenced": "Referenced by {{refs}}. Change those first to remove this stage.",
+      "activityNameLocked": "Used by running configuration (assignment, pipelines), so it can't be changed once published.",
+      "activityNameMustBe": "Must be '{{name}}': running configuration uses it.",
+      "strategyOrder": "Tried in order: the first strategy that finds an assignee wins. If none does, the task goes to the admin pool only when the assignment override page enables it; otherwise it errors."
     },
     "sections": {
       "assignment": "Assignment",
@@ -201,7 +270,10 @@
       "memberSource": "Member Source",
       "quorumMajority": "Quorum & Majority",
       "voteMovements": "Vote Movements",
-      "properties": "Properties"
+      "properties": "Properties",
+      "outputMappings": "Output mappings",
+      "stages": "Stages",
+      "stageAssignment": "Assignment"
     },
     "checkboxes": {
       "canRaiseFollowup": "Can Raise Followup",
@@ -223,7 +295,8 @@
       "internalFollowupSelection": "Internal Followup Selection",
       "requestSubmission": "Request Submission",
       "adminReviewActivity": "Admin Review Activity",
-      "timerActivity": "Timer Activity"
+      "timerActivity": "Timer Activity",
+      "fanOutTask": "Fan-out Task"
     },
     "buttons": {
       "addDecision": "+ Add Decision",
@@ -235,7 +308,16 @@
       "addThreshold": "+ Add Threshold",
       "addVoteMovement": "+ Add Vote Movement",
       "rawMode": "Raw",
-      "builderMode": "Builder"
+      "builderMode": "Builder",
+      "addOutputMapping": "+ Add mapping",
+      "removeBranch": "Remove branch",
+      "addStage": "+ Add stage",
+      "removeStage": "Remove stage",
+      "restoreActivityName": "Restore '{{name}}'",
+      "strategyUp": "Move {{strategy}} up",
+      "strategyDown": "Move {{strategy}} down",
+      "strategyRemove": "Remove {{strategy}}",
+      "addStrategy": "+ Add strategy"
     },
     "actionFields": {
       "value": "Value",
@@ -258,7 +340,13 @@
       "roundRobin": "Round Robin",
       "previousOwner": "Previous Owner",
       "pool": "Pool",
-      "variableAssignee": "Variable Assignee"
+      "variableAssignee": "Variable Assignee",
+      "manual": "Manual (fixed assignee)",
+      "random": "Random",
+      "workloadBased": "Workload based",
+      "supervisor": "Supervisor",
+      "teamConstrained": "Team constrained",
+      "sameAssigneeAsActivity": "Same assignee as activity"
     },
     "selectionMethods": {
       "roundrobin": "Round Robin",
@@ -266,26 +354,37 @@
     },
     "forkTypes": {
       "parallel": "Parallel",
-      "inclusive": "Inclusive"
+      "inclusive": "Inclusive",
+      "all": "All branches",
+      "any": "Any (first to finish)",
+      "conditional": "Conditional"
     },
     "joinTypes": {
       "all": "All (wait for all branches)",
       "any": "Any (first branch to complete)",
-      "nOfM": "N of M"
+      "nOfM": "N of M",
+      "first": "First (first branch to complete)",
+      "majority": "Majority"
     },
     "mergeStrategies": {
       "merge": "Merge all outputs",
       "first": "Use first completed",
-      "last": "Use last completed"
+      "last": "Use last completed",
+      "combine": "Combine all outputs",
+      "override": "Later overrides earlier"
     },
     "timeoutActions": {
       "continue": "Continue",
       "cancel": "Cancel",
-      "error": "Error"
+      "error": "Error",
+      "fail": "Fail the workflow",
+      "proceed": "Proceed with what finished"
     },
     "transitionTypes": {
       "normal": "Normal (unconditional)",
-      "conditional": "Conditional"
+      "conditional": "Conditional",
+      "exception": "Exception",
+      "timeout": "Timeout"
     },
     "memberSourceTypes": {
       "inline": "Inline",
@@ -294,7 +393,10 @@
     },
     "quorumTypes": {
       "count": "Count",
-      "percent": "Percent"
+      "percent": "Percent",
+      "all": "All members",
+      "Fixed": "Fixed count",
+      "Percentage": "Percentage"
     },
     "thresholds": {
       "title": "Thresholds"
@@ -317,6 +419,23 @@
     },
     "defaultDecision": {
       "none": "None"
+    },
+    "taskTypes": {
+      "human": "Human task",
+      "system": "System task"
+    },
+    "majorityTypes": {
+      "Simple": "Simple (more than half)",
+      "TwoThirds": "Two thirds",
+      "Unanimous": "Unanimous",
+      "FixedCount": "Fixed count"
+    },
+    "variables": {
+      "insert": "Insert variable",
+      "sourceVariable": "workflow variable",
+      "sourceTask": "button clicked in {{name}}",
+      "sourceApproval": "outcome of {{name}}",
+      "sourceEngine": "set by the engine"
     }
   },
   "validation": {
@@ -339,7 +458,18 @@
     "propertyAddressRequired": "Property address is required",
     "purposeRequired": "Purpose is required",
     "durationRequired": "Duration is required",
-    "workflowNameRequired": "Workflow name is required"
+    "workflowNameRequired": "Workflow name is required",
+    "numberMin": "Enter a number of {{min}} or more",
+    "durationFormat": "Use an ISO-8601 duration, for example PT72H or P2D",
+    "forkRequired": "Choose the Fork this Join waits for",
+    "fanOutVariableRequired": "Fan-out variable is required",
+    "stageNameRequired": "Stage name is required",
+    "actionValueRequired": "Action value is required",
+    "membersRequired": "Add at least one member",
+    "committeeCodeRequired": "Committee code is required",
+    "switchCaseOperator": "A single '=' is read as text and never matches. Use '{{suggestion}}'",
+    "duplicateOutcomeKey": "Another outcome already uses this name",
+    "duplicateKey": "Another row already uses this name"
   },
   "publish": {
     "title": "Publish Workflow",
@@ -359,23 +489,21 @@
     },
     "publishAndMigrate": "Publish & Migrate",
     "publishButton": "Publish",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "validationBlocked": "Fix these {{count}} problem(s) before publishing"
   },
   "migrate": {
     "title": "Migrate Running Instances",
     "bulkSafeLabel": "All Safe → Migrate",
     "bulkUnsafeLabel": "All Unsafe → Pin",
     "clearAll": "Clear all",
-    "footer": "{{bump}} migrating · {{remap}} remapping · {{skip}} pinned",
+    "footer": "{{bump}} migrating · {{skip}} pinned",
     "applyMigration": "Apply migration",
     "selectInstancePrompt": "Select an instance to configure its migration action.",
     "breakingChangesTitle": "Breaking changes",
     "actions": {
       "migrateLabel": "Migrate to new version",
       "pinLabel": "Leave pinned on old version",
-      "manualRemap": "Manual remap",
-      "cancelInstance": "Cancel instance",
-      "cancelInstanceHint": "— use the cancel endpoint separately",
       "recommended": "recommended"
     },
     "resultModal": {
@@ -383,8 +511,9 @@
       "migrated": "migrated",
       "failed": "failed",
       "skipped": "skipped",
-      "errorsTitle": "Errors",
-      "done": "Done"
+      "done": "Done",
+      "resultsTitle": "Per instance",
+      "by": "By {{user}}"
     },
     "table": {
       "noInstances": "No running instances on the previous version — nothing to migrate.",
@@ -399,13 +528,18 @@
       "actionLabels": {
         "none": "—",
         "migrate": "Migrate",
-        "pinned": "Pinned",
-        "remap": "Remap: {{activityId}}"
+        "pinned": "Pinned"
       },
       "classification": {
         "unknown": "Unknown"
       }
-    }
+    },
+    "currentlyAt": "Currently at:",
+    "breakingChangesAll": "None of the breaking changes name this activity — showing all of them.",
+    "capped": "Showing {{shown}} of {{total}} instances",
+    "cappedTitle": "The list is capped; migrate these and reopen the page for the rest.",
+    "refreshFailed": "Could not refresh the list: the rows shown may be out of date.",
+    "retry": "Retry"
   },
   "versionHistory": {
     "title": "Version History",
@@ -423,6 +557,268 @@
   "canvas": {
     "toolbar": {
       "autoLayout": "Auto Layout"
+    }
+  },
+  "node": {
+    "next": "Next",
+    "start": "Start",
+    "onCompletion": "On completion",
+    "branches": "Branches",
+    "allJoined": "All joined",
+    "signalReceived": "Signal received",
+    "noTransition": "no transition",
+    "backHidden": "A route-back transition leaves here (hidden)",
+    "decisions_one": "{{count}} decision",
+    "decisions_other": "{{count}} decisions",
+    "open_one": "{{count}} open",
+    "open_other": "{{count}} open",
+    "strategies_one": "{{count}} strategy",
+    "strategies_other": "{{count}} strategies",
+    "committee": "{{type}} committee",
+    "rules_one": "{{count}} rule",
+    "rules_other": "{{count}} rules"
+  },
+  "edge": {
+    "noCondition": "(no condition)",
+    "waypointHint": "dbl-click to add bend · shift+drag to snap · shift+dbl-click to straighten",
+    "delete": "Delete transition"
+  },
+  "toolbarV2": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "routeBacks": "Route-backs",
+    "routeBacksTitle": "Show or hide route-back transitions",
+    "problems": "Problems",
+    "versions": "Versions",
+    "save": "Save",
+    "saveTitle": "Save draft (Ctrl+S)",
+    "saved": "Saved {{time}}",
+    "unsaved": "Unsaved changes",
+    "publishBlocked": "Fix {{count}} problem(s) before publishing",
+    "noVersion": "No version to publish yet — save first",
+    "settings": "Settings",
+    "fitView": "Fit all activities"
+  },
+  "problems": {
+    "title": "Problems",
+    "none": "No problems",
+    "summary": "{{errors}} errors · {{warnings}} warnings",
+    "summaryErrors_one": "{{count}} error",
+    "summaryErrors_other": "{{count}} errors",
+    "summaryWarnings_one": "{{count}} warning",
+    "summaryWarnings_other": "{{count}} warnings",
+    "collapse": "Collapse problems",
+    "expand": "Expand problems",
+    "go": "Go",
+    "error": "Error",
+    "warning": "Warning",
+    "issue": {
+      "startCount": "Expected exactly one Start activity, found {{count}}",
+      "noEnd": "Workflow has no End activity",
+      "danglingTransition": "Transition {{id}} references a missing activity",
+      "conditionRequired": "Conditional transition {{id}} has no condition",
+      "unknownHandle": "Transition {{id}} leaves from outcome '{{handle}}' which {{name}} does not have",
+      "noOutgoing": "{{name}} has no outgoing transition",
+      "outcomeUnrouted": "{{name}}: outcome '{{outcome}}' has no transition",
+      "duplicateCondition": "{{name}}: transitions {{first}} and {{second}} have the same condition",
+      "unreachable": "{{name}} is not reachable from Start",
+      "forkNoBranches": "Fork '{{name}}' needs at least one branch",
+      "forkBranchIdMissing": "{{name}}: every branch needs an id",
+      "forkBranchIdDuplicate": "{{name}}: duplicate branch id '{{branch}}'",
+      "forkBranchName": "{{name}}: branch '{{branch}}' needs a name",
+      "forkBranchUnrouted": "{{name}}: branch '{{branch}}' has no outgoing transition",
+      "forkEdgeBranch": "{{name}}: transition {{id}} does not start a known branch (branchId '{{branch}}')",
+      "forkType": "{{name}}: fork type must be {{allowed}}",
+      "forkMaxConcurrency": "{{name}}: max concurrency must be a number greater than 0",
+      "joinForkRequired": "{{name}}: choose the Fork this Join waits for",
+      "joinForkMissing": "{{name}}: '{{forkId}}' is not a Fork activity in this workflow",
+      "joinMerge": "{{name}}: merge strategy must be {{allowed}}",
+      "joinTimeoutAction": "{{name}}: timeout action must be {{allowed}}",
+      "joinTimeoutMinutes": "{{name}}: timeout minutes must be a number, 0 or more",
+      "fanOutInitialStage": "{{name}}: initial stage '{{stage}}' is not one of its stages",
+      "fanOutActionStage": "{{name}}: action '{{action}}' of stage '{{from}}' moves to '{{stage}}', which does not exist",
+      "joinTypeOnlyAll": "{{name}}: join type '{{value}}' is not supported, only 'all' is",
+      "outcomeKeyChars": "{{name}}: outcome '{{key}}' must not contain quotes or backslashes",
+      "activityNameLocked": "{{name}}: activity name is '{{current}}' but must stay '{{locked}}': running configuration uses it",
+      "activityNameInvalid": "{{name}}: activity name must be non-empty text, or left out (the activity id is used then)",
+      "activityNameDuplicate": "{{name}}: activity name '{{effective}}' is already used by '{{other}}'",
+      "forkBranchActivity": "Activity '{{name}}' ({{type}}) cannot run inside a branch of Fork '{{fork}}' (before its Join)",
+      "forkJoinMismatch": "{{name}}: this Join waits for '{{forkId}}', but a branch of Fork '{{fork}}' reaches it",
+      "unknownDecisionVariable": "{{name}}: '{{variable}}' belongs to no activity in this workflow (it is built from an activity id, with '-' written as '_')",
+      "unknownDecisionVariableOwn": "{{name}}: '{{variable}}' belongs to no activity in this workflow. This activity's own variable is '{{suggestion}}'",
+      "unknownDecisionVariableTransition": "Transition {{id}}: '{{variable}}' belongs to no activity in this workflow (it is built from an activity id, with '-' written as '_')",
+      "invalidSwitchCaseOperator": "{{name}}: case '{{case}}' starts with a single '=', which is read as plain text and never matches. Use '{{suggestion}}'",
+      "forkBranchNeverJoins": "This step is inside a parallel branch but has no way out to the Join (the Join would wait forever)",
+      "forkWithoutJoin": "No Join waits for this Fork: add a Join and choose this Fork in it",
+      "duplicateJoinForFork": "Another Join already waits for this Fork: a Fork has exactly one Join",
+      "variablesInvalid": "Some workflow variables are not valid yet and are not saved: fix or remove them in the variables list"
+    }
+  },
+  "panelV2": {
+    "empty": "Select an activity or transition",
+    "properties": "Properties",
+    "transitions": "Transitions",
+    "outgoing": "Outgoing ({{count}})",
+    "incoming": "Incoming ({{count}})",
+    "noOutgoing": "No outgoing transitions",
+    "noIncoming": "No incoming transitions",
+    "noCondition": "(no condition)",
+    "portless": "·",
+    "id": "ID",
+    "decisionVariable": "Decision variable",
+    "copy": "Copy {{value}}",
+    "copied": "Copied {{value}}",
+    "copyFailed": "Could not copy"
+  },
+  "paletteV2": {
+    "search": "Search activities",
+    "noMatch": "No activity matches",
+    "readOnly": "Read-only. Create a draft to add activities.",
+    "groups": {
+      "controlFlow": "Control flow",
+      "humanTask": "Human task",
+      "routing": "Routing",
+      "integration": "Integration"
+    }
+  },
+  "versionsV2": {
+    "openReadOnly": "Open read-only",
+    "openDraft": "Open draft",
+    "viewingBanner": "Viewing v{{version}} ({{status}}) read-only",
+    "backToLatest": "Back to latest",
+    "note": "Waiting instances keep running the version they started on until migrated.",
+    "discardConfirm": "You have unsaved changes. Discard them and open another version?",
+    "running": "Running",
+    "delete": "Delete",
+    "deleteConfirm": "Delete draft v{{version}}? This cannot be undone.",
+    "deleted": "Draft deleted.",
+    "deleteNotDraft": "Only draft versions can be deleted.",
+    "deleteFailed": "Could not delete the version."
+  },
+  "crossLinks": {
+    "title": "Where assignment is defined",
+    "thisPanel": "this panel",
+    "database": "Database",
+    "overrideBadge": "Assignment override in DB",
+    "overrideHint": "A row in the assignment override table wins over the JSON above.",
+    "noOverride": "No override — the JSON above is what runs",
+    "openOverrides": "Open assignment overrides",
+    "pipeline": "Pipeline",
+    "openPipeline": "Pipeline steps",
+    "firstAssignment": "First assignment",
+    "routedBack": "Routed back"
+  },
+  "concurrency": {
+    "title": "Draft modified elsewhere",
+    "message": "This draft was modified by {{user}} at {{time}}. Reload to get the latest version — your unsaved changes will be lost.",
+    "reload": "Reload",
+    "keepEditing": "Keep editing",
+    "saveBlocked": "Saving is blocked until you reload the draft.",
+    "unknownUser": "another user",
+    "unknownTime": "an unknown time",
+    "reloaded": "Draft reloaded.",
+    "reloadFailed": "Could not reload the draft."
+  },
+  "activityTypes": {
+    "StartActivity": {
+      "name": "Start",
+      "description": "Entry point of the workflow"
+    },
+    "EndActivity": {
+      "name": "End",
+      "description": "Terminates the workflow"
+    },
+    "TaskActivity": {
+      "name": "Task",
+      "description": "Human task assigned to a role or group"
+    },
+    "RoutingActivity": {
+      "name": "Routing",
+      "description": "Routes by evaluated conditions"
+    },
+    "CompanySelectionActivity": {
+      "name": "Company Selection",
+      "description": "Picks an external appraisal company"
+    },
+    "IfElseActivity": {
+      "name": "If / Else",
+      "description": "Two-way branch on a condition"
+    },
+    "SwitchActivity": {
+      "name": "Switch",
+      "description": "Multi-way branch on an expression"
+    },
+    "ForkActivity": {
+      "name": "Fork",
+      "description": "Runs branches in parallel"
+    },
+    "JoinActivity": {
+      "name": "Join",
+      "description": "Waits for parallel branches"
+    },
+    "ApprovalActivity": {
+      "name": "Approval",
+      "description": "Committee or approver decision"
+    },
+    "MeetingActivity": {
+      "name": "Meeting",
+      "description": "Committee meeting agenda item"
+    },
+    "AwaitSignalActivity": {
+      "name": "Await Signal",
+      "description": "Waits for an external signal"
+    },
+    "InternalFollowupSelectionActivity": {
+      "name": "Internal Follow-up",
+      "description": "Picks the internal follow-up path"
+    },
+    "FanOutTaskActivity": {
+      "name": "Fan-out Task",
+      "description": "One task per item, staged"
+    }
+  },
+  "variables": {
+    "title": "Workflow variables",
+    "hint": "Starting values every instance begins with. Expressions and mappings refer to these names.",
+    "name": "Variable name",
+    "type": "Type",
+    "value": "Value",
+    "namePlaceholder": "name",
+    "add": "+ Add variable",
+    "remove": "Remove variable",
+    "types": {
+      "string": "text",
+      "number": "number",
+      "boolean": "yes/no",
+      "json": "json"
+    },
+    "valuePlaceholder": {
+      "string": "value",
+      "number": "0",
+      "boolean": "",
+      "json": "null, [], {}"
+    },
+    "errors": {
+      "duplicate": "Another variable already uses this name",
+      "invalid": "Not a valid value for this type; not saved yet",
+      "name": "Give the variable a name (or remove the row)"
+    },
+    "saveBlocked": "Fix the workflow variables before saving: some rows are not valid yet"
+  },
+  "newActivity": {
+    "title": "New {{type}}",
+    "name": "Name",
+    "id": "ID",
+    "idHint": "Lowercase letters, digits and '-', starting with a letter (up to {{max}} characters).",
+    "idPermanent": "The ID cannot be changed after the activity is created.",
+    "decisionVariable": "Decision variable:",
+    "cancel": "Cancel",
+    "create": "Create",
+    "errors": {
+      "nameTaken": "Another activity already has this name (or a published version used it).",
+      "idFormat": "Use lowercase letters, digits and '-', starting with a letter.",
+      "idTooLong": "The ID can have at most {{max}} characters.",
+      "idTaken": "This ID is already used by another activity (or by a published version)."
     }
   }
 }

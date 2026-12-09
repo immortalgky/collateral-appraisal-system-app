@@ -13,6 +13,10 @@ export const ACCENT_CLASSES: Record<
     dot: string;
     glow: string;
     softRing: string;
+    /** Soft background for the type icon chip on a node card. */
+    tint: string;
+    /** Flat colour for SVG consumers (MiniMap) that cannot read CSS classes. */
+    hex: string;
   }
 > = {
   primary: {
@@ -24,6 +28,8 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-primary',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--p)/0.45)]',
     softRing: 'ring-primary/20',
+    tint: 'bg-primary/10',
+    hex: '#0D9488',
   },
   secondary: {
     bg: 'bg-secondary',
@@ -34,6 +40,8 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-secondary',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--s)/0.45)]',
     softRing: 'ring-secondary/20',
+    tint: 'bg-secondary/10',
+    hex: '#7C3AED',
   },
   success: {
     bg: 'bg-success',
@@ -44,6 +52,8 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-success',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--su)/0.45)]',
     softRing: 'ring-success/20',
+    tint: 'bg-success/10',
+    hex: '#22C55E',
   },
   warning: {
     bg: 'bg-warning',
@@ -54,6 +64,8 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-warning',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--wa)/0.45)]',
     softRing: 'ring-warning/20',
+    tint: 'bg-warning/10',
+    hex: '#F59E0B',
   },
   error: {
     bg: 'bg-error',
@@ -64,6 +76,8 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-error',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--er)/0.45)]',
     softRing: 'ring-error/20',
+    tint: 'bg-error/10',
+    hex: '#EF4444',
   },
   info: {
     bg: 'bg-info',
@@ -74,6 +88,20 @@ export const ACCENT_CLASSES: Record<
     dot: 'bg-info',
     glow: 'shadow-[0_8px_24px_-6px_hsl(var(--in)/0.45)]',
     softRing: 'ring-info/20',
+    tint: 'bg-info/10',
+    hex: '#0284C7',
+  },
+  neutral: {
+    bg: 'bg-neutral',
+    gradient: 'bg-gradient-to-br from-neutral to-neutral/70',
+    ring: 'ring-neutral',
+    border: 'border-neutral',
+    text: 'text-neutral',
+    dot: 'bg-neutral',
+    glow: 'shadow-[0_8px_24px_-6px_hsl(var(--n)/0.45)]',
+    softRing: 'ring-neutral/20',
+    tint: 'bg-neutral/10',
+    hex: '#64748B',
   },
 };
 
@@ -132,14 +160,19 @@ const ACTIVITY_VISUALS: Record<string, ActivityVisual> = {
   ApprovalActivity: {
     iconName: 'circle-check',
     iconStyle: 'solid',
-    accentColor: 'success',
+    accentColor: 'secondary',
     label: 'Approval',
   },
-  MeetingActivity: { iconName: 'users', iconStyle: 'solid', accentColor: 'info', label: 'Meeting' },
+  MeetingActivity: {
+    iconName: 'users',
+    iconStyle: 'solid',
+    accentColor: 'warning',
+    label: 'Meeting',
+  },
   AwaitSignalActivity: {
     iconName: 'signal-stream',
     iconStyle: 'solid',
-    accentColor: 'info',
+    accentColor: 'neutral',
     label: 'Await Signal',
   },
   InternalFollowupSelectionActivity: {
@@ -148,26 +181,34 @@ const ACTIVITY_VISUALS: Record<string, ActivityVisual> = {
     accentColor: 'info',
     label: 'Internal Followup',
   },
-  RequestSubmissionActivity: {
-    iconName: 'file-lines',
-    iconStyle: 'solid',
-    accentColor: 'primary',
-    label: 'Request Submission',
-  },
-  AdminReviewActivity: {
-    iconName: 'clipboard-check',
-    iconStyle: 'solid',
-    accentColor: 'primary',
-    label: 'Admin Review',
-  },
-  TimerActivity: { iconName: 'clock', iconStyle: 'solid', accentColor: 'warning', label: 'Timer' },
 };
 
 const FALLBACK_VISUAL: ActivityVisual = {
   iconName: 'diagram-project',
   iconStyle: 'solid',
-  accentColor: 'primary',
+  accentColor: 'neutral',
   label: 'Activity',
+};
+
+/** Palette grouping (mock): Control flow / Human task / Routing / Integration. */
+export const ACTIVITY_GROUP: Record<
+  string,
+  'controlFlow' | 'humanTask' | 'routing' | 'integration'
+> = {
+  StartActivity: 'controlFlow',
+  EndActivity: 'controlFlow',
+  IfElseActivity: 'controlFlow',
+  SwitchActivity: 'controlFlow',
+  ForkActivity: 'controlFlow',
+  JoinActivity: 'controlFlow',
+  TaskActivity: 'humanTask',
+  ApprovalActivity: 'humanTask',
+  MeetingActivity: 'humanTask',
+  RoutingActivity: 'routing',
+  CompanySelectionActivity: 'routing',
+  InternalFollowupSelectionActivity: 'routing',
+  AwaitSignalActivity: 'integration',
+  FanOutTaskActivity: 'integration',
 };
 
 export function getActivityVisual(type: string): ActivityVisual {

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useMigrationStore } from '../../hooks/useMigrationStore';
+import { effectiveAction } from '../../utils/migrationActions';
 import type { RunningInstanceSummary, InstanceImpact, MigrationAction } from '../../types';
 
 interface Props {
   instances: RunningInstanceSummary[];
-  classifications: Record<string, InstanceImpact>;
+  classifications: Partial<Record<string, InstanceImpact>>;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -13,8 +14,7 @@ function useActionLabel(action: MigrationAction | undefined): string {
   const { t } = useTranslation('workflowBuilder');
   if (!action) return t('migrate.table.actionLabels.none');
   if (action.kind === 'bump') return t('migrate.table.actionLabels.migrate');
-  if (action.kind === 'skip') return t('migrate.table.actionLabels.pinned');
-  return t('migrate.table.actionLabels.remap', { activityId: action.newActivityId });
+  return t('migrate.table.actionLabels.pinned');
 }
 
 function ActionLabel({ action }: { action: MigrationAction | undefined }) {
@@ -50,7 +50,7 @@ export function InstanceTable({ instances, classifications, selectedId, onSelect
         <tbody>
           {instances.map(inst => {
             const classification = classifications[inst.id];
-            const action = actions[inst.id];
+            const action = effectiveAction(actions[inst.id], classification);
             const isSelected = inst.id === selectedId;
 
             return (

@@ -8,10 +8,38 @@ import type {
   ActivityTypeDefinition,
   PublishImpactReport,
   PublishVersionResponse,
-  RunningInstanceSummary,
   MigrateInstancesRequest,
   MigrateInstancesResult,
+  SaveDraftSchemaResponse,
+  ValidateWorkflowResponse,
+  ValidationIssue,
 } from '../types';
+import { toDraftConflict, type DraftConflict } from '../utils/draftConflict';
+import {
+  bodyErrorMessage,
+  toSaveValidationFailure,
+  type SaveValidationFailure,
+} from '../utils/saveFailure';
+import { toInstancesPage } from '../utils/instancesPage';
+
+/** Thrown by save/create when the backend answers 422 (structurally invalid schema). */
+export type SaveValidationError = Error & { failure: SaveValidationFailure };
+
+export function isSaveValidationError(err: unknown): err is SaveValidationError {
+  return err instanceof Error && 'failure' in err;
+}
+
+/** Re-throw a 422 as a SaveValidationError; anything else passes through. */
+function rethrowSaveFailure(err: unknown): never {
+  const res = (err as { response?: { status: number; data: unknown } })?.response;
+  const failure = toSaveValidationFailure(res?.status, res?.data);
+  if (failure) {
+    const e = new Error('SAVE_VALIDATION_FAILED') as SaveValidationError;
+    e.failure = failure;
+    throw e;
+  }
+  throw err;
+}
 
 // === Activity Types ===
 
@@ -51,17 +79,20 @@ export function useCreateDefinition() {
       description: string;
       category: string;
       workflowSchema: WorkflowSchema;
-      createdBy: string;
     }) => {
-      const { data } = await axiosInstance.post<{
-        id: string;
-        versionId: string;
-        name: string;
-        version: number;
-        isValid: boolean;
-        validationErrors: string[];
-      }>('/api/workflows/definitions', payload);
-      return data;
+      try {
+        const { data } = await axiosInstance.post<{
+          id: string;
+          versionId: string;
+          name: string;
+          version: number;
+          isValid: boolean;
+          validationErrors: ValidationIssue[];
+        }>('/api/workflows/definitions', payload);
+        return data;
+      } catch (err: unknown) {
+        rethrowSaveFailure(err);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: workflowKeys.definitions() });
@@ -82,7 +113,6 @@ export function useUpdateDefinition() {
       description: string;
       category: string;
       isActive: boolean;
-      updatedBy: string;
     }) => {
       const { data } = await axiosInstance.put(
         `/api/workflows/definitions/${definitionId}`,
@@ -141,19 +171,13 @@ export function useCreateDraft() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      definitionId,
-      createdBy,
-    }: {
-      definitionId: string;
-      createdBy: string;
-    }) => {
+    mutationFn: async ({ definitionId }: { definitionId: string }) => {
       const { data } = await axiosInstance.post<{
         isSuccess: boolean;
         versionId: string;
         version: number;
         errorMessage: string | null;
-      }>(`/api/workflows/definitions/${definitionId}/versions`, { createdBy });
+      }>(`/api/workflows/definitions/${definitionId}/versions`, {});
       return data;
     },
     onSuccess: (_, variables) => {
@@ -167,6 +191,13 @@ export function useCreateDraft() {
   });
 }
 
+/** Thrown by useSaveDraftSchema when someone else saved the draft since it was loaded. */
+export type DraftConflictError = Error & { conflict: DraftConflict };
+
+export function isDraftConflictError(err: unknown): err is DraftConflictError {
+  return err instanceof Error && 'conflict' in err;
+}
+
 export function useSaveDraftSchema() {
   const queryClient = useQueryClient();
 
@@ -175,21 +206,31 @@ export function useSaveDraftSchema() {
       definitionId,
       versionId,
       workflowSchema,
-      updatedBy,
+      expectedUpdatedOn,
     }: {
       definitionId: string;
       versionId: string;
       workflowSchema: WorkflowSchema;
-      updatedBy: string;
+      /** `updatedOn` of the version as loaded; the backend rejects a stale one with 409. */
+      expectedUpdatedOn: string | null;
     }) => {
-      const { data } = await axiosInstance.put<{
-        isSuccess: boolean;
-        errorMessage: string | null;
-      }>(`/api/workflows/definitions/${definitionId}/versions/${versionId}/schema`, {
-        workflowSchema,
-        updatedBy,
-      });
-      return data;
+      try {
+        const { data } = await axiosInstance.put<SaveDraftSchemaResponse>(
+          `/api/workflows/definitions/${definitionId}/versions/${versionId}/schema`,
+          // the string exactly as GET returned it (server compares at ms precision); omitted = no check
+          { workflowSchema, expectedUpdatedOn: expectedUpdatedOn ?? undefined },
+        );
+        return data;
+      } catch (err: unknown) {
+        const res = (err as { response?: { status: number; data: unknown } })?.response;
+        const conflict = toDraftConflict(res?.data);
+        if (conflict) {
+          const e = new Error('DRAFT_CONFLICT') as DraftConflictError;
+          e.conflict = conflict;
+          throw e;
+        }
+        rethrowSaveFailure(err);
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
@@ -202,6 +243,25 @@ export function useSaveDraftSchema() {
   });
 }
 
+export type PublishError = Error & {
+  impactReport?: PublishImpactReport;
+  /** The server's own words for the 409 (`error` / `detail`), when it sent any. */
+  serverMessage?: string | null;
+  validationErrors?: ValidationIssue[];
+};
+
+export function useValidateWorkflow() {
+  return useMutation({
+    mutationFn: async (workflowSchema: WorkflowSchema) => {
+      const { data } = await axiosInstance.post<ValidateWorkflowResponse>(
+        '/api/workflows/definitions/validate',
+        { workflowSchema },
+      );
+      return data;
+    },
+  });
+}
+
 export function usePublishVersion() {
   const queryClient = useQueryClient();
 
@@ -209,31 +269,37 @@ export function usePublishVersion() {
     mutationFn: async ({
       definitionId,
       versionId,
-      publishedBy,
       confirmedBreakingChangeHash = null,
     }: {
       definitionId: string;
       versionId: string;
-      publishedBy: string;
       confirmedBreakingChangeHash?: string | null;
     }) => {
       try {
         const { data } = await axiosInstance.post<PublishVersionResponse>(
           `/api/workflows/definitions/${definitionId}/versions/${versionId}/publish`,
-          { publishedBy, confirmedBreakingChangeHash },
+          { confirmedBreakingChangeHash },
         );
         return data;
       } catch (err: unknown) {
-        // On 409 the backend returns a refreshed PublishImpactReport — surface it
         const axiosErr = err as {
-          response?: { status: number; data: { impactReport: PublishImpactReport } };
-        };
-        if (axiosErr?.response?.status === 409) {
-          const conflict = new Error('BREAKING_CHANGE_CONFLICT') as Error & {
-            impactReport: PublishImpactReport;
+          response?: {
+            status: number;
+            data: { impactReport?: PublishImpactReport; validationErrors?: ValidationIssue[] };
           };
+        };
+        // 409: breaking changes changed since preview — the backend returns a refreshed report
+        if (axiosErr?.response?.status === 409 && axiosErr.response.data.impactReport) {
+          const conflict = new Error('BREAKING_CHANGE_CONFLICT') as PublishError;
           conflict.impactReport = axiosErr.response.data.impactReport;
+          conflict.serverMessage = bodyErrorMessage(err);
           throw conflict;
+        }
+        // 422: schema failed validation — same issue shape as the lint
+        if (axiosErr?.response?.status === 422) {
+          const invalid = new Error('VALIDATION_FAILED') as PublishError;
+          invalid.validationErrors = axiosErr.response.data.validationErrors ?? [];
+          throw invalid;
         }
         throw err;
       }
@@ -269,17 +335,38 @@ export function usePreviewPublish() {
   });
 }
 
-export function useListRunningInstances(definitionId: string, params?: { onVersionId?: string }) {
+/** In-flight instances on ONE version (the endpoint answers 400 without `versionId`); `take` 1..1000. */
+export function useListRunningInstances(
+  definitionId: string,
+  versionId: string | undefined,
+  options?: {
+    take?: number;
+    /** Classify every row against this version (`impact` on each item). */
+    targetVersionId?: string;
+    enabled?: boolean;
+    staleTime?: number;
+    refetchOnWindowFocus?: boolean;
+  },
+) {
+  const take = options?.take ?? 200;
   return useQuery({
-    queryKey: workflowKeys.runningInstances(definitionId, params?.onVersionId),
+    queryKey: workflowKeys.runningInstancesPage(
+      definitionId,
+      versionId,
+      take,
+      options?.targetVersionId,
+    ),
+    staleTime: options?.staleTime,
+    refetchOnWindowFocus: options?.refetchOnWindowFocus,
     queryFn: async () => {
-      const url = params?.onVersionId
-        ? `/api/workflows/definitions/${definitionId}/instances?versionId=${params.onVersionId}`
-        : `/api/workflows/definitions/${definitionId}/instances`;
-      const { data } = await axiosInstance.get<{ instances: RunningInstanceSummary[] }>(url);
-      return data.instances;
+      const { data } = await axiosInstance.get<unknown>(
+        `/api/workflows/definitions/${definitionId}/instances?versionId=${versionId}&take=${take}${
+          options?.targetVersionId ? `&targetVersionId=${options.targetVersionId}` : ''
+        }`,
+      );
+      return toInstancesPage(data, take);
     },
-    enabled: !!definitionId,
+    enabled: !!definitionId && !!versionId && (options?.enabled ?? true),
   });
 }
 

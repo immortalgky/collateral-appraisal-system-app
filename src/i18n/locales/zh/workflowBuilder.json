@@ -2,7 +2,8 @@
   "page": {
     "listTitle": "Workflow Definitions",
     "createNew": "Create New Workflow",
-    "empty": "No workflow definitions yet. Create your first one!"
+    "empty": "No workflow definitions yet. Create your first one!",
+    "untitled": "未命名工作流"
   },
   "list": {
     "columns": {
@@ -36,14 +37,20 @@
     "migrationFailed": "Migration failed",
     "failedToLoadPreview": "Failed to load preview. You can still publish without impact analysis.",
     "publishFailed": "Publish failed",
-    "failedToCreateDraft": "Failed to create a new draft version"
+    "failedToCreateDraft": "Failed to create a new draft version",
+    "validationIssues": "发现 {{count}} 个校验问题"
   },
   "toasts": {
     "workflowCreated": "Workflow created",
     "draftSaved": "Draft saved",
     "workflowPublished": "Workflow published (v{{version}})",
     "noInstancesSelected": "No instances selected for migration.",
-    "draftVersionCreated": "New draft version created — you can now edit"
+    "draftVersionCreated": "New draft version created — you can now edit",
+    "lintWarnings": "发现 {{count}} 个校验问题 — 已在画布上标出",
+    "arrangedReadOnly": "已重新排列以便阅读 — 位置不会保存",
+    "overlapDraft": "活动相互重叠 — 位置保持为已保存状态",
+    "saveInProgress": "正在保存…请稍后再试",
+    "publishedNoMigrate": "已发布——没有可迁移的早期版本。"
   },
   "toolbar": {
     "backToList": "Back to list",
@@ -55,7 +62,9 @@
     "publish": "Publish",
     "autoLayoutTitle": "Auto-arrange nodes",
     "settingsTitle": "Workflow Settings",
-    "editNewVersion": "Edit (new version)"
+    "editNewVersion": "Edit (new version)",
+    "publishedBanner": "v{{version}} 已发布且为只读 — 请创建草稿以编辑",
+    "autoLayoutViewOnlyTitle": "重新排列以便阅读（仅查看 — 位置不会保存）"
   },
   "settings": {
     "title": "Workflow Settings",
@@ -87,8 +96,8 @@
       "activityName": "Activity Name",
       "assigneeRole": "Assignee Role",
       "assigneeGroup": "Assignee Group",
-      "initialAssignmentStrategy": "Initial Assignment Strategy",
-      "revisitAssignmentStrategy": "Revisit Assignment Strategy",
+      "initialAssignmentStrategy": "首次分配",
+      "revisitAssignmentStrategy": "被退回时",
       "timeoutDuration": "Timeout Duration (ISO 8601)",
       "requiredRoles": "Required Roles (comma-separated)",
       "assigneeVariable": "Assignee Variable",
@@ -100,7 +109,7 @@
       "conditionExpression": "Condition Expression",
       "expression": "Expression",
       "forkType": "Fork Type",
-      "maxConcurrency": "Max Concurrency (0 = unlimited)",
+      "maxConcurrency": "Max concurrency (blank = unlimited)",
       "forkNode": "Fork Node",
       "joinType": "Join Type",
       "timeoutMinutes": "Timeout (minutes, 0 = none)",
@@ -108,6 +117,7 @@
       "timeoutAction": "Timeout Action",
       "transitionType": "Transition Type",
       "condition": "Condition",
+      "conditionValueAsText": "值为文本（加引号）",
       "memberSourceType": "Source Type",
       "valueExpression": "Value Expression",
       "quorumType": "Quorum Type",
@@ -130,7 +140,24 @@
       "timerName": "Timer Name",
       "duration": "Duration (ISO 8601)",
       "scheduledTime": "Scheduled Time (optional)",
-      "allowEarlyCancellation": "Allow Early Cancellation"
+      "allowEarlyCancellation": "Allow Early Cancellation",
+      "taskType": "Task type",
+      "assignee": "Assignee (user code)",
+      "assignedTypeVariable": "Assigned-type variable",
+      "sameAssigneeAsActivity": "Same assignee as activity",
+      "excludeAssigneesFrom": "Exclude assignees of (comma-separated)",
+      "members": "Members (comma-separated usernames)",
+      "committeeCode": "Committee code",
+      "targetVote": "Approving vote",
+      "priority": "Priority",
+      "fanOutVariable": "Fan-out variable",
+      "dueAtVariable": "Due-date variable",
+      "onTimeoutComplete": "On timeout, complete as",
+      "initialStage": "Initial stage",
+      "actionTo": "Move to stage",
+      "actionToStage": "Move to \"{{stage}}\"",
+      "decisionClicked": "当用户点击",
+      "decisionWriteMyself": "自行编写表达式"
     },
     "placeholders": {
       "workflowStart": "Workflow Start",
@@ -169,14 +196,24 @@
       "routingConditionNameHint": "Condition name",
       "routingExpressionHint": "Expression",
       "selectForkNode": "Select fork node...",
-      "selectTargetActivity": "Select target activity…",
       "actionValueHint": "e.g. approve",
       "actionLabelHint": "e.g. Approve",
       "actionConditionHint": "e.g. status == 'pending'",
       "inputMappingKeyHint": "Key",
       "inputMappingValueHint": "Value / variable",
       "selectType": "Select type",
-      "selectPurpose": "Select purpose"
+      "selectPurpose": "Select purpose",
+      "selectActivity": "Select activity...",
+      "missingFork": "{{id}} (not in this workflow)",
+      "outputMappingKeyHint": "Output",
+      "outputMappingValueHint": "Variable",
+      "branchConditionHint": "Condition, e.g. amount > 1000",
+      "firstStage": "First stage",
+      "stageNameHint": "Stage name",
+      "noNextStage": "No next stage",
+      "completeResultHint": "or complete as...",
+      "missingStage": "{{name}} (missing stage)",
+      "unnamedStage": "(unnamed stage)"
     },
     "hints": {
       "conditionRouting": "Routes to \"true\" or \"false\" output based on this expression",
@@ -186,7 +223,39 @@
       "autoApprovalHint": "Requests below this value are auto-approved. 0 = disabled.",
       "scheduledTimeHint": "Leave blank to use duration from trigger time",
       "internalFollowupRouting": "Routes to <1>staff_selected</1> when internal followup staff is found, or <1>no_match</1> otherwise.",
-      "dynamicPropertiesCount": "This activity type has {{count}} configurable properties. Edit them via the raw JSON schema for now."
+      "dynamicPropertiesCount": "This activity type has {{count}} configurable properties. Edit them via the raw JSON schema for now.",
+      "compoundCondition": "复合条件 (&& / ||) — 请以原始文本编辑；构建器仅支持单个子句",
+      "systemTask": "A system task is completed by the engine: no assignee group or strategy is needed.",
+      "assignee": "Used by the Manual strategy: the user who always gets this task.",
+      "assignedTypeVariable": "Optional variable holding 1 (a person) or 2 (a group) for the variable assignee.",
+      "sameAssigneeAsActivity": "The task goes to whoever completed that earlier activity in this instance.",
+      "commaSeparated": "Separate values with commas.",
+      "excludeAssigneesFrom": "Activity ids, or activityId:stage for a fan-out stage.",
+      "members": "Every member votes; with no quorum set, all of them must vote.",
+      "committeeCode": "Members, quorum and majority come from this committee.",
+      "targetVote": "The vote that approves the round (also the outcome it emits). Default approve.",
+      "committeeOwnsQuorum": "Quorum and majority come from the committee, not from this activity.",
+      "forkType": {
+        "all": "All branches start.",
+        "any": "All branches start; the Join may continue after the first finishes.",
+        "conditional": "Only branches whose condition is true start."
+      },
+      "maxConcurrency": "Leave blank for no limit.",
+      "branches": "Each branch is one output port. Draw its transition from that port.",
+      "joinFork": "The Fork activity whose branches this Join waits for.",
+      "joinType": "Only 'all' is supported: the Join waits for every branch.",
+      "timeoutMinutes": "0 means no timeout.",
+      "fanOutActivityName": "Task name shown to each company. Defaults to the activity id.",
+      "fanOutVariable": "Workflow variable holding the list of company ids (Guid[]).",
+      "dueAtVariable": "Optional workflow variable holding the due date.",
+      "onTimeoutComplete": "Result recorded for a company that misses the due date, for example Declined.",
+      "fanOutLegacyGroup": "Used only when there are no stages. Defaults to ExtAdmin.",
+      "stages": "Each company moves through the stages in order (for example maker, then checker).",
+      "initialStage": "Must be one of the stage names. Blank = the first stage.",
+      "stageReferenced": "Referenced by {{refs}}. Change those first to remove this stage.",
+      "activityNameLocked": "Used by running configuration (assignment, pipelines), so it can't be changed once published.",
+      "activityNameMustBe": "Must be '{{name}}': running configuration uses it.",
+      "strategyOrder": "按顺序尝试：第一个能找到处理人的策略生效。若都找不到，仅当在分配覆盖页面启用时任务才进入管理员池，否则任务报错。"
     },
     "sections": {
       "assignment": "Assignment",
@@ -201,7 +270,10 @@
       "memberSource": "Member Source",
       "quorumMajority": "Quorum & Majority",
       "voteMovements": "Vote Movements",
-      "properties": "Properties"
+      "properties": "Properties",
+      "outputMappings": "Output mappings",
+      "stages": "Stages",
+      "stageAssignment": "Assignment"
     },
     "checkboxes": {
       "canRaiseFollowup": "Can Raise Followup",
@@ -223,7 +295,8 @@
       "internalFollowupSelection": "Internal Followup Selection",
       "requestSubmission": "Request Submission",
       "adminReviewActivity": "Admin Review Activity",
-      "timerActivity": "Timer Activity"
+      "timerActivity": "Timer Activity",
+      "fanOutTask": "Fan-out Task"
     },
     "buttons": {
       "addDecision": "+ Add Decision",
@@ -235,7 +308,16 @@
       "addThreshold": "+ Add Threshold",
       "addVoteMovement": "+ Add Vote Movement",
       "rawMode": "Raw",
-      "builderMode": "Builder"
+      "builderMode": "Builder",
+      "addOutputMapping": "+ Add mapping",
+      "removeBranch": "Remove branch",
+      "addStage": "+ Add stage",
+      "removeStage": "Remove stage",
+      "restoreActivityName": "Restore '{{name}}'",
+      "strategyUp": "上移 {{strategy}}",
+      "strategyDown": "下移 {{strategy}}",
+      "strategyRemove": "移除 {{strategy}}",
+      "addStrategy": "+ 添加策略"
     },
     "actionFields": {
       "value": "Value",
@@ -258,7 +340,13 @@
       "roundRobin": "Round Robin",
       "previousOwner": "Previous Owner",
       "pool": "Pool",
-      "variableAssignee": "Variable Assignee"
+      "variableAssignee": "Variable Assignee",
+      "manual": "Manual (fixed assignee)",
+      "random": "Random",
+      "workloadBased": "Workload based",
+      "supervisor": "Supervisor",
+      "teamConstrained": "Team constrained",
+      "sameAssigneeAsActivity": "Same assignee as activity"
     },
     "selectionMethods": {
       "roundrobin": "Round Robin",
@@ -266,26 +354,37 @@
     },
     "forkTypes": {
       "parallel": "Parallel",
-      "inclusive": "Inclusive"
+      "inclusive": "Inclusive",
+      "all": "All branches",
+      "any": "Any (first to finish)",
+      "conditional": "Conditional"
     },
     "joinTypes": {
       "all": "All (wait for all branches)",
       "any": "Any (first branch to complete)",
-      "nOfM": "N of M"
+      "nOfM": "N of M",
+      "first": "First (first branch to complete)",
+      "majority": "Majority"
     },
     "mergeStrategies": {
       "merge": "Merge all outputs",
       "first": "Use first completed",
-      "last": "Use last completed"
+      "last": "Use last completed",
+      "combine": "Combine all outputs",
+      "override": "Later overrides earlier"
     },
     "timeoutActions": {
       "continue": "Continue",
       "cancel": "Cancel",
-      "error": "Error"
+      "error": "Error",
+      "fail": "Fail the workflow",
+      "proceed": "Proceed with what finished"
     },
     "transitionTypes": {
       "normal": "Normal (unconditional)",
-      "conditional": "Conditional"
+      "conditional": "Conditional",
+      "exception": "异常 (Exception)",
+      "timeout": "超时 (Timeout)"
     },
     "memberSourceTypes": {
       "inline": "Inline",
@@ -294,7 +393,10 @@
     },
     "quorumTypes": {
       "count": "Count",
-      "percent": "Percent"
+      "percent": "Percent",
+      "all": "All members",
+      "Fixed": "Fixed count",
+      "Percentage": "Percentage"
     },
     "thresholds": {
       "title": "Thresholds"
@@ -317,6 +419,23 @@
     },
     "defaultDecision": {
       "none": "None"
+    },
+    "taskTypes": {
+      "human": "Human task",
+      "system": "System task"
+    },
+    "majorityTypes": {
+      "Simple": "Simple (more than half)",
+      "TwoThirds": "Two thirds",
+      "Unanimous": "Unanimous",
+      "FixedCount": "Fixed count"
+    },
+    "variables": {
+      "insert": "插入变量",
+      "sourceVariable": "工作流变量",
+      "sourceTask": "{{name}} 中点击的按钮",
+      "sourceApproval": "{{name}} 的审批结果",
+      "sourceEngine": "由引擎设置"
     }
   },
   "validation": {
@@ -339,7 +458,18 @@
     "propertyAddressRequired": "Property address is required",
     "purposeRequired": "Purpose is required",
     "durationRequired": "Duration is required",
-    "workflowNameRequired": "Workflow name is required"
+    "workflowNameRequired": "Workflow name is required",
+    "numberMin": "Enter a number of {{min}} or more",
+    "durationFormat": "Use an ISO-8601 duration, for example PT72H or P2D",
+    "forkRequired": "Choose the Fork this Join waits for",
+    "fanOutVariableRequired": "Fan-out variable is required",
+    "stageNameRequired": "Stage name is required",
+    "actionValueRequired": "Action value is required",
+    "membersRequired": "Add at least one member",
+    "committeeCodeRequired": "Committee code is required",
+    "switchCaseOperator": "单个 '=' 会被当作文本，永远不会匹配。请使用 '{{suggestion}}'",
+    "duplicateOutcomeKey": "已有其他结果使用此名称",
+    "duplicateKey": "已有其他行使用此名称"
   },
   "publish": {
     "title": "Publish Workflow",
@@ -359,23 +489,21 @@
     },
     "publishAndMigrate": "Publish & Migrate",
     "publishButton": "Publish",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "validationBlocked": "发布前请修复这 {{count}} 个问题"
   },
   "migrate": {
     "title": "Migrate Running Instances",
     "bulkSafeLabel": "All Safe → Migrate",
     "bulkUnsafeLabel": "All Unsafe → Pin",
     "clearAll": "Clear all",
-    "footer": "{{bump}} migrating · {{remap}} remapping · {{skip}} pinned",
+    "footer": "{{bump}} migrating · {{skip}} pinned",
     "applyMigration": "Apply migration",
     "selectInstancePrompt": "Select an instance to configure its migration action.",
     "breakingChangesTitle": "Breaking changes",
     "actions": {
       "migrateLabel": "Migrate to new version",
       "pinLabel": "Leave pinned on old version",
-      "manualRemap": "Manual remap",
-      "cancelInstance": "Cancel instance",
-      "cancelInstanceHint": "— use the cancel endpoint separately",
       "recommended": "recommended"
     },
     "resultModal": {
@@ -383,8 +511,9 @@
       "migrated": "migrated",
       "failed": "failed",
       "skipped": "skipped",
-      "errorsTitle": "Errors",
-      "done": "Done"
+      "done": "Done",
+      "resultsTitle": "按实例",
+      "by": "操作者：{{user}}"
     },
     "table": {
       "noInstances": "No running instances on the previous version — nothing to migrate.",
@@ -399,13 +528,18 @@
       "actionLabels": {
         "none": "—",
         "migrate": "Migrate",
-        "pinned": "Pinned",
-        "remap": "Remap: {{activityId}}"
+        "pinned": "Pinned"
       },
       "classification": {
         "unknown": "Unknown"
       }
-    }
+    },
+    "currentlyAt": "当前位于：",
+    "breakingChangesAll": "没有破坏性变更直接涉及此活动——显示全部。",
+    "capped": "显示 {{shown}} / {{total}} 个实例",
+    "cappedTitle": "列表有上限；先迁移这些，再重新打开本页处理其余实例。",
+    "refreshFailed": "无法刷新列表：显示的行可能已过期。",
+    "retry": "重试"
   },
   "versionHistory": {
     "title": "Version History",
@@ -423,6 +557,268 @@
   "canvas": {
     "toolbar": {
       "autoLayout": "Auto Layout"
+    }
+  },
+  "node": {
+    "next": "下一步",
+    "start": "开始",
+    "onCompletion": "完成时",
+    "branches": "分支",
+    "allJoined": "全部汇合",
+    "signalReceived": "收到信号",
+    "noTransition": "无转移",
+    "backHidden": "此处有一条回退转移（已隐藏）",
+    "decisions_one": "{{count}} 个决策",
+    "decisions_other": "{{count}} 个决策",
+    "open_one": "{{count}} 个未连接",
+    "open_other": "{{count}} 个未连接",
+    "strategies_one": "{{count}} 个策略",
+    "strategies_other": "{{count}} 个策略",
+    "committee": "{{type}} 委员会",
+    "rules_one": "{{count}} 条规则",
+    "rules_other": "{{count}} 条规则"
+  },
+  "edge": {
+    "noCondition": "（无条件）",
+    "waypointHint": "双击添加折点 · shift+拖动对齐 · shift+双击拉直",
+    "delete": "删除转移"
+  },
+  "toolbarV2": {
+    "undo": "撤销",
+    "redo": "重做",
+    "routeBacks": "回退转移",
+    "routeBacksTitle": "显示或隐藏回退转移",
+    "problems": "问题",
+    "versions": "版本",
+    "save": "保存",
+    "saveTitle": "保存草稿 (Ctrl+S)",
+    "saved": "已保存 {{time}}",
+    "unsaved": "有未保存的更改",
+    "publishBlocked": "发布前请先修复 {{count}} 个问题",
+    "noVersion": "尚无可发布的版本 — 请先保存",
+    "settings": "设置",
+    "fitView": "显示全部活动"
+  },
+  "problems": {
+    "title": "问题",
+    "none": "没有问题",
+    "summary": "{{errors}} 个错误 · {{warnings}} 个警告",
+    "summaryErrors_one": "{{count}} 个错误",
+    "summaryErrors_other": "{{count}} 个错误",
+    "summaryWarnings_one": "{{count}} 个警告",
+    "summaryWarnings_other": "{{count}} 个警告",
+    "collapse": "收起问题",
+    "expand": "展开问题",
+    "go": "定位",
+    "error": "错误",
+    "warning": "警告",
+    "issue": {
+      "startCount": "Expected exactly one Start activity, found {{count}}",
+      "noEnd": "Workflow has no End activity",
+      "danglingTransition": "Transition {{id}} references a missing activity",
+      "conditionRequired": "Conditional transition {{id}} has no condition",
+      "unknownHandle": "Transition {{id}} leaves from outcome '{{handle}}' which {{name}} does not have",
+      "noOutgoing": "{{name}} has no outgoing transition",
+      "outcomeUnrouted": "{{name}}: outcome '{{outcome}}' has no transition",
+      "duplicateCondition": "{{name}}: transitions {{first}} and {{second}} have the same condition",
+      "unreachable": "{{name}} is not reachable from Start",
+      "forkNoBranches": "Fork '{{name}}' needs at least one branch",
+      "forkBranchIdMissing": "{{name}}: every branch needs an id",
+      "forkBranchIdDuplicate": "{{name}}: duplicate branch id '{{branch}}'",
+      "forkBranchName": "{{name}}: branch '{{branch}}' needs a name",
+      "forkBranchUnrouted": "{{name}}: branch '{{branch}}' has no outgoing transition",
+      "forkEdgeBranch": "{{name}}: transition {{id}} does not start a known branch (branchId '{{branch}}')",
+      "forkType": "{{name}}: fork type must be {{allowed}}",
+      "forkMaxConcurrency": "{{name}}: max concurrency must be a number greater than 0",
+      "joinForkRequired": "{{name}}: choose the Fork this Join waits for",
+      "joinForkMissing": "{{name}}: '{{forkId}}' is not a Fork activity in this workflow",
+      "joinMerge": "{{name}}: merge strategy must be {{allowed}}",
+      "joinTimeoutAction": "{{name}}: timeout action must be {{allowed}}",
+      "joinTimeoutMinutes": "{{name}}: timeout minutes must be a number, 0 or more",
+      "fanOutInitialStage": "{{name}}: initial stage '{{stage}}' is not one of its stages",
+      "fanOutActionStage": "{{name}}: action '{{action}}' of stage '{{from}}' moves to '{{stage}}', which does not exist",
+      "joinTypeOnlyAll": "{{name}}: join type '{{value}}' is not supported, only 'all' is",
+      "outcomeKeyChars": "{{name}}: outcome '{{key}}' must not contain quotes or backslashes",
+      "activityNameLocked": "{{name}}: activity name is '{{current}}' but must stay '{{locked}}': running configuration uses it",
+      "activityNameInvalid": "{{name}}: activity name must be non-empty text, or left out (the activity id is used then)",
+      "activityNameDuplicate": "{{name}}: activity name '{{effective}}' is already used by '{{other}}'",
+      "forkBranchActivity": "Activity '{{name}}' ({{type}}) cannot run inside a branch of Fork '{{fork}}' (before its Join)",
+      "forkJoinMismatch": "{{name}}: this Join waits for '{{forkId}}', but a branch of Fork '{{fork}}' reaches it",
+      "unknownDecisionVariable": "{{name}}: '{{variable}}' does not belong to any activity in this workflow (it is built from an activity id, with '-' written as '_')",
+      "unknownDecisionVariableOwn": "{{name}}: '{{variable}}' does not belong to any activity in this workflow. This activity's own variable is '{{suggestion}}'",
+      "unknownDecisionVariableTransition": "Transition {{id}}: '{{variable}}' does not belong to any activity in this workflow (it is built from an activity id, with '-' written as '_')",
+      "invalidSwitchCaseOperator": "{{name}}: case '{{case}}' starts with a single '=', which is read as plain text and never matches. Use '{{suggestion}}'",
+      "forkBranchNeverJoins": "This step is inside a parallel branch but has no way out to the Join (the Join would wait forever)",
+      "forkWithoutJoin": "No Join waits for this Fork: add a Join and choose this Fork in it",
+      "duplicateJoinForFork": "Another Join already waits for this Fork: a Fork has exactly one Join",
+      "variablesInvalid": "Some workflow variables are not valid yet and are not saved: fix or remove them in the variables list"
+    }
+  },
+  "panelV2": {
+    "empty": "选择一个活动或转移",
+    "properties": "属性",
+    "transitions": "转移",
+    "outgoing": "出边 ({{count}})",
+    "incoming": "入边 ({{count}})",
+    "noOutgoing": "没有出边",
+    "noIncoming": "没有入边",
+    "noCondition": "（无条件）",
+    "portless": "·",
+    "id": "ID",
+    "decisionVariable": "决策变量",
+    "copy": "复制 {{value}}",
+    "copied": "已复制 {{value}}",
+    "copyFailed": "复制失败"
+  },
+  "paletteV2": {
+    "search": "搜索活动",
+    "noMatch": "没有匹配的活动",
+    "readOnly": "只读。请创建草稿以添加活动。",
+    "groups": {
+      "controlFlow": "流程控制",
+      "humanTask": "人工任务",
+      "routing": "路由",
+      "integration": "集成"
+    }
+  },
+  "versionsV2": {
+    "openReadOnly": "以只读方式打开",
+    "openDraft": "打开草稿",
+    "viewingBanner": "正在以只读方式查看 v{{version}}（{{status}}）",
+    "backToLatest": "回到最新版本",
+    "note": "等待中的实例会继续运行其启动时的版本，直到迁移为止。",
+    "discardConfirm": "有未保存的更改。放弃并打开其他版本？",
+    "running": "运行中",
+    "delete": "删除",
+    "deleteConfirm": "删除草稿 v{{version}}？此操作无法撤销。",
+    "deleted": "草稿已删除。",
+    "deleteNotDraft": "只能删除草稿版本。",
+    "deleteFailed": "无法删除该版本。"
+  },
+  "crossLinks": {
+    "title": "任务分配定义位置",
+    "thisPanel": "本面板",
+    "database": "数据库",
+    "overrideBadge": "数据库中存在分配覆盖",
+    "overrideHint": "分配覆盖表中的行优先于上方 JSON。",
+    "noOverride": "无覆盖 — 以上方 JSON 为准",
+    "openOverrides": "打开分配覆盖",
+    "pipeline": "流水线",
+    "openPipeline": "流水线步骤",
+    "firstAssignment": "首次分配",
+    "routedBack": "被退回时"
+  },
+  "concurrency": {
+    "title": "草稿已在别处被修改",
+    "message": "此草稿已由 {{user}} 于 {{time}} 修改。重新加载以获取最新版本——您未保存的更改将丢失。",
+    "reload": "重新加载",
+    "keepEditing": "继续编辑",
+    "saveBlocked": "重新加载草稿之前无法保存。",
+    "unknownUser": "其他用户",
+    "unknownTime": "未知时间",
+    "reloaded": "草稿已重新加载。",
+    "reloadFailed": "无法重新加载草稿。"
+  },
+  "activityTypes": {
+    "StartActivity": {
+      "name": "开始",
+      "description": "工作流的入口"
+    },
+    "EndActivity": {
+      "name": "结束",
+      "description": "终止工作流"
+    },
+    "TaskActivity": {
+      "name": "任务",
+      "description": "分配给角色或组的人工任务"
+    },
+    "RoutingActivity": {
+      "name": "路由",
+      "description": "按条件选择路径"
+    },
+    "CompanySelectionActivity": {
+      "name": "选择评估公司",
+      "description": "选择外部评估公司"
+    },
+    "IfElseActivity": {
+      "name": "如果 / 否则",
+      "description": "按条件二选一分支"
+    },
+    "SwitchActivity": {
+      "name": "开关",
+      "description": "按表达式多路分支"
+    },
+    "ForkActivity": {
+      "name": "分叉",
+      "description": "并行运行分支"
+    },
+    "JoinActivity": {
+      "name": "汇合",
+      "description": "等待并行分支"
+    },
+    "ApprovalActivity": {
+      "name": "审批",
+      "description": "委员会或审批人决定"
+    },
+    "MeetingActivity": {
+      "name": "会议",
+      "description": "委员会会议议程项"
+    },
+    "AwaitSignalActivity": {
+      "name": "等待信号",
+      "description": "等待外部信号"
+    },
+    "InternalFollowupSelectionActivity": {
+      "name": "内部跟进",
+      "description": "选择内部跟进路径"
+    },
+    "FanOutTaskActivity": {
+      "name": "扇出任务",
+      "description": "每项一个任务，分阶段"
+    }
+  },
+  "variables": {
+    "title": "Workflow variables",
+    "hint": "Starting values every instance begins with. Expressions and mappings refer to these names.",
+    "name": "Variable name",
+    "type": "Type",
+    "value": "Value",
+    "namePlaceholder": "name",
+    "add": "+ Add variable",
+    "remove": "Remove variable",
+    "types": {
+      "string": "text",
+      "number": "number",
+      "boolean": "yes/no",
+      "json": "json"
+    },
+    "valuePlaceholder": {
+      "string": "value",
+      "number": "0",
+      "boolean": "",
+      "json": "null, [], {}"
+    },
+    "errors": {
+      "duplicate": "Another variable already uses this name",
+      "invalid": "Not a valid value for this type; not saved yet",
+      "name": "为变量命名（或删除此行）"
+    },
+    "saveBlocked": "保存前请修正工作流变量：有些行尚无效"
+  },
+  "newActivity": {
+    "title": "新建 {{type}}",
+    "name": "名称",
+    "id": "ID",
+    "idHint": "使用小写字母、数字和 '-'，以字母开头（最多 {{max}} 个字符）。",
+    "idPermanent": "活动创建后无法更改 ID。",
+    "decisionVariable": "决策变量：",
+    "cancel": "取消",
+    "create": "创建",
+    "errors": {
+      "nameTaken": "已有其他活动使用该名称（或已发布版本使用过）。",
+      "idFormat": "使用小写字母、数字和 '-'，以字母开头。",
+      "idTooLong": "ID 最多 {{max}} 个字符。",
+      "idTaken": "该 ID 已被其他活动使用（或已发布版本使用过）。"
     }
   }
 }

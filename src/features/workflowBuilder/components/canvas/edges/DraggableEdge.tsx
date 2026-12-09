@@ -1,6 +1,20 @@
 import { useCallback, useState } from 'react';
-import { type Edge, type EdgeProps, EdgeLabelRenderer, useReactFlow } from '@xyflow/react';
+import {
+  type Edge,
+  type EdgeProps,
+  EdgeLabelRenderer,
+  getBezierPath,
+  getSmoothStepPath,
+  useReactFlow,
+  useStore,
+} from '@xyflow/react';
+import { useTranslation } from 'react-i18next';
 import { useWorkflowStore } from '../../../hooks/useWorkflowStore';
+import { edgeLabel } from '../../../utils/activityHandles';
+import { isBackEdge } from '../../../utils/autoLayout';
+import { edgeColor, edgeDash } from '../../../utils/edgeStyle';
+import { formatIssue } from '../../../utils/issues';
+import type { ValidationIssue } from '../../../types';
 
 type Waypoint = { x: number; y: number };
 
@@ -51,34 +65,82 @@ function midLabelPos(sx: number, sy: number, tx: number, ty: number, waypoints: 
 
 export function DraggableEdge({
   id,
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
   targetY,
+  sourcePosition,
+  targetPosition,
+  sourceHandleId,
   data,
-  style,
-  markerEnd,
-  label,
   selected,
 }: EdgeProps) {
+  const { t } = useTranslation('workflowBuilder');
   const [hovered, setHovered] = useState(false);
-  const { setEdges: rfSetEdges, screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition } = useReactFlow();
   const storeSetEdges = useWorkflowStore(s => s.setEdges);
+  const pushHistory = useWorkflowStore(s => s.pushHistory);
+  const removeTransition = useWorkflowStore(s => s.removeTransition);
+  const readOnly = useWorkflowStore(s => s.readOnly);
 
   const edgeDataProps = data?.properties as Record<string, unknown> | undefined;
   const waypoints: Waypoint[] = (edgeDataProps?._uiWaypoints as Waypoint[]) ?? [];
 
-  const edgePath = buildPath(sourceX, sourceY, targetX, targetY, waypoints);
-  const { x: labelX, y: labelY } = midLabelPos(sourceX, sourceY, targetX, targetY, waypoints);
+  // A back edge points at a card that is not clearly right of its source.
+  const back = useStore(s =>
+    isBackEdge(
+      s.nodeLookup.get(source)?.internals.positionAbsolute,
+      s.nodeLookup.get(target)?.internals.positionAbsolute,
+    ),
+  );
 
-  const stroke = (style?.stroke as string) ?? '#94a3b8';
-  const strokeWidth = hovered || selected ? 2.5 : 2;
-  const isConditional = (data?.type as string) === 'Conditional';
-  const strokeDash = isConditional ? '6,4' : undefined;
+  // Hand-placed waypoints win; otherwise a bezier forward and a stepped loop backwards.
+  let edgePath: string;
+  let labelX: number;
+  let labelY: number;
+  if (waypoints.length > 0) {
+    edgePath = buildPath(sourceX, sourceY, targetX, targetY, waypoints);
+    ({ x: labelX, y: labelY } = midLabelPos(sourceX, sourceY, targetX, targetY, waypoints));
+  } else if (back) {
+    [edgePath, labelX, labelY] = getSmoothStepPath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition,
+      targetPosition,
+      borderRadius: 12,
+      offset: 30,
+    });
+  } else {
+    [edgePath, labelX, labelY] = getBezierPath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition,
+      targetPosition,
+    });
+  }
 
-  // Persist waypoints to both ReactFlow local state and Zustand store
+  const issues = (data?._issues as ValidationIssue[] | undefined)?.map(i => formatIssue(t, i));
+  const type = data?.type as string | undefined;
+  const condition = (data?.condition as string | null) ?? null;
+  const stroke = edgeColor(type, back, !!issues?.length);
+  const strokeDash = edgeDash(type, back);
+  // Own arrow marker so its colour always matches the stroke (back/issue/exception)
+  const markerId = `wb-arrow-${id}`;
+  const strokeWidth = hovered || selected ? 2.5 : back ? 1.25 : 1.75;
+  // The port row already names the outcome; the label carries only the extra clauses.
+  const label = edgeLabel(condition, sourceHandleId);
+  const fullTitle = condition || t('edge.noCondition');
+
+  // Persist waypoints to the store (one undo step per edit)
   const commitWaypoints = useCallback(
     (newWaypoints: Waypoint[]) => {
+      pushHistory();
       const updater = (edges: Edge[]) =>
         edges.map(edge => {
           if (edge.id !== id) return edge;
@@ -93,16 +155,16 @@ export function DraggableEdge({
             },
           };
         });
-      rfSetEdges(updater);
       storeSetEdges(updater(useWorkflowStore.getState().edges));
     },
-    [id, rfSetEdges, storeSetEdges],
+    [id, storeSetEdges, pushHistory],
   );
 
   // Double-click on the path → insert waypoint (SHIFT+dblclick → clear all / make straight)
   const onPathDblClick = useCallback(
     (e: React.MouseEvent<SVGPathElement>) => {
       e.stopPropagation();
+      if (readOnly) return;
       if (e.shiftKey) {
         commitWaypoints([]);
         return;
@@ -121,7 +183,16 @@ export function DraggableEdge({
       newWaypoints.splice(insertAt, 0, { x: flow.x, y: flow.y });
       commitWaypoints(newWaypoints);
     },
-    [sourceX, sourceY, targetX, targetY, waypoints, screenToFlowPosition, commitWaypoints],
+    [
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      waypoints,
+      screenToFlowPosition,
+      commitWaypoints,
+      readOnly,
+    ],
   );
 
   // Drag a waypoint dot
@@ -129,6 +200,7 @@ export function DraggableEdge({
     (e: React.MouseEvent<SVGCircleElement>, index: number) => {
       e.stopPropagation();
       e.preventDefault();
+      if (readOnly) return;
 
       const startFlow = screenToFlowPosition({ x: e.clientX, y: e.clientY });
       const wp = waypoints[index];
@@ -136,6 +208,8 @@ export function DraggableEdge({
       const offY = wp.y - startFlow.y;
       let lastX = wp.x;
       let lastY = wp.y;
+      // A plain click (or the first half of a double-click) never moves: no undo step, no dirty flag.
+      let moved = false;
 
       const onMove = (me: MouseEvent) => {
         const f = screenToFlowPosition({ x: me.clientX, y: me.clientY });
@@ -149,10 +223,15 @@ export function DraggableEdge({
             nx = wp.x;
           }
         }
+        if (nx === lastX && ny === lastY) return;
+        if (!moved) {
+          moved = true;
+          pushHistory(); // one undo step, taken when the drag really starts
+        }
         lastX = nx;
         lastY = ny;
-        rfSetEdges(edges =>
-          edges.map(edge => {
+        storeSetEdges(
+          useWorkflowStore.getState().edges.map(edge => {
             if (edge.id !== id) return edge;
             const wps: Waypoint[] = [
               ...(((edge.data?.properties as Record<string, unknown>)
@@ -174,6 +253,9 @@ export function DraggableEdge({
       };
 
       const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        if (!moved) return;
         // Persist final drag position to store
         const current = useWorkflowStore.getState().edges;
         storeSetEdges(
@@ -196,40 +278,39 @@ export function DraggableEdge({
             };
           }),
         );
-        document.removeEventListener('mousemove', onMove);
-        document.removeEventListener('mouseup', onUp);
       };
 
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
     },
-    [id, waypoints, screenToFlowPosition, rfSetEdges, storeSetEdges],
+    [id, waypoints, screenToFlowPosition, storeSetEdges, readOnly, pushHistory],
   );
 
   // Double-click a waypoint dot → remove it
   const onDotDblClick = useCallback(
     (e: React.MouseEvent, index: number) => {
       e.stopPropagation();
+      if (readOnly) return;
       commitWaypoints(waypoints.filter((_, i) => i !== index));
     },
-    [waypoints, commitWaypoints],
+    [waypoints, commitWaypoints, readOnly],
   );
 
-  const onDelete = useCallback(() => {
-    rfSetEdges(es => es.filter(e => e.id !== id));
-  }, [id, rfSetEdges]);
+  const onDelete = useCallback(() => removeTransition(id), [id, removeTransition]);
 
-  const showHint = hovered && waypoints.length === 0;
+  const showHint = hovered && !readOnly && waypoints.length === 0;
 
   return (
     <>
-      {/* Wide invisible hit area for hover + dbl-click to add waypoint */}
+      {/* Wide invisible hit area for hover + dbl-click to add waypoint.
+          `react-flow__edge-interaction` exempts it from xyflow's `.animated path` dash
+          rule, otherwise hit-testing alternates along the dashes and hover flickers. */}
       <path
         d={edgePath}
         fill="none"
         stroke="transparent"
         strokeWidth={20}
-        className="cursor-pointer"
+        className="react-flow__edge-interaction cursor-pointer"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onDoubleClick={onPathDblClick}
@@ -247,6 +328,20 @@ export function DraggableEdge({
         />
       )}
 
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="16"
+          markerHeight="16"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={stroke} />
+        </marker>
+      </defs>
       {/* Visible edge */}
       <path
         id={id}
@@ -256,12 +351,14 @@ export function DraggableEdge({
         stroke={stroke}
         strokeWidth={strokeWidth}
         strokeDasharray={strokeDash}
-        markerEnd={markerEnd as string}
+        markerEnd={`url(#${markerId})`}
         style={{ transition: 'stroke-width 150ms ease-out' }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onDoubleClick={onPathDblClick}
-      />
+      >
+        <title>{fullTitle}</title>
+      </path>
 
       {/* Waypoint anchor dots */}
       {waypoints.map((wp, i) => (
@@ -270,12 +367,12 @@ export function DraggableEdge({
           cx={wp.x}
           cy={wp.y}
           r={5}
-          fill="#1e1f24"
+          fill="var(--color-base-100, #fff)"
           stroke={stroke}
           strokeWidth={2}
           className="nodrag nopan"
           style={{
-            cursor: 'move',
+            cursor: readOnly ? 'default' : 'move',
             pointerEvents: 'all',
             opacity: hovered ? 1 : 0.35,
             transition: 'opacity 150ms ease-out',
@@ -297,8 +394,15 @@ export function DraggableEdge({
               pointerEvents: 'none',
             }}
           >
-            <div className="whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium leading-none text-gray-300 bg-zinc-800/80">
-              {label as string}
+            <div
+              className="max-w-[240px] truncate rounded border border-base-300 bg-base-100 px-1.5 py-0.5 font-mono text-[10px] leading-none text-base-content/80"
+              style={{
+                pointerEvents: 'all',
+                borderColor: hovered || selected ? stroke : undefined,
+              }}
+              title={issues?.length ? `${fullTitle}\n${issues.join('\n')}` : fullTitle}
+            >
+              {label}
             </div>
           </div>
         )}
@@ -312,14 +416,14 @@ export function DraggableEdge({
               pointerEvents: 'none',
             }}
           >
-            <div className="whitespace-nowrap rounded px-2 py-1 text-[10px] leading-none text-zinc-400 bg-zinc-800/90 ring-1 ring-zinc-700">
-              dbl-click to add bend · shift+drag to snap · shift+dbl-click to straighten
+            <div className="whitespace-nowrap rounded bg-neutral px-2 py-1 text-[10px] leading-none text-neutral-content shadow">
+              {t('edge.waypointHint')}
             </div>
           </div>
         )}
 
         {/* Delete button */}
-        {hovered && (
+        {hovered && !readOnly && (
           <div
             style={{
               position: 'absolute',
@@ -330,8 +434,8 @@ export function DraggableEdge({
           >
             <button
               onClick={onDelete}
-              className="flex h-5 w-5 items-center justify-center rounded-full bg-error text-[11px] font-bold leading-none text-white shadow-lg ring-2 ring-zinc-900/50 transition-transform hover:scale-110"
-              title="Delete edge"
+              className="flex h-5 w-5 items-center justify-center rounded-full bg-error text-[11px] font-bold leading-none text-white shadow ring-2 ring-base-100 transition-transform hover:scale-110"
+              title={t('edge.delete')}
             >
               ×
             </button>

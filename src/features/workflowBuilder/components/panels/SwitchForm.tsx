@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { ValidationText } from '@/shared/components/form/ValidationText';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
+import { WithInsertVariable } from './WithInsertVariable';
+import { useOutcomeRename } from '../../hooks/useOutcomeRename';
 import { switchFormSchema, type SwitchFormValues } from '../../schemas';
 import type { ActivityNodeData } from '../../adapters/toReactFlow';
 import type { SwitchProperties } from '../../types';
@@ -23,13 +25,15 @@ export function SwitchForm({ nodeId }: Props) {
 
   const {
     register,
-    handleSubmit,
+    getValues,
     reset,
+    trigger,
     watch,
     setValue,
     formState: { errors },
   } = useForm<SwitchFormValues>({
     resolver: zodResolver(switchFormSchema),
+    mode: 'onChange',
     defaultValues: {
       name: data?.name ?? '',
       description: data?.description ?? '',
@@ -39,7 +43,11 @@ export function SwitchForm({ nodeId }: Props) {
   });
 
   const cases = watch('cases') ?? [];
+  // Renaming a case (on blur) moves its handle and rewrites `case == 'old'` on its edges
+  const rename = useOutcomeRename(nodeId, () => getValues('cases') ?? []);
 
+  // `revision` = the document changed outside this form (undo/redo/reconnect/load)
+  const revision = useWorkflowStore(s => s.revision);
   useEffect(() => {
     if (data) {
       reset({
@@ -49,7 +57,10 @@ export function SwitchForm({ nodeId }: Props) {
         cases: props?.cases ?? [],
       });
     }
-  }, [nodeId, data, reset]);
+    // Surface required-field errors immediately for the freshly selected node.
+    // trigger() only validates — no commit, so the document is not marked dirty.
+    void trigger();
+  }, [nodeId, revision]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSubmit = (values: SwitchFormValues) => {
     updateActivityData(nodeId, {
@@ -66,13 +77,17 @@ export function SwitchForm({ nodeId }: Props) {
   const removeCase = (index: number) => {
     const next = cases.filter((_, i) => i !== index);
     setValue('cases', next, { shouldDirty: true });
-    handleSubmit(onSubmit)();
+    commit();
   };
+
+  // Commit every change regardless of validity; required-ness is enforced by the
+  // graph lint at publish, not by blocking typing.
+  const commit = () => onSubmit(getValues());
 
   if (!data) return null;
 
   return (
-    <form onChange={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form onChange={commit} className="flex flex-col gap-4">
       <div className="badge badge-secondary gap-1 text-xs">{t('forms.badges.switch')}</div>
 
       <div className="form-control">
@@ -104,11 +119,13 @@ export function SwitchForm({ nodeId }: Props) {
         <label className="label">
           <span className="label-text text-xs font-medium">{t('forms.fields.expression')}</span>
         </label>
-        <input
-          {...register('expression')}
-          className="input input-bordered input-sm w-full font-mono text-xs"
-          placeholder={t('forms.placeholders.expressionHint')}
-        />
+        <WithInsertVariable>
+          <input
+            {...register('expression')}
+            className="input input-bordered input-sm w-full font-mono text-xs"
+            placeholder={t('forms.placeholders.expressionHint')}
+          />
+        </WithInsertVariable>
         {errors.expression && (
           <div className="label">
             <span className="label-text-alt text-error">
@@ -120,10 +137,11 @@ export function SwitchForm({ nodeId }: Props) {
 
       <div className="divider text-xs">{t('forms.sections.cases')}</div>
       <p className="-mt-2 text-[11px] text-base-content/60">
-        {t('forms.hints.switchCases', {
-          defaultValue:
-            'Each case becomes a labeled output handle. A default handle is always added for unmatched values.',
-        })}
+        <Trans
+          i18nKey="forms.hints.switchCases"
+          ns="workflowBuilder"
+          components={[<span key="0" />, <code key="1" className="font-mono" />]}
+        />
       </p>
 
       {cases.map((_, index) => (
@@ -132,6 +150,7 @@ export function SwitchForm({ nodeId }: Props) {
             {...register(`cases.${index}` as const)}
             className="input input-bordered input-sm flex-1 font-mono text-xs"
             placeholder={t('forms.placeholders.caseValueHint')}
+            {...rename(index)}
           />
           <button
             type="button"
@@ -140,6 +159,11 @@ export function SwitchForm({ nodeId }: Props) {
           >
             x
           </button>
+          {errors.cases?.[index] && (
+            <span className="self-center text-[10px] text-error">
+              <ValidationText message={errors.cases[index]?.message} />
+            </span>
+          )}
         </div>
       ))}
 

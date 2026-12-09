@@ -1,4 +1,4 @@
-import type { WorkflowSchema, Activity, Transition } from '../types';
+import type { WorkflowSchema, Activity, Transition, TransitionType } from '../types';
 
 /**
  * Normalizes a workflow schema from PascalCase (backend C# default) to camelCase (frontend).
@@ -12,7 +12,7 @@ export function normalizeSchema(raw: Record<string, unknown>): WorkflowSchema {
     category: str(raw, 'category'),
     activities: arr(raw, 'activities').map(normalizeActivity),
     transitions: arr(raw, 'transitions').map(normalizeTransition),
-    variables: (obj(raw, 'variables') ?? {}) as Record<string, string>,
+    variables: obj(raw, 'variables') ?? {},
     metadata: normalizeMetadata(obj(raw, 'metadata') ?? {}),
   };
 }
@@ -33,18 +33,25 @@ function normalizeActivity(raw: unknown): Activity {
 }
 
 // C# TransitionType enum: Normal=0, Conditional=1, Exception=2, Timeout=3
-const TRANSITION_TYPE_MAP: Record<number, string> = {
+const TRANSITION_TYPE_MAP: Record<number, TransitionType> = {
   0: 'Normal',
   1: 'Conditional',
   2: 'Exception',
   3: 'Timeout',
 };
 
-function normalizeTransitionType(raw: unknown): 'Normal' | 'Conditional' {
-  if (typeof raw === 'number') {
-    return (TRANSITION_TYPE_MAP[raw] ?? 'Normal') as 'Normal' | 'Conditional';
+const TRANSITION_TYPES: readonly TransitionType[] = [
+  'Normal',
+  'Conditional',
+  'Exception',
+  'Timeout',
+];
+
+function normalizeTransitionType(raw: unknown): TransitionType {
+  if (typeof raw === 'number') return TRANSITION_TYPE_MAP[raw] ?? 'Normal';
+  if (typeof raw === 'string' && (TRANSITION_TYPES as readonly string[]).includes(raw)) {
+    return raw as TransitionType;
   }
-  if (typeof raw === 'string' && raw === 'Conditional') return 'Conditional';
   return 'Normal';
 }
 
