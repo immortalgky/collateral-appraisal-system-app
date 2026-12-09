@@ -439,6 +439,11 @@ body {
   color: var(--color-base-content);
 }
 
+/* A signed-in layout's root: the viewport less the footer row AppFooter adds below it. */
+@utility h-app-shell {
+  height: calc(100vh - var(--app-footer-h));
+}
+
 /* Focus styles for better accessibility: the one teal focus colour (--focus-edge, theme.css; teal
    #0f766e light / #14b8a6 dark), shared with the text controls' border + ring (DESIGN.md 6). */
 :focus-visible {

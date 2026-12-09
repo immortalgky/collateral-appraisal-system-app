@@ -152,7 +152,7 @@ function AppraisalLayout() {
   if (isPageLoading) {
     return (
       <AppraisalProvider value={contextValue}>
-        <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+        <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
           <MobileAppraisalSidebar logo={Logo} loading />
           <AppraisalSidebar logo={Logo} loading />
           <div
@@ -176,7 +176,7 @@ function AppraisalLayout() {
   if (isAppraisalError) {
     return (
       <AppraisalProvider value={contextValue}>
-        <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+        <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
           <MobileAppraisalSidebar logo={Logo} loading />
           <AppraisalSidebar logo={Logo} loading />
           <div
@@ -211,7 +211,7 @@ function AppraisalLayout() {
       <ParameterLoader />
       <DealerLoader />
       <AddressLoader />
-      <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+      <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
         <MobileAppraisalSidebar logo={Logo} />
         <AppraisalSidebar logo={Logo} />
 

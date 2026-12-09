@@ -321,7 +321,7 @@ function HomePage() {
 
       {/* Edit mode hint */}
       {isEditMode && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 z-40">
+        <div className="fixed bottom-[calc(var(--app-footer-h)+1.5rem)] left-1/2 -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 z-40">
           <Icon
             name="arrows-up-down-left-right"
             style="solid"

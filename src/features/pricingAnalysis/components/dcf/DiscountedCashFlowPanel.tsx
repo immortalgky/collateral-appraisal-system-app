@@ -834,7 +834,7 @@ export function DiscountedCashFlowPanel({
         )}
 
         {previewMutation.isPending && (
-          <div className="pointer-events-none fixed bottom-6 right-6 z-50 flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 shadow-md">
+          <div className="pointer-events-none fixed bottom-[calc(var(--app-footer-h)+1.5rem)] right-6 z-50 flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 shadow-md">
             <span className="size-3 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
             Calculating…
           </div>

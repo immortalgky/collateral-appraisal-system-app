@@ -801,7 +801,7 @@ const IntInvoiceListPage = () => {
       {/* Floating bulk action bar — gallery-style sticky bottom dock */}
       {tab === 'unpaid' && selectedIds.size > 0 && (
         <div
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-5 py-2.5 bg-(--palette-surface) border border-(--palette-line) rounded-full shadow-[0_8px_24px_-4px_rgba(0,0,0,0.15),0_4px_8px_-2px_rgba(0,0,0,0.08)] animate-in slide-in-from-bottom-4 fade-in duration-200"
+          className="fixed bottom-[calc(var(--app-footer-h)+1.5rem)] left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-5 py-2.5 bg-(--palette-surface) border border-(--palette-line) rounded-full shadow-[0_8px_24px_-4px_rgba(0,0,0,0.15),0_4px_8px_-2px_rgba(0,0,0,0.08)] animate-in slide-in-from-bottom-4 fade-in duration-200"
           role="region"
           aria-label={t('internal.markPaidTitle')}
         >

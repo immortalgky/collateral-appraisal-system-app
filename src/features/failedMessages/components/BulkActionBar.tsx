@@ -26,7 +26,7 @@ const BulkActionBar = ({
   if (count === 0) return null;
 
   return (
-    <div className="fixed left-1/2 -translate-x-1/2 bottom-[18px] z-20 max-w-[calc(100%-32px)] flex items-center gap-2.5 flex-wrap rounded-[14px] border border-base-300 bg-base-100/80 backdrop-blur-md shadow-lg px-4 py-2">
+    <div className="fixed left-1/2 -translate-x-1/2 bottom-[calc(var(--app-footer-h)+18px)] z-20 max-w-[calc(100%-32px)] flex items-center gap-2.5 flex-wrap rounded-[14px] border border-base-300 bg-base-100/80 backdrop-blur-md shadow-lg px-4 py-2">
       <span className="text-[13px]">{t('bulkBar.selected', { count })}</span>
       {source === 'outbox' ? (
         <button

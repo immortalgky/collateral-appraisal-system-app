@@ -133,7 +133,7 @@ const MarkPaidLayout = ({ invoices, isSubmitting, onCancel, onSubmit }: MarkPaid
       })}
 
       {/* Sticky bottom action bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-(--palette-surface) border-t border-(--palette-line) px-6 py-3 flex items-center justify-between gap-3 z-10">
+      <div className="fixed bottom-(--app-footer-h) left-0 right-0 bg-(--palette-surface) border-t border-(--palette-line) px-6 py-3 flex items-center justify-between gap-3 z-10">
         <span className="text-xs text-(--palette-gray-500)">
           {invoices.length} {t('internal.selected')} · {formatCurrency(grandTotal)}
         </span>

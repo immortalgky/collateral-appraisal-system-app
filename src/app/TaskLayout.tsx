@@ -267,7 +267,7 @@ function TaskLayout() {
 
   if (isLoading) {
     body = (
-      <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+      <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
         <MobileAppraisalSidebar logo={Logo} loading hideGeneralNav />
         <AppraisalSidebar logo={Logo} loading hideGeneralNav />
         <div
@@ -289,7 +289,7 @@ function TaskLayout() {
     const is403 = status === 403;
 
     body = (
-      <div className="h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-base-200">
+      <div className="h-app-shell flex flex-col items-center justify-center bg-gray-50 dark:bg-base-200">
         <Icon
           style="solid"
           name={is403 ? 'lock' : 'circle-exclamation'}
@@ -311,7 +311,7 @@ function TaskLayout() {
     );
   } else if (appraisalId && isAppraisalError && !isLiftingOff) {
     body = (
-      <div className="h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-base-200">
+      <div className="h-app-shell flex flex-col items-center justify-center bg-gray-50 dark:bg-base-200">
         <Icon style="solid" name="triangle-exclamation" className="size-16 text-red-500" />
         <h2 className="mt-4 text-xl font-semibold text-gray-900 dark:text-base-content">
           Failed to load appraisal
@@ -327,7 +327,7 @@ function TaskLayout() {
     );
   } else {
     body = (
-      <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+      <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
         <MobileAppraisalSidebar logo={Logo} hideGeneralNav />
         <AppraisalSidebar logo={Logo} hideGeneralNav />
 

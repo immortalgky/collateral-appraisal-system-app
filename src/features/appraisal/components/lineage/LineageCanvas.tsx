@@ -131,7 +131,7 @@ function LineageCanvas({ appraisalId, onOpenActivity }: LineageCanvasProps) {
         </div>
       )}
 
-      <div className="flex h-[calc(100vh-16rem)] min-h-[30rem] overflow-hidden rounded-xl border border-(--palette-line)">
+      <div className="flex h-[calc(100vh-16rem-var(--app-footer-h))] min-h-[30rem] overflow-hidden rounded-xl border border-(--palette-line)">
         <div className="relative min-w-0 flex-1">
           {nodes.length === 0 ? (
             <p className="p-6 text-sm text-(--palette-ink-2)">

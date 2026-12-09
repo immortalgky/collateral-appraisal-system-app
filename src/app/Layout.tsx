@@ -139,7 +139,7 @@ function Layout() {
       <AddressLoader />
       <CompanyLoader />
       <ActivityProgressHubBootstrap />
-      <div className="h-screen flex flex-col bg-(--app-canvas) text-base-content">
+      <div className="h-app-shell flex flex-col bg-(--app-canvas) text-base-content">
         <MobileSidebar navigation={navigation} logo={Logo} />
         <Sidebar navigation={navigation} logo={Logo} />
 
