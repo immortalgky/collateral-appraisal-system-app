@@ -8,6 +8,11 @@
   "completionErrors": {
     "defaultTitle": "การตรวจสอบล้มเหลว"
   },
+  "workflowStatus": {
+    "Completed": "เสร็จสิ้น",
+    "Cancelled": "ยกเลิก",
+    "Failed": "ล้มเหลว"
+  },
   "list": {
     "title": "รายการงานประเมิน",
     "countFound": "พบ {{count}} รายการประเมิน",

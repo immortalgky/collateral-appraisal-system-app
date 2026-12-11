@@ -118,6 +118,52 @@
    committee fold and the vote list inside it are written with fixed Tailwind greys that only suit
    a light ground (dark text on the dark panel). Point those greys at the theme's ink / surface
    tokens, inside the panel only. Light theme is untouched. */
+/* Nothing on the right (a read-only viewer with no decision): one column at every width, and the
+   route panel is the whole card body, so it loses its divider and keeps only the bottom corners. */
+.dz-grid--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dz-grid--solo .dz-left {
+  order: 0;
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 12px 12px;
+}
+/* Solo, the vote panel uses the width. Members become cards in an auto-fill grid (3 across at about
+   1000px, 1 on a phone); the tally and the approval conditions share a row from 1280px up (narrower, the tally's four counters wrap). */
+.dz-grid--solo .dz-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+}
+.dz-grid--solo .dz-member {
+  border: 1px solid var(--palette-line);
+  border-radius: 8px;
+}
+@media (min-width: 1280px) {
+  .dz-grid--solo .dz-approval {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .dz-grid--solo .dz-approval > * {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .dz-grid--solo .dz-approval:has(> .dz-conditions) > :is(.dz-stats, .dz-conditions) {
+    grid-column: auto;
+    order: 1;
+  }
+  .dz-grid--solo .dz-approval > .dz-banner {
+    order: 2;
+  }
+  .dz-grid--solo .dz-approval > .dz-members {
+    order: 3;
+  }
+}
 [data-theme='dark'] .dz-left {
   color: var(--palette-ink-strong);
   /* Small grey text (dates, comments, the kicker): --palette-ink-3 measured 4.0:1 on this panel,
