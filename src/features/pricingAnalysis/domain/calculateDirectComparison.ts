@@ -1,7 +1,9 @@
+import { roundAwayFromZero } from '@/shared/utils/decimalRounding';
+
 export function round2(n: unknown): number {
   const x = Number(n);
   if (!Number.isFinite(x)) return 0;
-  return Math.round(x * 100) / 100;
+  return roundAwayFromZero(x, 0.01);
 }
 
 // Pre-existing implicit-`any` on these three (predates this session's work — not

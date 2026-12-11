@@ -1,3 +1,4 @@
+import { roundAwayFromZero } from '@/shared/utils/decimalRounding';
 import {
   calcAdjustedValue,
   calcAdjustedValueFromSellingPrice,
@@ -195,7 +196,7 @@ export function buildDirectComparisonCalculationDerivedRules(args: {
               ) ?? [];
             const totalDiffPct = calcSum(saleAdjustmentGridAdjustmentFactors);
 
-            return Number.isFinite(totalDiffPct) ? parseFloat(totalDiffPct.toFixed(2)) : 0;
+            return Number.isFinite(totalDiffPct) ? roundAwayFromZero(totalDiffPct, 0.01) : 0;
           },
         },
         {
@@ -293,7 +294,7 @@ export function buildDirectComparisonAdjustmentFactorAmountRules(args: {
               ) ?? 0;
 
             const adjustAmount = (totalSecondRevision * adjustPercent) / 100;
-            return Number.isFinite(adjustAmount) ? parseFloat(adjustAmount.toFixed(2)) : 0;
+            return Number.isFinite(adjustAmount) ? roundAwayFromZero(adjustAmount, 0.01) : 0;
           },
         }),
       ),
