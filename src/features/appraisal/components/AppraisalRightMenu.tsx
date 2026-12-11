@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import Icon from '@/shared/components/Icon';
@@ -22,6 +23,7 @@ import {
 import { useGetAppointment } from '../api/appointment';
 import { useGetAppraisalFees } from '../api/fee';
 import { useGetWorkflowProgress } from '../api/workflow';
+import { currentActivityLabel } from '../utils/currentActivity';
 import { getRelativeTimeString } from '@/shared/utils/dateUtils';
 import ParameterDisplay from '@/shared/components/ParameterDisplay';
 import Avatar from '@/shared/components/Avatar';
@@ -432,6 +434,7 @@ const AppraisalOverview = ({ showMap = true }: { showMap?: boolean }) => {
   const appraisalId = appraisal?.appraisalId;
   const requestId = appraisal?.requestId;
   const currentUser = useAuthStore(state => state.user);
+  const { t } = useTranslation('appraisal');
 
   // Fetch related data
   const { data: requestData } = useGetRequestById(requestId);
@@ -439,13 +442,11 @@ const AppraisalOverview = ({ showMap = true }: { showMap?: boolean }) => {
   const { data: fees = [] } = useGetAppraisalFees(appraisalId ?? '');
   const { data: workflowProgress } = useGetWorkflowProgress(appraisalId);
 
-  // Current activity = the pending entry in the activity log (fallback: last entry)
-  const currentActivityName = useMemo(() => {
-    const log = workflowProgress?.activityLog;
-    if (!log || log.length === 0) return null;
-    const pending = log.find(a => a.status === 'Pending');
-    return (pending ?? log[log.length - 1]).activityName;
-  }, [workflowProgress]);
+  // Current activity: the workflow's own status once it has ended, else the pending log entry
+  const currentActivityName = useMemo(
+    () => currentActivityLabel(workflowProgress, t),
+    [workflowProgress, t],
+  );
 
   // Derive fee summary (first fee record)
   const feeSummary = useMemo(() => {

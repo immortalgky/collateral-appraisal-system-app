@@ -8,6 +8,11 @@
   "completionErrors": {
     "defaultTitle": "Validation failed"
   },
+  "workflowStatus": {
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "Failed": "Failed"
+  },
   "list": {
     "title": "Appraisals",
     "countFound": "{{count}} appraisals found",

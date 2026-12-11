@@ -8,6 +8,11 @@
   "completionErrors": {
     "defaultTitle": "验证失败"
   },
+  "workflowStatus": {
+    "Completed": "已完成",
+    "Cancelled": "已取消",
+    "Failed": "失败"
+  },
   "list": {
     "title": "估价列表",
     "countFound": "找到 {{count}} 条估价记录",

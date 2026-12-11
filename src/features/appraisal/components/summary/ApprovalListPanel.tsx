@@ -13,7 +13,16 @@ import { countVotes, voteLabel } from './decisionHelpers';
 // ==================== Presentational Component ====================
 
 /** Committee votes panel (no card chrome) — rendered inside the Decision section. */
-export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) => {
+export const ApprovalListPanel = ({
+  data,
+  closed = false,
+}: {
+  data: GetApprovalListResponse;
+  /** The appraisal is finished (data is the immutable history). Not derived from `data.status`,
+   *  which comes from the vote counts: a reopened round can read "Approved" while members are
+   *  still being asked to vote. */
+  closed?: boolean;
+}) => {
   const { t } = useTranslation('appraisal');
 
   const tierLabel = (tier: number | null, committeeCode: string | null): string => {
@@ -46,7 +55,11 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
   // Authoritative, voting-mode-aware status from the backend — never re-derive from quorum/majority
   // here (that showed "Approved" before a WaitForAll round had actually resolved).
   const status = data.status;
-  const members: ApprovalMember[] = data.members;
+  // Once the book is finished only those who voted are listed; a member who never had to vote
+  // would otherwise sit there as "Pending" for good. A live round keeps its pending members.
+  const members: ApprovalMember[] = closed
+    ? data.members.filter(m => m.status === 'Voted')
+    : data.members;
 
   const approveCount = countVotes(data, 'approve');
   const rejectCount = countVotes(data, 'reject');
@@ -54,7 +67,7 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
   const pct = (n: number) => (data.totalMembers > 0 ? (n / data.totalMembers) * 100 : 0);
 
   return (
-    <div className="space-y-4">
+    <div className="dz-approval space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">
@@ -82,7 +95,7 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
       </div>
 
       {/* Summary stats — votes received + per-vote tally (approve / reject / route-back) */}
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-(--palette-line) bg-(--palette-surface-2) px-4 py-3">
+      <div className="dz-stats flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-(--palette-line) bg-(--palette-surface-2) px-4 py-3">
         <div>
           <div className="text-xl font-bold text-(--palette-ink) leading-tight">
             {data.votesReceived} / {data.totalMembers}
@@ -125,7 +138,7 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
       {/* Status banner — Returned only; the "approved" banner was removed (the status chip + the
             workflow completion already convey approval, and it previously showed prematurely). */}
       {status === 'Returned' && (
-        <div className="flex items-center gap-2 px-4 py-3 bg-(--palette-warn-wash) border border-amber-200 dark:border-amber-500/30 rounded-lg">
+        <div className="dz-banner flex items-center gap-2 px-4 py-3 bg-(--palette-warn-wash) border border-amber-200 dark:border-amber-500/30 rounded-lg">
           <Icon name="rotate-left" style="solid" className="w-5 h-5 text-amber-500 shrink-0" />
           <p className="text-sm font-medium text-(--palette-warn)">
             {t('approvalListSection.returnedBanner')}
@@ -135,7 +148,7 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
 
       {/* Conditions panel */}
       {data.conditions.length > 0 && (
-        <div className="rounded-lg border border-(--palette-line) bg-(--palette-surface-2) p-3">
+        <div className="dz-conditions rounded-lg border border-(--palette-line) bg-(--palette-surface-2) p-3">
           <p className="text-xs font-semibold text-(--palette-gray-600) uppercase tracking-wide mb-2">
             {t('approvalListSection.conditionsTitle')}
           </p>
@@ -162,13 +175,13 @@ export const ApprovalListPanel = ({ data }: { data: GetApprovalListResponse }) =
 
       {/* Per-member votes — a list rather than a table: the panel sits in a half-width column */}
       {members.length > 0 && (
-        <ul className="divide-y divide-(--palette-line-soft) rounded-lg border border-(--palette-line)">
+        <ul className="dz-members divide-y divide-(--palette-line-soft) rounded-lg border border-(--palette-line)">
           {members.map(member => {
             const hasVoted = member.status === 'Voted';
             return (
               <li
                 key={member.username}
-                className={`px-3 py-2.5 ${member.isCurrentUser ? 'bg-blue-50/60 dark:bg-blue-500/10' : ''}`}
+                className={`dz-member px-3 py-2.5 ${member.isCurrentUser ? 'bg-blue-50/60 dark:bg-blue-500/10' : ''}`}
               >
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-(--palette-ink) truncate" title={member.username}>

@@ -394,6 +394,9 @@ const DecisionSection = ({
               : null;
 
   const labelOf = (action: ActivityAction) => decisionDisplayLabel(t, activityId, action);
+  // Nothing to choose or read on the right: the left column takes the full width.
+  const rightEmpty = isReadOnly && !selectedDecision && !comments;
+
   const badgeLabel = selectedAction ? labelOf(selectedAction) : selectedDecision;
 
   const selectDecision = (value: string) => {
@@ -517,7 +520,7 @@ const DecisionSection = ({
         <h2 id="decision-section-title">{t('decision.sectionTitle')}</h2>
         {nowChip && <span className="dz-now">{nowChip}</span>}
       </header>
-      <div className="dz-grid">
+      <div className={`dz-grid${rightEmpty ? ' dz-grid--solo' : ''}`}>
         {/* Left: the route preview. At the committee step (or when there are votes to show) the
             vote panel comes first, with the timeline folded below it. */}
         <div className="dz-left">
@@ -536,7 +539,7 @@ const DecisionSection = ({
                 defaultOpen
               >
                 {committee.data ? (
-                  <ApprovalListPanel data={committee.data} />
+                  <ApprovalListPanel data={committee.data} closed={isAppraisalTerminal} />
                 ) : committee.liveFailed ? (
                   <p className="py-4 text-sm text-danger">{t('decision.votesLoadFailed')}</p>
                 ) : (
@@ -566,146 +569,148 @@ const DecisionSection = ({
         </div>
 
         {/* Right: the decision tiles and the fields the pick needs */}
-        <div className="dz-right">
-          {isReadOnly ? (
-            // Read-only view
-            <div className="space-y-4">
-              <div>
-                <label className="dz-label block text-xs font-medium mb-1">
-                  {t('decision.decisionLabel')}
-                </label>
-                {selectedDecision ? (
-                  <Badge
-                    type="vote"
-                    value={
-                      isCommitteeStep
-                        ? selectedDecision
-                        : (selectedAction?.label ?? selectedDecision)
-                    }
-                    size="md"
-                  >
-                    {badgeLabel}
-                  </Badge>
-                ) : (
-                  <span className="dz-hint text-sm">{t('decision.noDecision')}</span>
-                )}
-              </div>
-              {comments && (
+        {!rightEmpty && (
+          <div className="dz-right">
+            {isReadOnly ? (
+              // Read-only view
+              <div className="space-y-4">
                 <div>
                   <label className="dz-label block text-xs font-medium mb-1">
-                    {t('decision.commentsLabel')}
+                    {t('decision.decisionLabel')}
                   </label>
-                  <p className="dz-label text-sm">{comments}</p>
-                </div>
-              )}
-            </div>
-          ) : isActionsLoading ? (
-            <div className="dz-hint flex items-center gap-2 text-sm">
-              <Icon name="spinner" style="solid" className="w-4 h-4 animate-spin" />
-              {t('decision.loadingActions')}
-            </div>
-          ) : actions.length === 0 ? (
-            // Failed or empty actions query — say so instead of an empty required group.
-            <p className="dz-hint text-sm">{t('decision.noActions')}</p>
-          ) : (
-            <>
-              <div>
-                <div id="decision-group-label" className="dz-kicker mb-2">
-                  {isCommitteeStep ? t('decision.yourVote') : t('decision.decisionLabel')}
-                  <span className="text-danger ml-0.5">*</span>
-                </div>
-                <div
-                  role="radiogroup"
-                  aria-required="true"
-                  aria-labelledby="decision-group-label"
-                  className="dz-tiles"
-                >
-                  {tiles}
-                </div>
-              </div>
-
-              {tier != null && tierCriterion && (
-                <ApprovalTierPicker
-                  criterion={tierCriterion}
-                  tier={tier}
-                  onTierChange={onTierPickChange}
-                  reason={tierReason}
-                  onReasonChange={onTierReasonChange}
-                />
-              )}
-
-              {/* Only the fields the pick needs: assignee (manual), reason (back / cancel), comment */}
-              <div className="dz-fields">
-                {isManualAssignment &&
-                  (isStaffLoading ? (
-                    <div className="dz-hint flex items-center gap-2 text-sm">
-                      <Icon name="spinner" style="solid" className="w-4 h-4 animate-spin" />
-                      {t('decision.loadingAssignees')}
-                    </div>
+                  {selectedDecision ? (
+                    <Badge
+                      type="vote"
+                      value={
+                        isCommitteeStep
+                          ? selectedDecision
+                          : (selectedAction?.label ?? selectedDecision)
+                      }
+                      size="md"
+                    >
+                      {badgeLabel}
+                    </Badge>
                   ) : (
+                    <span className="dz-hint text-sm">{t('decision.noDecision')}</span>
+                  )}
+                </div>
+                {comments && (
+                  <div>
+                    <label className="dz-label block text-xs font-medium mb-1">
+                      {t('decision.commentsLabel')}
+                    </label>
+                    <p className="dz-label text-sm">{comments}</p>
+                  </div>
+                )}
+              </div>
+            ) : isActionsLoading ? (
+              <div className="dz-hint flex items-center gap-2 text-sm">
+                <Icon name="spinner" style="solid" className="w-4 h-4 animate-spin" />
+                {t('decision.loadingActions')}
+              </div>
+            ) : actions.length === 0 ? (
+              // Failed or empty actions query — say so instead of an empty required group.
+              <p className="dz-hint text-sm">{t('decision.noActions')}</p>
+            ) : (
+              <>
+                <div>
+                  <div id="decision-group-label" className="dz-kicker mb-2">
+                    {isCommitteeStep ? t('decision.yourVote') : t('decision.decisionLabel')}
+                    <span className="text-danger ml-0.5">*</span>
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-required="true"
+                    aria-labelledby="decision-group-label"
+                    className="dz-tiles"
+                  >
+                    {tiles}
+                  </div>
+                </div>
+
+                {tier != null && tierCriterion && (
+                  <ApprovalTierPicker
+                    criterion={tierCriterion}
+                    tier={tier}
+                    onTierChange={onTierPickChange}
+                    reason={tierReason}
+                    onReasonChange={onTierReasonChange}
+                  />
+                )}
+
+                {/* Only the fields the pick needs: assignee (manual), reason (back / cancel), comment */}
+                <div className="dz-fields">
+                  {isManualAssignment &&
+                    (isStaffLoading ? (
+                      <div className="dz-hint flex items-center gap-2 text-sm">
+                        <Icon name="spinner" style="solid" className="w-4 h-4 animate-spin" />
+                        {t('decision.loadingAssignees')}
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="dz-label block text-xs font-medium mb-2">
+                          {t('decision.assignNextTo')}
+                          <span className="text-danger ml-0.5">*</span>
+                        </label>
+                        <Dropdown
+                          options={(eligibleStaff ?? []).map(s => ({
+                            value: s.id,
+                            label: s.name,
+                          }))}
+                          value={selectedAssigneeUserId ?? undefined}
+                          onChange={onAssigneeChange}
+                          placeholder={t('decision.assigneePlaceholder')}
+                        />
+                      </div>
+                    ))}
+
+                  {/* Reason dropdown — required for Cancel (C) and Routeback (B) */}
+                  {reasonGroup !== null && (
                     <div>
                       <label className="dz-label block text-xs font-medium mb-2">
-                        {t('decision.assignNextTo')}
+                        {t('decision.reasonLabel')}
                         <span className="text-danger ml-0.5">*</span>
                       </label>
                       <Dropdown
-                        options={(eligibleStaff ?? []).map(s => ({
-                          value: s.id,
-                          label: s.name,
-                        }))}
-                        value={selectedAssigneeUserId ?? undefined}
-                        onChange={onAssigneeChange}
-                        placeholder={t('decision.assigneePlaceholder')}
+                        options={reasonOptions}
+                        value={selectedReasonCode ?? undefined}
+                        onChange={code => {
+                          onReasonChange(code);
+                          // A dissenting vote's comment must be the voter's own words, so the
+                          // reason text is not copied into it at the committee step.
+                          if (isCommitteeStep) return;
+                          const desc = reasonOptions.find(o => o.value === code)?.label ?? '';
+                          onCommentsChange(desc);
+                        }}
+                        placeholder={t('decision.reasonPlaceholder')}
                       />
                     </div>
-                  ))}
-
-                {/* Reason dropdown — required for Cancel (C) and Routeback (B) */}
-                {reasonGroup !== null && (
-                  <div>
-                    <label className="dz-label block text-xs font-medium mb-2">
-                      {t('decision.reasonLabel')}
-                      <span className="text-danger ml-0.5">*</span>
-                    </label>
-                    <Dropdown
-                      options={reasonOptions}
-                      value={selectedReasonCode ?? undefined}
-                      onChange={code => {
-                        onReasonChange(code);
-                        // A dissenting vote's comment must be the voter's own words, so the
-                        // reason text is not copied into it at the committee step.
-                        if (isCommitteeStep) return;
-                        const desc = reasonOptions.find(o => o.value === code)?.label ?? '';
-                        onCommentsChange(desc);
-                      }}
-                      placeholder={t('decision.reasonPlaceholder')}
-                    />
-                  </div>
-                )}
-
-                <div className="dz-fields-wide">
-                  <label className="dz-label block text-xs font-medium mb-2">
-                    {t('decision.commentsLabel')}
-                    {commentRequired && <span className="text-danger ml-0.5">*</span>}
-                  </label>
-                  <Textarea
-                    value={comments}
-                    onChange={e => onCommentsChange(e.target.value)}
-                    placeholder={t(
-                      `decision.commentPlaceholders.${placeholderKey}` as `decision.commentPlaceholders.default`,
-                    )}
-                    maxLength={commentMax}
-                  />
-                  {comments.length > commentMax && commentMax < COMMENT_MAX_LENGTH && (
-                    <p className="mt-1 text-xs text-danger">
-                      {t('decision.approvalTier.commentReserved', { max: commentMax })}
-                    </p>
                   )}
+
+                  <div className="dz-fields-wide">
+                    <label className="dz-label block text-xs font-medium mb-2">
+                      {t('decision.commentsLabel')}
+                      {commentRequired && <span className="text-danger ml-0.5">*</span>}
+                    </label>
+                    <Textarea
+                      value={comments}
+                      onChange={e => onCommentsChange(e.target.value)}
+                      placeholder={t(
+                        `decision.commentPlaceholders.${placeholderKey}` as `decision.commentPlaceholders.default`,
+                      )}
+                      maxLength={commentMax}
+                    />
+                    {comments.length > commentMax && commentMax < COMMENT_MAX_LENGTH && (
+                      <p className="mt-1 text-xs text-danger">
+                        {t('decision.approvalTier.commentReserved', { max: commentMax })}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
