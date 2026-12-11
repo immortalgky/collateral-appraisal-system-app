@@ -1,7 +1,9 @@
+import { roundAwayFromZero } from '@/shared/utils/decimalRounding';
+
 export function round2(n: unknown): number {
   const x = Number(n) || 0;
   if (!Number.isFinite(x)) return 0;
-  return Math.round(x * 100) / 100;
+  return roundAwayFromZero(x, 0.01);
 }
 
 export function floorToThousands(n: unknown) {

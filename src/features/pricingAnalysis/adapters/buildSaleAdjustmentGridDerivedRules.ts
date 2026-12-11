@@ -1,3 +1,4 @@
+import { roundAwayFromZero } from '@/shared/utils/decimalRounding';
 import { qualitativeDefaultPercent } from '@features/pricingAnalysis/domain/qualitativeDefault.ts';
 import {
   calcAdjustedValue,
@@ -197,7 +198,7 @@ export function buildSaleGridCalculationDerivedRules(args: {
               ) ?? [];
             const totalDiffPct = calcSum(saleAdjustmentGridAdjustmentFactors);
 
-            return Number.isFinite(totalDiffPct) ? parseFloat(totalDiffPct.toFixed(2)) : 0;
+            return Number.isFinite(totalDiffPct) ? roundAwayFromZero(totalDiffPct, 0.01) : 0;
           },
         },
         {
@@ -325,7 +326,7 @@ export function buildSaleGridAdjustmentFactorAmountRules(args: {
               ) ?? 0;
 
             const adjustAmount = (totalSecondRevision * adjustPercent) / 100;
-            return Number.isFinite(adjustAmount) ? parseFloat(adjustAmount.toFixed(2)) : 0;
+            return Number.isFinite(adjustAmount) ? roundAwayFromZero(adjustAmount, 0.01) : 0;
           },
         }),
       ),
