@@ -24,6 +24,7 @@ import toast from 'react-hot-toast';
 
 import Alert from '@/shared/components/Alert';
 import Button from '@/shared/components/Button';
+import DataErrorState from '@/shared/components/DataErrorState';
 import Icon from '@/shared/components/Icon';
 import { useUnsavedChangesWarning } from '@/shared/hooks/useUnsavedChangesWarning';
 import UnsavedChangesDialog from '@/shared/components/UnsavedChangesDialog';
@@ -588,7 +589,11 @@ const DecisionSummaryPage = () => {
     (assetSummaryData?.groups?.length ?? 0) > 0 || (assetSummaryData?.items?.length ?? 0) > 0;
 
   // API hooks
-  const { data, isLoading } = useGetDecisionSummary(appraisalId);
+  const { data, fetchStatus, refetch, dataUpdatedAt } = useGetDecisionSummary(appraisalId);
+  // The query's own stamp when this appraisal was opened here; a change means this mount fetched
+  // successfully. The route is not keyed, so a new id resets it.
+  const [mount, setMount] = useState(() => ({ id: appraisalId, baseUpdatedAt: dataUpdatedAt }));
+  if (mount.id !== appraisalId) setMount({ id: appraisalId, baseUpdatedAt: dataUpdatedAt });
 
   // Which insurance figures apply: building (or condo) insurance only for building or condo
   // collateral, machinery insurance only for machinery. Until the property types are known (or if
@@ -1171,7 +1176,15 @@ const DecisionSummaryPage = () => {
     }
   };
 
-  if (appraisalId && isLoading) {
+  // Until this mount has fetched successfully, the page shows only the spinner or the error, never
+  // the form: that covers pending, paused (offline), retrying, and a failed refresh of cached data.
+  // Nothing can be edited or Submitted on data that may no longer match the DB (the incident:
+  // Submit posted empty defaults and zeroed the appraised value). Idle without a successful fetch
+  // this mount means failed or cancelled. A refetch that fails after a good load keeps the page, so
+  // unsaved edits and an in-flight Submit (ConfirmDialog/liftoff) survive.
+  const loadedThisMount = dataUpdatedAt !== mount.baseUpdatedAt;
+  if (appraisalId && !loadedThisMount) {
+    if (fetchStatus === 'idle') return <DataErrorState onRetry={() => refetch()} />;
     return (
       <div className="flex items-center justify-center h-64">
         <Icon
