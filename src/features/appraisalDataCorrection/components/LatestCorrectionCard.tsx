@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatLocaleDateTime } from '@/shared/utils/dateUtils';
 import type { PropertyCorrectionDtoType } from '@shared/schemas/v1';
-import { propertyFieldLabel } from '../utils/correctionHistory';
+import { propertyFieldLabel, valuationFieldOf } from '../utils/correctionHistory';
 import { dateOnlyValue, isSameDayChange } from '../utils/formDiff';
 
 /** Enough to recognise the edit; the full change list is one click away in the history. */
@@ -51,6 +51,10 @@ const LatestCorrectionCard = ({ correction, onViewAll }: LatestCorrectionCardPro
   const changes = correction.changes.filter(c => !isSameDayChange(c.field, c.from, c.to));
   const shown = changes.slice(0, MAX_CHANGES);
   const hidden = changes.length - shown.length;
+  const label = (field: string) => {
+    const valuation = valuationFieldOf(field);
+    return valuation ? t(`valuation.${valuation}`) : propertyFieldLabel(field);
+  };
 
   return (
     <div className="space-y-2 rounded-section border border-(--palette-line) bg-(--palette-surface) px-4 py-3">
@@ -71,7 +75,7 @@ const LatestCorrectionCard = ({ correction, onViewAll }: LatestCorrectionCardPro
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5 rounded-md bg-(--palette-surface-2) px-3 py-2 text-xs tabular-nums">
           {shown.map((change, idx) => (
             <Fragment key={`${change.field}-${idx}`}>
-              <dt className="text-(--palette-gray-500)">{propertyFieldLabel(change.field)}</dt>
+              <dt className="text-(--palette-gray-500)">{label(change.field)}</dt>
               <dd className="min-w-0 break-words text-(--palette-ink)">
                 <ChangeValues field={change.field} from={change.from} to={change.to} />
               </dd>

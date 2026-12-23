@@ -24,19 +24,26 @@ import {
   PROJECT_PANES,
   propertyFieldLabel,
   targetOf,
+  VALUATION_PANE,
+  valuationFieldOf,
   type HistoryEntryKind,
   type HistoryFilter,
 } from '../utils/correctionHistory';
 
-const FILTERS: HistoryFilter[] = ['all', 'property', 'project', 'documents'];
+const FILTERS: HistoryFilter[] = ['all', 'property', 'project', 'valuation', 'documents'];
 
-/** Selected chip colour = the entry labels it filters to (property blue, project amber, documents violet). */
+/**
+ * Selected chip colour = the entry labels it filters to (property blue, project amber, valuation cyan,
+ * documents violet).
+ */
 const FILTER_STYLE: Record<HistoryFilter, string> = {
   all: 'bg-primary/10 text-(--palette-primary-text) ring-primary/30',
   property:
     'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 ring-blue-200 dark:ring-blue-500/30',
   project:
     'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-500/30',
+  valuation:
+    'bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 ring-cyan-200 dark:ring-cyan-500/30',
   documents:
     'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-violet-200 dark:ring-violet-500/30',
 };
@@ -50,6 +57,10 @@ const KIND_STYLE: Record<HistoryEntryKind, { dot: string; pill: string }> = {
   project: {
     dot: 'bg-amber-400',
     pill: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  },
+  valuation: {
+    dot: 'bg-cyan-500',
+    pill: 'bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
   },
   regenerate: {
     dot: 'bg-violet-400',
@@ -227,14 +238,17 @@ const CorrectionHistoryPanel = ({
     );
   }
 
-  const fieldLabel = (field: string, isDocument: boolean) =>
-    isDocument
-      ? historyFieldLabel(field, documentTypeNames, {
-          summary: t('history.appraisalSummary'),
-          notified: t('history.notifiedSourceSystem'),
-          notNotified: t('history.notNotifiedSourceSystem'),
-        })
-      : propertyFieldLabel(field);
+  const fieldLabel = (field: string, isDocument: boolean) => {
+    if (isDocument)
+      return historyFieldLabel(field, documentTypeNames, {
+        summary: t('history.appraisalSummary'),
+        notified: t('history.notifiedSourceSystem'),
+        notNotified: t('history.notNotifiedSourceSystem'),
+      });
+    // The valuation page's own labels, as the admin saw them when editing.
+    const valuation = valuationFieldOf(field);
+    return valuation ? t(`valuation.${valuation}`) : propertyFieldLabel(field);
+  };
 
   return (
     <div>
@@ -262,14 +276,21 @@ const CorrectionHistoryPanel = ({
               const isProject = isProjectPane(target);
               const isDocument = target === DOCUMENTS_PANE;
               const isUnitPrice = target === PROJECT_PANES.unitPrice;
+              const isValuation = target === VALUATION_PANE;
               const targetLabel = isDocument
                 ? t('history.documents')
-                : isProject
-                  ? (projectTabs.get(target) ?? t('history.project'))
-                  : (propertyId && propertyNameById.get(propertyId)) || t('detail.unnamedProperty');
+                : isValuation
+                  ? t('history.valuation')
+                  : isProject
+                    ? (projectTabs.get(target) ?? t('history.project'))
+                    : (propertyId && propertyNameById.get(propertyId)) ||
+                      t('detail.unnamedProperty');
               // A property, model or tower that is no longer on the appraisal has no rail entry to jump to.
               const canSelect =
-                isDocument || propertyNameById.has(target) || projectTabs.has(target);
+                isDocument ||
+                isValuation ||
+                propertyNameById.has(target) ||
+                projectTabs.has(target);
               return (
                 <li key={correction.id} className="grid grid-cols-[10px_minmax(0,1fr)] gap-3">
                   <span

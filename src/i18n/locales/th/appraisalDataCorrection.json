@@ -53,7 +53,8 @@
     "unsaved": "มีข้อมูลที่ยังไม่บันทึก",
     "propertyCount_one": "{{count}} รายการ",
     "propertyCount_other": "{{count}} รายการ",
-    "project": "โครงการ"
+    "project": "โครงการ",
+    "valuation": "ผลการประเมิน"
   },
   "confirmDialog": {
     "title": "ยืนยันการแก้ไขข้อมูล",
@@ -162,7 +163,8 @@
       "all": "ทั้งหมด",
       "property": "ทรัพย์สิน",
       "documents": "เอกสาร",
-      "project": "โครงการ"
+      "project": "โครงการ",
+      "valuation": "ผลการประเมิน"
     },
     "documents": "เอกสาร",
     "appraisalSummary": "รายงานสรุปผลการประเมิน",
@@ -176,14 +178,16 @@
       "attach": "แนบเอกสาร",
       "replace": "แทนที่เอกสาร",
       "delete": "ลบเอกสาร",
-      "project": "แก้ข้อมูลโครงการ"
+      "project": "แก้ข้อมูลโครงการ",
+      "valuation": "แก้ผลการประเมิน"
     },
     "reasonLabel": "เหตุผล:",
     "deleted": "ลบแล้ว",
     "project": "โครงการ",
     "changeCount_one": "{{count}} รายการที่เปลี่ยน",
     "changeCount_other": "{{count}} รายการที่เปลี่ยน",
-    "showMore": "แสดงเพิ่มอีก {{count}} รายการ (เหลือ {{remaining}})"
+    "showMore": "แสดงเพิ่มอีก {{count}} รายการ (เหลือ {{remaining}})",
+    "valuation": "ผลการประเมิน"
   },
   "project": {
     "backToList": "กลับไปที่รายการ",
@@ -193,5 +197,14 @@
     "noModels": "โครงการนี้ไม่มีแบบ",
     "noTowers": "โครงการนี้ไม่มีอาคาร",
     "pickToCorrect": "เลือกรายการที่ต้องการแก้ไข"
+  },
+  "valuation": {
+    "title": "ผลการประเมิน",
+    "sectionTitle": "ข้อมูลผลการประเมิน",
+    "insuranceValue": "ราคาประกันภัยอาคาร",
+    "machineryInsuranceValue": "ราคาประกันภัยเครื่องจักร",
+    "valuationDate": "วันที่ประเมิน",
+    "loadFailed": "ไม่สามารถโหลดผลการประเมินได้",
+    "notPriced": "รายการประเมินนี้ยังไม่มีผลการประเมิน จึงไม่มีอะไรให้แก้ไข"
   }
 }

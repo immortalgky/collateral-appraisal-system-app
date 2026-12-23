@@ -147,6 +147,9 @@ const DATE_ONLY_FIELDS = new Set([
   'atyear', // upFrontEntries[].atYear — the date an advance rent falls due
   'contractstart', // scheduleEntries[].contractStart
   'contractend', // scheduleEntries[].contractEnd
+  // The valuation row's appraisal date (ValuationCorrectionPane). The stored value can carry the appointment's
+  // time ("…T10:30:00") while the picker writes midnight with an offset; the server corrects the day only.
+  'valuationdate',
 ]);
 
 /**
