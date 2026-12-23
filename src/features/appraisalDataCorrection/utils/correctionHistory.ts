@@ -10,6 +10,31 @@ import {
 /** Selection value for the documents entry; property ids are GUIDs, so it cannot collide. */
 export const DOCUMENTS_PANE = 'documents';
 
+/** Selection value for the valuation entry (the appraisal's ValuationAnalyses row). */
+export const VALUATION_PANE = 'valuation';
+
+/** The audit type the server writes for a valuation correction (AppraisalPropertyCorrectionLog.ValuationEntryType). */
+const VALUATION_ENTRY_TYPE = 'VALUATION';
+
+/** The valuation fields the page shows, so they have a translated label (`valuation.*`). */
+export const VALUATION_FIELDS = [
+  'insuranceValue',
+  'machineryInsuranceValue',
+  'valuationDate',
+] as const;
+export type ValuationField = (typeof VALUATION_FIELDS)[number];
+
+/**
+ * The page's own field name for a valuation audit path ("Valuation.InsuranceValue" → "insuranceValue"), so the
+ * history names it as the page did; undefined for any other path, which keeps `propertyFieldLabel`.
+ */
+export const valuationFieldOf = (path: string): ValuationField | undefined => {
+  const m = /^Valuation\.(\w+)$/.exec(path);
+  if (!m) return undefined;
+  const name = m[1].charAt(0).toLowerCase() + m[1].slice(1);
+  return VALUATION_FIELDS.find(f => f === name);
+};
+
 /** Selection values of the project (block) entries. */
 export const PROJECT_PANES = {
   info: 'project:info',
@@ -25,7 +50,7 @@ export const projectRowPane = (list: 'models' | 'towers', id: string) =>
 export const isProjectPane = (pane: string | null | undefined): pane is string =>
   pane?.startsWith('project:') ?? false;
 
-export type HistoryFilter = 'all' | 'property' | 'project' | 'documents';
+export type HistoryFilter = 'all' | 'property' | 'project' | 'documents' | 'valuation';
 
 type Row = Pick<PropertyCorrectionDtoType, 'appraisalPropertyId' | 'changedAt'> &
   Partial<Pick<PropertyCorrectionDtoType, 'propertyType' | 'targetId'>>;
@@ -40,10 +65,12 @@ const PROJECT_ENTRY_PANES: Record<string, string> = {
 };
 
 /**
- * Rail entry a history row belongs to. A project entry, or the documents entry for the remaining null-property rows.
+ * Rail entry a history row belongs to. A project entry, the valuation entry, or the documents entry for the
+ * remaining null-property rows.
  */
 export const targetOf = (row: Row) => {
   if (row.appraisalPropertyId) return row.appraisalPropertyId;
+  if (row.propertyType === VALUATION_ENTRY_TYPE) return VALUATION_PANE;
   const project = row.propertyType ? PROJECT_ENTRY_PANES[row.propertyType] : undefined;
   if (project) return row.targetId ? `${project}:${row.targetId}` : project;
   return DOCUMENTS_PANE;
@@ -62,10 +89,11 @@ export const countUnder = (counts: ReadonlyMap<string, number>, pane: string) =>
   return total;
 };
 
-type Kind = 'property' | 'project' | 'documents';
+type Kind = Exclude<HistoryFilter, 'all'>;
 const kindOf = (row: Row): Kind => {
   const target = targetOf(row);
   if (target === DOCUMENTS_PANE) return 'documents';
+  if (target === VALUATION_PANE) return 'valuation';
   return isProjectPane(target) ? 'project' : 'property';
 };
 
@@ -95,6 +123,7 @@ export const groupByDay = <T extends Row>(rows: T[]): { day: string; items: T[] 
 export type HistoryEntryKind =
   | 'property'
   | 'project'
+  | 'valuation'
   | 'regenerate'
   | 'notify'
   | 'attach'
@@ -111,6 +140,7 @@ type KindRow = Pick<PropertyCorrectionDtoType, 'appraisalPropertyId' | 'changes'
 export const entryKind = (row: KindRow): HistoryEntryKind => {
   if (row.appraisalPropertyId != null) return 'property';
   if (row.propertyType && row.propertyType in PROJECT_ENTRY_PANES) return 'project';
+  if (row.propertyType === VALUATION_ENTRY_TYPE) return 'valuation';
   const fields = row.changes.map(c => c.field);
   if (fields.includes(SUMMARY_HISTORY_FIELD)) return 'regenerate';
   if (

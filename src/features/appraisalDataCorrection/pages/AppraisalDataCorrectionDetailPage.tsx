@@ -61,6 +61,7 @@ import {
   latestOf,
   PROJECT_PANES,
   projectRowPane,
+  VALUATION_PANE,
   type HistoryFilter,
 } from '../utils/correctionHistory';
 import type { Regeneration } from '../utils/documentCorrection';
@@ -74,6 +75,7 @@ import {
   type Project,
   type ProjectType,
 } from '@/features/blockProject/types';
+import { ValuationCorrectionPane } from '../components/ValuationCorrectionPane';
 
 // =============================================================================
 // Left rail — properties in this appraisal
@@ -347,6 +349,34 @@ function DocumentsRailEntry({
         sublabel={fileLabel}
         isSelected={isSelected}
         editCount={editCount}
+        onSelect={onSelect}
+      />
+    </div>
+  );
+}
+
+/** The valuation entry: the appraisal's own valuation row, not any one property's. */
+function ValuationAnalysisRailEntry({
+  isSelected,
+  editCount,
+  isDirty,
+  onSelect,
+}: {
+  isSelected: boolean;
+  editCount: number | undefined;
+  isDirty: boolean;
+  onSelect: () => void;
+}) {
+  const { t } = useTranslation('appraisalDataCorrection');
+  return (
+    <div>
+      <SectionLabel>{t('rail.valuation')}</SectionLabel>
+      <RailItem
+        icon={{ style: 'solid', name: 'coins' }}
+        label={t('valuation.title')}
+        isSelected={isSelected}
+        editCount={editCount}
+        isDirty={isDirty}
         onSelect={onSelect}
       />
     </div>
@@ -811,10 +841,25 @@ const AppraisalDataCorrectionDetailPage = () => {
               editCount={editCounts.get(DOCUMENTS_PANE)}
               onSelect={() => setSelectedPropertyId(DOCUMENTS_PANE)}
             />
+            <ValuationAnalysisRailEntry
+              isSelected={selectedPropertyId === VALUATION_PANE}
+              editCount={editCounts.get(VALUATION_PANE)}
+              isDirty={editorDirty && selectedPropertyId === VALUATION_PANE}
+              onSelect={() => setSelectedPropertyId(VALUATION_PANE)}
+            />
           </nav>
 
           <div className="flex-1 min-w-0 min-h-0 flex flex-col bg-[color:var(--dc-surface)]">
-            {selectedPropertyId === DOCUMENTS_PANE ? (
+            {selectedPropertyId === VALUATION_PANE ? (
+              <ValuationCorrectionPane
+                // Per appraisal, like the other editors: a baseline must not carry over to another appraisal.
+                key={`${appraisalId}-valuation`}
+                appraisalId={appraisalId!}
+                latestEdit={latestOf(corrections ?? [], VALUATION_PANE)}
+                onOpenHistory={openHistory}
+                onDirtyChange={setEditorDirty}
+              />
+            ) : selectedPropertyId === DOCUMENTS_PANE ? (
               <DocumentCorrectionPane
                 // Per appraisal, like the editor: an open dialog (it holds a document type and file of the
                 // appraisal it was opened on) must not carry over to another appraisal.

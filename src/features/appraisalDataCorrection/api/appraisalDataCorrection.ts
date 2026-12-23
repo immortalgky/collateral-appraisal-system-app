@@ -8,6 +8,7 @@ import {
 import axios from '@shared/api/axiosInstance';
 import { uploadForm } from '@shared/api/blobTransfer';
 import { appraisalDocumentKeys } from '@/features/appraisal/api/appraisalDocuments';
+import { decisionSummaryKeys } from '@/features/appraisal/api/decisionSummary';
 import { propertyGroupKeys } from '@/features/appraisal/api/propertyGroup';
 import { CALCULATE_TIMEOUT_MS } from '@/features/blockProject/api/projectUnitPrice';
 import type {
@@ -36,6 +37,8 @@ export const appraisalDataCorrectionKeys = {
     [...appraisalDataCorrectionKeys.historyAll(appraisalId), propertyId ?? 'all'] as const,
   correctionContext: (appraisalId: string) =>
     ['appraisal-data-correction', appraisalId, 'correction-context'] as const,
+  valuation: (appraisalId: string) =>
+    ['appraisal-data-correction', appraisalId, 'valuation'] as const,
   /** Prefix of the property pages' own queries, e.g. `['appraisals', id, 'land-properties', …]`. */
   propertyPages: (appraisalId: string) => ['appraisals', appraisalId] as const,
 };
@@ -369,5 +372,78 @@ export function useGetPropertyCorrections(appraisalId: string | undefined, prope
       });
       return data;
     },
+  });
+}
+
+// ── Valuation correction ─────────────────────────────────────
+
+/** The correctable columns of the appraisal's valuation row (GET …/valuation-correction also returns context). */
+export interface ValuationCorrectionData {
+  valuationApproach: string;
+  /** ISO date. */
+  valuationDate: string;
+  appraisedValue: number;
+  forcedSaleValue: number | null;
+  insuranceValue: number | null;
+  machineryInsuranceValue: number | null;
+  forceSaleRate: number | null;
+  currency: string;
+  appraiserOpinion: string | null;
+  valuationNotes: string | null;
+}
+
+/** Columns are all null when the appraisal has no valuation row yet (not priced). */
+export interface GetValuationCorrectionResponse extends Partial<ValuationCorrectionData> {
+  appraisalId: string;
+  status: string;
+  /** False = the appraisal has no machinery, so the page disables machineryInsuranceValue. */
+  hasMachinery: boolean;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+// The valuation row feeds the correction form, the decision summary and the history.
+const invalidateValuationCorrectionQueries = (queryClient: QueryClient, appraisalId: string) => {
+  queryClient.invalidateQueries({ queryKey: appraisalDataCorrectionKeys.valuation(appraisalId) });
+  queryClient.invalidateQueries({ queryKey: appraisalDataCorrectionKeys.historyAll(appraisalId) });
+  queryClient.invalidateQueries({ queryKey: decisionSummaryKeys.detail(appraisalId) });
+};
+
+/** Every correctable valuation column plus hasMachinery. Works for any status; only the PUT needs Completed. */
+export function useGetValuationCorrection(appraisalId: string | undefined) {
+  return useQuery({
+    queryKey: appraisalDataCorrectionKeys.valuation(appraisalId ?? ''),
+    enabled: !!appraisalId,
+    queryFn: async (): Promise<GetValuationCorrectionResponse> => {
+      const { data } = await axios.get(`/appraisals/${appraisalId}/valuation-correction`);
+      return data;
+    },
+  });
+}
+
+/**
+ * PUT …/valuation-correction. Unlike `useCorrectPropertyData`, `data` holds ONLY the fields to change:
+ * an absent field keeps its stored value, null clears it.
+ *
+ * Failures worth branching on, by `errorCode` (see `readApiError`): 409 `APPRAISAL_NOT_COMPLETED`
+ * (reopened or cancelled meanwhile) and 400 `NO_CHANGES` (the row already holds these values).
+ */
+export function useCorrectValuationData() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: {
+      appraisalId: string;
+      reason: string;
+      data: Partial<ValuationCorrectionData>;
+    }): Promise<CorrectPropertyDataResponse> => {
+      const { data } = await axios.put(`/appraisals/${params.appraisalId}/valuation-correction`, {
+        reason: params.reason,
+        data: params.data,
+      });
+      return data;
+    },
+    onSuccess: (_, variables) =>
+      invalidateValuationCorrectionQueries(queryClient, variables.appraisalId),
   });
 }

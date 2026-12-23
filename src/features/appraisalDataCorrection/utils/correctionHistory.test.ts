@@ -10,6 +10,8 @@ import {
   targetOf,
   entryKind,
   propertyFieldLabel,
+  VALUATION_PANE,
+  valuationFieldOf,
 } from './correctionHistory';
 
 // Local time, so the day boundaries hold in whatever timezone the test runs in.
@@ -31,6 +33,35 @@ describe('targetOf', () => {
   it('maps a null property id to the documents entry', () => {
     expect(targetOf(rows[1])).toBe(DOCUMENTS_PANE);
     expect(targetOf(rows[0])).toBe('p1');
+  });
+});
+
+describe('valuation rows', () => {
+  const valuation = {
+    ...row('v', null, at(29, 12)),
+    propertyType: 'VALUATION',
+    changes: [{ field: 'Valuation.InsuranceValue', from: '500', to: '600' }],
+  };
+
+  it('belong to the valuation entry, not to the documents entry', () => {
+    expect(targetOf(valuation)).toBe(VALUATION_PANE);
+    expect(countByTarget([...rows, valuation]).get(VALUATION_PANE)).toBe(1);
+    expect(countByTarget([...rows, valuation]).get(DOCUMENTS_PANE)).toBe(1);
+    expect(latestOf([...rows, valuation], VALUATION_PANE)?.id).toBe('v');
+  });
+
+  it('name their audit paths with the page fields, and leave every other path alone', () => {
+    expect(valuationFieldOf('Valuation.InsuranceValue')).toBe('insuranceValue');
+    expect(valuationFieldOf('Valuation.ValuationDate')).toBe('valuationDate');
+    // A column the page does not show, and a property path with the same field name.
+    expect(valuationFieldOf('Valuation.AppraisedValue')).toBeUndefined();
+    expect(valuationFieldOf('Building.InsuranceValue')).toBeUndefined();
+  });
+
+  it('have their own filter and label, not a document action', () => {
+    expect(filterByKind([...rows, valuation], 'valuation').map(r => r.id)).toEqual(['v']);
+    expect(filterByKind([...rows, valuation], 'documents').map(r => r.id)).toEqual(['b']);
+    expect(entryKind(valuation)).toBe('valuation');
   });
 });
 
