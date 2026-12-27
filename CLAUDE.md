@@ -4,7 +4,8 @@ Collateral Appraisal System frontend: React 19 + TypeScript + Vite + Tailwind v4
 
 ## Design standard
 
-Read before any UI change (type scale, colours, cards, tables, controls, styling rules):
+Before any UI change, open and read `DESIGN.md` (type scale, colours, cards, tables, controls, styling rules).
+Claude Code imports it through the line below; other agents must open the file themselves.
 
 @DESIGN.md
 
