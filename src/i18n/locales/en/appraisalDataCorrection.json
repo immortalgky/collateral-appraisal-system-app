@@ -53,7 +53,8 @@
     "unsaved": "Unsaved changes",
     "propertyCount_one": "{{count}} item",
     "propertyCount_other": "{{count}} items",
-    "project": "Project"
+    "project": "Project",
+    "valuation": "Valuation"
   },
   "confirmDialog": {
     "title": "Confirm Data Correction",
@@ -162,7 +163,8 @@
       "all": "All",
       "property": "Properties",
       "documents": "Documents",
-      "project": "Project"
+      "project": "Project",
+      "valuation": "Valuation"
     },
     "documents": "Documents",
     "appraisalSummary": "Appraisal summary report",
@@ -176,14 +178,16 @@
       "attach": "Document attached",
       "replace": "Document replaced",
       "delete": "Document deleted",
-      "project": "Project data corrected"
+      "project": "Project data corrected",
+      "valuation": "Valuation corrected"
     },
     "reasonLabel": "Reason:",
     "deleted": "deleted",
     "project": "Project",
     "changeCount_one": "{{count}} change",
     "changeCount_other": "{{count}} changes",
-    "showMore": "Show {{count}} more ({{remaining}} left)"
+    "showMore": "Show {{count}} more ({{remaining}} left)",
+    "valuation": "Valuation"
   },
   "project": {
     "backToList": "Back to list",
@@ -193,5 +197,14 @@
     "noModels": "This project has no models.",
     "noTowers": "This project has no towers.",
     "pickToCorrect": "Pick one to correct"
+  },
+  "valuation": {
+    "title": "Valuation",
+    "sectionTitle": "Valuation information",
+    "insuranceValue": "Building insurance",
+    "machineryInsuranceValue": "Machinery insurance",
+    "valuationDate": "Appraisal date",
+    "loadFailed": "Failed to load the valuation",
+    "notPriced": "This appraisal has not been priced yet, so there is no valuation to correct."
   }
 }
